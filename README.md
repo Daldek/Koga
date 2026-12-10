@@ -5,8 +5,9 @@ Skagerrak, in the [Nogat](https://github.com/Daldek/Nogat) ecosystem, and of any
 sea by configuration. Its phase 0 checks the configuration of a domain
 (`koga-domain/1`) and fetches the model fields that force and check the model into its
 own store: ERA5 and CERRA wind and pressure and GTSM-ERA5 water levels from the
-Copernicus Climate Data Store, the Baltic physics and wave reanalyses of Copernicus
-Marine. Python library, CLI (`koga`), MCP and REST servers, all generated from one
+Copernicus Climate Data Store, the native files of the Baltic physics and wave
+reanalyses of Copernicus Marine, and SMHI's E-HYPE river discharge from Zenodo. Python
+library, CLI (`koga`), MCP and REST servers, all generated from one
 command catalog by [Szkarpawa](https://github.com/Daldek/Szkarpawa). The engines
 (D-Flow FM, SFINCS) are [Hydraulik](https://github.com/Daldek/Hydraulik)'s.
 
@@ -43,7 +44,6 @@ uv add "koga @ git+https://github.com/Daldek/Koga.git@develop"                 #
 | Extra | Brings | Needed for |
 |---|---|---|
 | `cds` | cdsapi (Apache-2.0) | ERA5, CERRA, GTSM-ERA5 |
-| `cmems` | copernicusmarine (EUPL-1.2, copyleft; installed by the user) | the Copernicus Marine sources |
 | `mcp` | `szkarpawa[mcp]` | `koga mcp` |
 | `server` | `szkarpawa[server]` | `koga server` |
 | `all` | all of them | everything |
@@ -72,7 +72,8 @@ print(plan.to_dict()["result"]["estimated_size_bytes"])   # 1597540608
 |---|---|---|---|
 | Check a domain | `koga domain validate` | `koga_domain_validate` | – |
 | Fetch ERA5, CERRA, GTSM-ERA5 | `koga fields download --source era5\|cerra\|gtsm` | `koga_fields_download` | C3S, CC BY 4.0 |
-| Fetch the Baltic reanalyses | `koga fields download --source cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
+| Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --source cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
+| Fetch E-HYPE river discharge | `koga fields download --source ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
 | Prepare the store | `koga store init` | `koga_store_init` | – |
 | Settings and credentials | `koga config show` | `koga_config_show` | – |
 
@@ -110,7 +111,7 @@ The shared registry:
 | `validation_error` | 2 | a bad option: day, bbox, period, exclusive options |
 | `data_error` | 7 | an invalid domain file (`details.errors`), marker or fetched file |
 | `forbidden` | 12 | credentials missing or refused, a path outside `--allow-dir` |
-| `missing_dependency` | 6 | the extra `cds` or `cmems` is not installed |
+| `missing_dependency` | 6 | the extra `cds` is not installed |
 | `no_data` | 14 | a period or area outside the source |
 
 ## Data and licensing
@@ -121,10 +122,17 @@ Settings come from the option, `KOGA_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
 version under `versions/<label>_<sha8>/` with a `koga-meta/1` sidecar (request,
 licence and credit, SHA-256), so back a store up with a copy that keeps hard links
 (`rsync -aH`). A source may withdraw old versions (CERRA and the reanalyses are
-re-processed): keep the store. Credentials: `CDSAPI_URL`, `CDSAPI_KEY` (accept each
-dataset's licence in your CDS profile), `COPERNICUSMARINE_SERVICE_USERNAME`,
-`COPERNICUSMARINE_SERVICE_PASSWORD`; environment only. C3S data are CC BY 4.0;
-Copernicus Marine data are under the Copernicus Marine Service licence.
+re-processed): keep the store. Credentials: `CDSAPI_URL` and `CDSAPI_KEY` (accept each
+dataset's licence in your CDS profile), from the environment only; Koga passes them to
+cdsapi, which then reads no `~/.cdsapirc`, and Koga reads or writes no file with keys.
+Keep them in a file only you can read, such as `~/.config/nogat/secrets/koga.env`
+(chmod 600), and run downloads as user units that load it:
+`systemd-run --user --unit=koga-fields --collect -p
+EnvironmentFile=$HOME/.config/nogat/secrets/koga.env koga fields download ...`
+([.env.example](.env.example)). Copernicus Marine's native files are read from its
+public bucket and E-HYPE from Zenodo, both without an account. C3S data are CC BY
+4.0; Copernicus Marine data are under the Copernicus Marine Service licence; E-HYPE
+(SMHI) is CC BY 4.0, each record cited in its sidecar.
 
 ## Documentation
 

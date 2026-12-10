@@ -18,5 +18,5 @@ Koga downloads files with the user's credentials (the Copernicus Climate Data St
 Copernicus Marine) and writes a store. Reports about credential handling (they must
 come from the environment only and never be logged), path handling (the store root,
 `--output-dir`, the MCP sandbox `--allow-dir`), parsing of domain configurations
-(YAML), files fetched from providers, or the supply chain (Szkarpawa, cdsapi,
-copernicusmarine, PyYAML, jsonschema) are in scope.
+(YAML), files fetched from providers (Copernicus Marine's bucket, Zenodo), or the
+supply chain (Szkarpawa, cdsapi, PyYAML, jsonschema) are in scope.

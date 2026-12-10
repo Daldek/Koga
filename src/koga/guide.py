@@ -41,12 +41,12 @@ GUIDE: Final = Guide(
         "`{cmd:commands schema}` (option `{opt:command}`) gives options, units, bounds "
         "and examples; in MCP use `tools/list`.",
         "**Plan before you fetch:** `{cmd:fields download}` with `{opt:check}` is "
-        "offline and lists each file, its request, values and estimated size, and the "
+        "offline and lists each file, its request and estimated size, and the "
         "credentials and extra the run still needs; a month of GTSM-ERA5 is over a "
-        "gigabyte.",
+        "gigabyte, a day of the wave hindcast's native files about 210 MB.",
         "**Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for "
-        "the Climate Data Store, COPERNICUSMARINE_SERVICE_USERNAME and _PASSWORD for "
-        "Copernicus Marine; never put them in options or files.",
+        "the Climate Data Store; Copernicus Marine's public files and E-HYPE on "
+        "Zenodo need none. Never put a key in options or files of a call.",
         "**Conventions:** times are UTC; positions are longitude and latitude in "
         "degrees (EPSG:4326); a level names its datum and epoch.",
         "**Errors by code:** decide by `code`, `details.option` and `details.reason` "
@@ -54,15 +54,15 @@ GUIDE: Final = Guide(
         "present an error as a result.",
         "**Absolute paths in allowed directories:** MCP refuses (`forbidden`) files "
         "outside `--allow-dir`, and a default store root outside them.",
-        "**Read `notices`:** a period widened to whole months, an area clipped to a "
-        "grid or not applied, files already stored; pass them on with the result.",
+        "**Read `notices`:** a period widened to whole months, an area not applied, a "
+        "record served whole or under embargo, files already stored; pass them on.",
     ),
     error_advice={
         "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
         "not_found": "unknown command (`details.suggestions`) or input file",
         "conflict": "a file or the store root is taken: see `details.reason`",
         "source_unavailable": "the provider failed: try again later (`details.error`)",
-        "missing_dependency": "extra cds or cmems missing: install it (`hint`)",
+        "missing_dependency": "extra cds missing: install it (`hint`)",
         "data_error": "malformed file: see `details.path`, `details.errors`",
         "store_unavailable": "a root without its marker: `koga store init` (`hint`)",
         "io_error": "output cannot be written: check `details.path`",

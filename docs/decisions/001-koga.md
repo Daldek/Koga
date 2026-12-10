@@ -1,6 +1,6 @@
 # 001. Koga 0.1.0 (phase 0): names, store, domain configuration, credentials, engines
 
-- Status: accepted
+- Status: accepted; amended on 2026-12-10 by its erratum 1 (the author's decisions)
 - Date: 2026-12-10
 - Deciders: the author, through Nogat's plan approved on 2026-12-10
 - Builds on: Nogat's plan
@@ -105,3 +105,41 @@ and it fetches the model fields that Koga owns (the plan's decision 12).
 - E-HYPE is not implemented: [docs/intake/ehype.md](../intake/ehype.md).
 - Other tools recognise Koga's store only when they know `koga-store.json` (Nogat
   DEV-19.12, Szkarpawa's `STORE_MARKERS`).
+
+## Errata
+
+1. **2026-12-10, the author's decisions on the fields and the credentials** (after the
+   review of the skeleton). They replace decision 5's Copernicus Marine credentials,
+   decision 6's Copernicus Marine sources and extra `cmems`, and the Consequences'
+   E-HYPE line.
+   - **No copyleft library in the code:** the toolbox `copernicusmarine` (EUPL-1.2)
+     and the extra `cmems` are removed. Koga reads Copernicus Marine's public bucket
+     anonymously over HTTPS with the standard library, as Obserwator reads its in situ
+     files. Checked live on 2026-12-10 with small anonymous requests:
+     `BALTICSEA_MULTIYEAR_PHY_003_011` (native listing HTTP 200, daily files
+     `2017/01/BAL-MYP-NEMO_PHY-DailyMeans-20170101.nc` of about 46 MB),
+     `BALTICSEA_MULTIYEAR_WAV_003_015` (listing HTTP 200, daily files
+     `CMEMS_BAL_WAV_MY_2017010101.nc` of about 210 MB) and the MDT
+     (`cmems_mod_bal_phy_my_static_202303/BAL-MFC_003_011_mdt.nc`, 2,390,163 B, a
+     ranged GET answered 206 with the HDF5 signature) are all open without a login;
+     their ARCO Zarr stores answer too (`.zmetadata` HTTP 200; `sla` and `VHM0` in
+     chunks of 2 steps of the whole grid, Blosc LZ4). `cmems-phy` and `cmems-wav` are
+     a native file per day of the whole Baltic, `cmems-mdt` the one static file; the
+     area is not cut, and the sizes in a plan are a native file's typical size.
+   - **E-HYPE** (`ehype`): only CC BY 4.0 records on Zenodo, never HypeWeb (CC
+     BY-SA 4.0). SMHI's v3.1.8 set
+     ([10.5281/zenodo.10185658](https://doi.org/10.5281/zenodo.10185658), 1961–2019,
+     `zip_eypeDecVar.zip` of 902,198,171 B and the grid `area_NEMO-Nordic.nc`) for
+     the days before 2000, FLOWS2C-EH
+     ([10.5281/zenodo.21874531](https://doi.org/10.5281/zenodo.21874531), v4.3.2,
+     2000–2024, its files open on 2027-01-01, fetched as the record's archive) from
+     2000. Under the embargo the days to 2019 come from v3.1.8 (notice
+     `record_embargoed`) and a period reaching 2020–2024 is `no_data` (reason
+     `embargoed`, `available_from` 2027-01-01). A record is fetched whole (notice
+     `record_whole`); its sidecar carries its own dataset key and citation.
+   - **Credentials:** the author keeps `CDSAPI_URL` and `CDSAPI_KEY` in
+     `~/.config/nogat/secrets/koga.env` (mode 600), and downloads run as user units
+     with `systemd-run --user -p EnvironmentFile=...`. Koga reads no file with keys:
+     it passes both values to `cdsapi`, which then reads no `~/.cdsapirc` (nor the
+     datastores client's `~/.ecmwfdatastoresrc`) and writes none; a test makes both
+     files unreadable and builds the real client.

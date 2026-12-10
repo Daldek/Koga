@@ -32,12 +32,12 @@ TOOL: Final = Tool(
     summary=(
         "A model of a sea on Hydraulik's engines, the Baltic first: the configuration "
         "of its domain, the fields that force and check it (ERA5, CERRA, GTSM-ERA5, "
-        "Copernicus Marine) and its store."
+        "Copernicus Marine, E-HYPE) and its store."
     ),
     summary_pl=(
         "Model morza na silnikach Hydraulika, najpierw Bałtyku: konfiguracja jego "
         "domeny, pola, które go wymuszają i sprawdzają (ERA5, CERRA, GTSM-ERA5, "
-        "Copernicus Marine), i jego magazyn."
+        "Copernicus Marine, E-HYPE), i jego magazyn."
     ),
     groups=(
         "koga.catalog.domain",
@@ -47,15 +47,15 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
-    credentials=(*CREDENTIALS["cds"], *CREDENTIALS["cmems"]),
+    credentials=CREDENTIALS["cds"],
     guide=GUIDE,
     renderers=RENDERERS,
     mcp_instructions=(
         "Koga fetches the model fields of a sea into its store: ERA5, CERRA and "
-        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials CDSAPI_URL, "
-        "CDSAPI_KEY) and the Baltic reanalyses of Copernicus Marine "
-        "(COPERNICUSMARINE_SERVICE_USERNAME, COPERNICUSMARINE_SERVICE_PASSWORD), from "
-        "the environment only. A domain is a koga-domain/1 YAML file. Plan every "
+        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials CDSAPI_URL and "
+        "CDSAPI_KEY, from the environment only), the native files of Copernicus "
+        "Marine's Baltic reanalyses from its public bucket and SMHI's E-HYPE from "
+        "Zenodo (no credentials). A domain is a koga-domain/1 YAML file. Plan every "
         "download with check first: it is offline and gives each file's request and "
         "estimated size. Times are UTC; positions are longitude and latitude in "
         "degrees (EPSG:4326)."

@@ -52,7 +52,8 @@
         "gtsm",
         "cmems-phy",
         "cmems-wav",
-        "cmems-mdt"
+        "cmems-mdt",
+        "ehype"
       ]
     },
     "title": {
@@ -240,7 +241,8 @@
               "service": {
                 "enum": [
                   "cds",
-                  "cmems"
+                  "s3",
+                  "zenodo"
                 ]
               },
               "dataset": {
@@ -252,12 +254,20 @@
             }
           },
           "values": {
-            "type": "integer",
-            "minimum": 0
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The values the file holds; null for a provider's whole file."
           },
           "estimated_size_bytes": {
-            "type": "integer",
-            "minimum": 0
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The file's size [B]: a record's or a typical native file's, or 4 B per value; null when unknown."
           },
           "status": {
             "enum": [
@@ -276,7 +286,8 @@
     },
     "estimated_size_bytes": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "description": "The estimated size of the files fetched whose size is known [B]."
     },
     "credentials": {
       "type": "array",
@@ -297,7 +308,10 @@
       }
     },
     "dependency": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "required": [
         "extra",
         "package",
@@ -318,6 +332,13 @@
           "type": "string"
         }
       }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The DOIs of the records fetched whole (E-HYPE)."
     }
   }
 }

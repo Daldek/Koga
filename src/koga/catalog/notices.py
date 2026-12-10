@@ -29,11 +29,18 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         ("source", "coverage"),
     ),
     NoticeSpec(
-        "area_clipped",
+        "record_whole",
         "info",
-        "The area was clipped to the grid of {source}: {west} to {east} degrees east, "
-        "{south} to {north} degrees north",
-        ("source", "west", "south", "east", "north"),
+        "{source} is served as the whole files of the record {record}, which covers "
+        "{start} to {end}: the period selects the record, not its days",
+        ("source", "record", "start", "end"),
+    ),
+    NoticeSpec(
+        "record_embargoed",
+        "warning",
+        "The record {record} is under embargo on Zenodo until its files open on "
+        "{available_from}: its days come from {replacement} instead",
+        ("record", "available_from", "replacement"),
     ),
     NoticeSpec(
         "already_stored",

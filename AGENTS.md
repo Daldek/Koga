@@ -14,7 +14,7 @@ Use it to check a domain and to plan and fetch the fields of a period. Times are
 
 ## Install
 
-Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git"`. Extras: `cds` (cdsapi, the Climate Data Store), `cmems` (the Copernicus Marine toolbox, EUPL-1.2), `mcp` (the MCP server), `server` (the REST server), `all`.
+Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
 
 ## Interfaces
 
@@ -31,12 +31,12 @@ Discover (`koga commands list`, then `koga commands schema --command "<name>"`),
 Rules:
 
 1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
-2. **Plan before you fetch:** `fields download` with `check` is offline and lists each file, its request, values and estimated size, and the credentials and extra the run still needs; a month of GTSM-ERA5 is over a gigabyte.
-3. **Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for the Climate Data Store, COPERNICUSMARINE_SERVICE_USERNAME and _PASSWORD for Copernicus Marine; never put them in options or files.
+2. **Plan before you fetch:** `fields download` with `check` is offline and lists each file, its request and estimated size, and the credentials and extra the run still needs; a month of GTSM-ERA5 is over a gigabyte, a day of the wave hindcast's native files about 210 MB.
+3. **Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for the Climate Data Store; Copernicus Marine's public files and E-HYPE on Zenodo need none. Never put a key in options or files of a call.
 4. **Conventions:** times are UTC; positions are longitude and latitude in degrees (EPSG:4326); a level names its datum and epoch.
 5. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the call as `hint` says and call again; never present an error as a result.
 6. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and a default store root outside them.
-7. **Read `notices`:** a period widened to whole months, an area clipped to a grid or not applied, files already stored; pass them on with the result.
+7. **Read `notices`:** a period widened to whole months, an area not applied, a record served whole or under embargo, files already stored; pass them on.
 
 ## Result envelope
 
@@ -58,7 +58,7 @@ Errors are `koga-error/1` documents (`schema`, `code`, `title`, `message`, `hint
 | `not_found` | 3 | unknown command (`details.suggestions`) or input file |
 | `conflict` | 4 | a file or the store root is taken: see `details.reason` |
 | `source_unavailable` | 5 | the provider failed: try again later (`details.error`) |
-| `missing_dependency` | 6 | extra cds or cmems missing: install it (`hint`) |
+| `missing_dependency` | 6 | extra cds missing: install it (`hint`) |
 | `data_error` | 7 | malformed file: see `details.path`, `details.errors` |
 | `store_unavailable` | 8 | a root without its marker: `koga store init` (`hint`) |
 | `io_error` | 9 | output cannot be written: check `details.path` |
@@ -76,7 +76,7 @@ One line per command: name, `operation_id`, summary.
 ### domain: The configuration of a domain
 - `domain validate` (`koga_domain_validate`): Check a domain configuration (koga-domain/1) and return it
 ### fields: The model fields Koga fetches
-- `fields download` (`koga_fields_download`): Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine) into the store
+- `fields download` (`koga_fields_download`): Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)
 ### store: Koga's store
 - `store init` (`koga_store_init`): Make a directory Koga's store: check it and write koga-store.json
 ### config: Effective settings
@@ -106,8 +106,8 @@ The store root comes from KOGA_ROOT, `[koga] root` of nogat.toml or `<data_dir>/
 
 ## Things not to do
 
-- Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte and a CERRA month several gigabytes; read `estimated_size_bytes` first.
-- Do not put credentials in options, files or logs, and do not read `~/.cdsapirc`: Koga reads the environment only.
+- Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte, a CERRA month about 10 GB and a day of the wave hindcast's native files about 210 MB; read `estimated_size_bytes` first.
+- Do not put credentials in options, files or logs, and do not read or write `~/.cdsapirc`: Koga reads the environment only (a run gets it from `systemd-run -p EnvironmentFile=$HOME/.config/nogat/secrets/koga.env`).
 - Do not mix water levels on different datums: GTSM-ERA5 refers to the mean sea level of 1986-2005, a tide gauge to its national datum.
 - Do not repeat a call unchanged after `validation_error`, `data_error` or `no_data`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
 

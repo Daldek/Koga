@@ -26,13 +26,17 @@ given twice, values JSON can hold. Result `koga-domain-validate/1`: `id`, `title
 ### 2.2 `fields download`
 
 Input: `source`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
-`domain_file` (at most one; required for sources cut by area); `root` or `output_dir`
-(at most one); `force`; `check`. The period becomes units, one per calendar month
-(CERRA two: analyses and forecasts); GTSM-ERA5 is widened to whole months
-(`period_widened`); a Copernicus Marine area is clipped to the Baltic grid
-(`area_clipped`); CERRA and GTSM ignore an area (`area_not_subset`). Each unit has its
-provider's request, file name `koga_<source>[_<area>]_<label>.<nc|zip>`, values and an
-estimate of 4 B per value.
+`domain_file` (at most one; required for ERA5, the one source cut to an area); `root`
+or `output_dir` (at most one); `force`; `check`. The period becomes units: a calendar
+month of the Climate Data Store (CERRA two: analyses and forecasts; GTSM-ERA5 widened
+to whole months, `period_widened`), a day's native file of Copernicus Marine's bucket
+(the whole Baltic, anonymous HTTPS), the static MDT file, or the whole files of the
+E-HYPE records on Zenodo that cover the period (`record_whole`; under FLOWS2C-EH's
+embargo the days to 2019 from v3.1.8, `record_embargoed`, later days `no_data` with
+reason `embargoed`). A source served whole ignores an area (`area_not_subset`). Each
+unit has its provider's request, file name `koga_<source>[_<area>]_<label>.<nc|zip>`
+and an estimated size: 4 B per value of the Climate Data Store, a native file's
+typical size, a record's file size (unknown for FLOWS2C-EH until it opens).
 
 - `check`: `koga-plan/1`, offline: targets, units (`fetch` or `stored`), the
   credentials and the extra a run needs (`credentials_missing`, `extra_missing`), a

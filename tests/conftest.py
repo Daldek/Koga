@@ -1,15 +1,17 @@
 """Pytest configuration and shared fixtures of Koga's tests.
 
-Every test runs offline: the clients of the Climate Data Store (``cdsapi``) and of
-Copernicus Marine (``copernicusmarine``) are replaced by fakes that record each
-request and write a file of the format the provider delivers.
+Every test runs offline: the client of the Climate Data Store (``cdsapi``) and the
+HTTPS downloads of Copernicus Marine's bucket and of Zenodo are replaced by fakes that
+record each request and deliver a file of the format the provider delivers.
 """
 
 from __future__ import annotations
 
+import io
 import os
 import sys
 import types
+import urllib.error
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,12 +31,12 @@ BALTIC = REPOSITORY / "configs" / "baltic.yaml"
 def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Isolate every test from the settings and credentials of the machine.
 
-    The variables of Koga, Nogat and the providers' credentials are removed,
+    The variables of Koga, Nogat and the CDS credentials are removed,
     ``NOGAT_CONFIG`` names a file that does not exist and the default data directory
     is the test's, so the default store root is ``<tmp>/data/koga``.
     """
     for name in list(os.environ):
-        if name.startswith(("KOGA_", "NOGAT_", "CDSAPI_", "COPERNICUSMARINE_")):
+        if name.startswith(("KOGA_", "NOGAT_", "CDSAPI_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("NOGAT_CONFIG", str(tmp_path / "absent.toml"))
     monkeypatch.setenv("NOGAT_DATA_DIR", str(tmp_path / "data"))
@@ -42,19 +44,18 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
 
 @dataclass
 class FakeService:
-    """A fake client module: it records each call and writes ``payload``."""
+    """A fake service: it records each call and delivers ``payload``."""
 
     payload: bytes | Callable[[dict[str, Any]], bytes] = NETCDF
     error: BaseException | None = None
     calls: list[dict[str, Any]] = field(default_factory=list)
     clients: list[dict[str, Any]] = field(default_factory=list)
 
-    def write(self, target: Path, call: dict[str, Any]) -> None:
+    def data(self, call: dict[str, Any]) -> bytes:
         self.calls.append(call)
         if self.error is not None:
             raise self.error
-        data = self.payload(call) if callable(self.payload) else self.payload
-        target.write_bytes(data)
+        return self.payload(call) if callable(self.payload) else self.payload
 
 
 @pytest.fixture
@@ -68,7 +69,7 @@ def fake_cds(monkeypatch: pytest.MonkeyPatch) -> FakeService:
             fake.clients.append(kwargs)
 
         def retrieve(self, name: str, request: dict[str, Any], target: str) -> None:
-            fake.write(Path(target), {"dataset": name, "request": request})
+            Path(target).write_bytes(fake.data({"dataset": name, "request": request}))
 
     module.Client = Client  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "cdsapi", module)
@@ -77,18 +78,36 @@ def fake_cds(monkeypatch: pytest.MonkeyPatch) -> FakeService:
     return fake
 
 
+class _Response(io.BytesIO):
+    def __init__(self, data: bytes, length: int | None) -> None:
+        super().__init__(data)
+        self.headers = {} if length is None else {"Content-Length": str(length)}
+
+
+def http_error(code: int) -> urllib.error.HTTPError:
+    """Return the HTTP error of a status code."""
+    return urllib.error.HTTPError("https://example/x", code, "error", {}, None)  # type: ignore[arg-type]
+
+
 @pytest.fixture
-def fake_cmems(monkeypatch: pytest.MonkeyPatch) -> FakeService:
-    """Replace ``copernicusmarine`` and set the credentials of Copernicus Marine."""
-    fake = FakeService()
-    module = types.ModuleType("copernicusmarine")
+def fake_http(monkeypatch: pytest.MonkeyPatch) -> FakeService:
+    """Replace the HTTPS downloads: a ``.zip`` address gets a ZIP, any other NetCDF.
 
-    def subset(**kwargs: Any) -> None:
-        target = Path(kwargs["output_directory"]) / kwargs["output_filename"]
-        fake.write(target, kwargs)
+    ``payload`` may be replaced; a call is ``{"url": ...}``; the pause between tries
+    is skipped.
+    """
+    fake = FakeService(
+        payload=lambda call: (
+            ZIP
+            if call["url"].lower().endswith(("zip", "zip/content", "files-archive"))
+            else NETCDF
+        )
+    )
 
-    module.subset = subset  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "copernicusmarine", module)
-    monkeypatch.setenv("COPERNICUSMARINE_SERVICE_USERNAME", "user")
-    monkeypatch.setenv("COPERNICUSMARINE_SERVICE_PASSWORD", "secret-password-456")
+    def open_url(url: str) -> _Response:
+        data = fake.data({"url": url})
+        return _Response(data, len(data))
+
+    monkeypatch.setattr("koga.fields.fetchers._open", open_url)
+    monkeypatch.setattr("koga.fields.fetchers._pause", lambda seconds: None)
     return fake

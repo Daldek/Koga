@@ -1,21 +1,22 @@
-"""Fetch a unit with its provider's client and the user's credentials.
+"""Fetch a unit from its service.
 
-Two services, each an extra of Koga (Nogat DEV-6.5):
+Three services (ADR-001, decisions 6, 9 and 10):
 
-* ``cds``: the Copernicus Climate Data Store through ``cdsapi`` (Apache-2.0), with
-  ``CDSAPI_URL`` and ``CDSAPI_KEY`` (the personal access token of the user's CDS
-  profile, ``https://cds.climate.copernicus.eu/api``); the user must have accepted
-  each dataset's licence in that profile;
-* ``cmems``: the Copernicus Marine Service through its toolbox ``copernicusmarine``
-  (EUPL-1.2), with ``COPERNICUSMARINE_SERVICE_USERNAME`` and
-  ``COPERNICUSMARINE_SERVICE_PASSWORD``.
+* ``cds``: the Copernicus Climate Data Store through ``cdsapi`` (Apache-2.0, the extra
+  ``cds``), with ``CDSAPI_URL`` and ``CDSAPI_KEY`` (the personal access token of the
+  user's CDS profile); the user must have accepted each dataset's licence there;
+* ``s3``: Copernicus Marine's public bucket, its native files read anonymously over
+  HTTPS, as Obserwator reads its in situ files;
+* ``zenodo``: the open files of a Zenodo record over HTTPS.
 
-Credentials come from the environment only (Nogat DEV-18.4) and are passed to the
-client explicitly, so neither ``~/.cdsapirc`` nor the toolbox's credentials file is
-read; they are never logged or put in an error. A missing extra is
-``missing_dependency``, missing credentials ``forbidden`` (``missing_credentials``),
-both before any request. A fetched file is checked to be what its name says (NetCDF
-or ZIP) before it is published.
+Credentials come from the environment only (Nogat DEV-18.4): they are passed to
+``cdsapi`` explicitly, so it neither reads nor writes ``~/.cdsapirc`` (or the
+datastores client's ``~/.ecmwfdatastoresrc``), and they are never logged or put in an
+error. A missing extra is ``missing_dependency``, missing credentials ``forbidden``
+(``missing_credentials``), both before any request. The HTTPS downloads have a timeout
+and three tries with a growing pause (DEV-13.2); a file shorter than its
+``Content-Length`` is refused, and a fetched file is checked to be what its name says
+(NetCDF or ZIP) before it is published.
 """
 
 from __future__ import annotations
@@ -24,18 +25,23 @@ import importlib
 import importlib.util
 import os
 import sys
-from collections.abc import Mapping
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Final
+from typing import Any, Final, Protocol, Self
 
 from szkarpawa.exceptions import InputDataError, MissingDependencyError, SzkarpawaError
 
+from koga import __version__
 from koga.fields.planning import Unit
 
 __all__ = [
     "CREDENTIALS",
     "EXTRAS",
+    "cds_client",
     "credentials_report",
     "dependency_report",
     "fetch",
@@ -46,42 +52,55 @@ __all__ = [
 
 CREDENTIALS: Final[Mapping[str, tuple[str, ...]]] = {
     "cds": ("CDSAPI_URL", "CDSAPI_KEY"),
-    "cmems": ("COPERNICUSMARINE_SERVICE_USERNAME", "COPERNICUSMARINE_SERVICE_PASSWORD"),
 }
-"""The environment variables of each service's credentials (Nogat DEV-18.4)."""
-EXTRAS: Final[Mapping[str, tuple[str, str]]] = {
-    "cds": ("cds", "cdsapi"),
-    "cmems": ("cmems", "copernicusmarine"),
-}
-"""Each service's extra of Koga and the module it brings."""
+"""The environment variables of each service's credentials (DEV-18.4); the public
+bucket of Copernicus Marine and Zenodo need none."""
+EXTRAS: Final[Mapping[str, tuple[str, str]]] = {"cds": ("cds", "cdsapi")}
+"""Each service's extra of Koga and the module it brings; the others need none."""
 _INSTALL: Final = (
     'uv tool install "koga[{extra}] @ git+https://github.com/Daldek/Koga.git"'
 )
-_HINTS: Final[Mapping[str, str]] = {
-    "cds": (
-        "Set CDSAPI_URL=https://cds.climate.copernicus.eu/api and CDSAPI_KEY to the "
-        "personal access token of your CDS profile."
-    ),
-    "cmems": (
-        "Set COPERNICUSMARINE_SERVICE_USERNAME and COPERNICUSMARINE_SERVICE_PASSWORD "
-        "to your Copernicus Marine account."
-    ),
-}
+_CDS_HINT: Final = (
+    "Set CDSAPI_URL=https://cds.climate.copernicus.eu/api and CDSAPI_KEY to the "
+    "personal access token of your CDS profile, e.g. through "
+    "systemd-run -p EnvironmentFile=$HOME/.config/nogat/secrets/koga.env."
+)
 _MAGIC: Final[Mapping[str, tuple[bytes, ...]]] = {
     ".nc": (b"CDF\x01", b"CDF\x02", b"CDF\x05", b"\x89HDF\r\n\x1a\n"),
     ".zip": (b"PK\x03\x04",),
 }
 _ERROR_CHARS: Final = 300
-_CMEMS_AUTH: Final = frozenset({"InvalidUsernameOrPassword", "CredentialsCannotBeNone"})
-_CMEMS_CHANGED: Final = frozenset(
-    {
-        "DatasetNotFound",
-        "DatasetVersionNotFound",
-        "DatasetVersionPartNotFound",
-        "ProductNotFound",
-        "VariableDoesNotExistInTheDataset",
-    }
-)
+_TIMEOUT_S: Final = 60
+_TRIES: Final = 3
+_CHUNK: Final = 1 << 20
+_SERVICES: Final[Mapping[str, str]] = {
+    "cds": "Climate Data Store",
+    "s3": "Copernicus Marine bucket",
+    "zenodo": "Zenodo",
+}
+
+
+class _Response(Protocol):
+    """What the downloads read of an HTTP response."""
+
+    headers: Mapping[str, str]
+
+    def read(self, size: int = -1) -> bytes: ...  # pragma: no cover - a protocol
+
+    def __enter__(self) -> Self: ...  # pragma: no cover - a protocol
+
+    def __exit__(self, *args: object) -> None: ...  # pragma: no cover - a protocol
+
+
+def _open(url: str) -> _Response:
+    """Open ``url`` for reading (the tests replace it)."""
+    request = urllib.request.Request(url, headers={"User-Agent": f"koga/{__version__}"})
+    response: _Response = urllib.request.urlopen(request, timeout=_TIMEOUT_S)
+    return response
+
+
+_pause: Callable[[float], None] = time.sleep
+"""Waits between tries (the tests replace it)."""
 
 
 def install_command(service: str) -> str:
@@ -90,7 +109,7 @@ def install_command(service: str) -> str:
     Parameters
     ----------
     service : str
-        ``cds`` or ``cmems``.
+        A service with an extra (``cds``).
 
     Returns
     -------
@@ -108,19 +127,20 @@ def credentials_report(
     Parameters
     ----------
     service : str
-        ``cds`` or ``cmems``.
+        ``cds``, ``s3`` or ``zenodo``.
     environ : Mapping, optional
         The environment; ``os.environ`` by default.
 
     Returns
     -------
     list of dict
-        ``{"name", "present"}``; never a value.
+        ``{"name", "present"}``, never a value; empty for a service without
+        credentials.
     """
     source = os.environ if environ is None else environ
     return [
         {"name": name, "present": bool(source.get(name, "").strip())}
-        for name in CREDENTIALS[service]
+        for name in CREDENTIALS.get(service, ())
     ]
 
 
@@ -132,36 +152,33 @@ def require_credentials(
     Parameters
     ----------
     service : str
-        ``cds`` or ``cmems``.
+        ``cds``, ``s3`` or ``zenodo``.
     environ : Mapping, optional
         The environment; ``os.environ`` by default.
 
     Returns
     -------
     dict
-        The value of each variable of :data:`CREDENTIALS`.
+        The value of each variable of :data:`CREDENTIALS`; empty for a service
+        without credentials.
 
     Raises
     ------
     SzkarpawaError
-        ``forbidden`` (``missing_credentials``) naming the variables that are not
-        set.
+        ``forbidden`` (``missing_credentials``) naming the variables not set.
     """
     source = os.environ if environ is None else environ
-    missing = [
-        entry["name"]
-        for entry in credentials_report(service, source)
-        if not entry["present"]
-    ]
+    report = credentials_report(service, source)
+    missing = [entry["name"] for entry in report if not entry["present"]]
     if missing:
         raise SzkarpawaError(
             f"The download needs the credentials {', '.join(missing)}, which are not "
             "set in the environment",
             code="forbidden",
             details={"reason": "missing_credentials", "credentials": missing},
-            hint=_HINTS[service],
+            hint=_CDS_HINT,
         )
-    return {name: source[name].strip() for name in CREDENTIALS[service]}
+    return {entry["name"]: source[entry["name"]].strip() for entry in report}
 
 
 def _installed(package: str) -> bool:
@@ -174,19 +191,22 @@ def _installed(package: str) -> bool:
         return False
 
 
-def dependency_report(service: str) -> dict[str, Any]:
+def dependency_report(service: str) -> dict[str, Any] | None:
     """Return a service's extra, its module and whether it is installed.
 
     Parameters
     ----------
     service : str
-        ``cds`` or ``cmems``.
+        ``cds``, ``s3`` or ``zenodo``.
 
     Returns
     -------
-    dict
-        ``{"extra", "package", "installed", "install"}``.
+    dict or None
+        ``{"extra", "package", "installed", "install"}``; ``None`` for a service that
+        needs no extra.
     """
+    if service not in EXTRAS:
+        return None
     extra, package = EXTRAS[service]
     return {
         "extra": extra,
@@ -196,24 +216,26 @@ def dependency_report(service: str) -> dict[str, Any]:
     }
 
 
-def require_dependency(service: str) -> ModuleType:
+def require_dependency(service: str) -> ModuleType | None:
     """Import a service's client.
 
     Parameters
     ----------
     service : str
-        ``cds`` or ``cmems``.
+        ``cds``, ``s3`` or ``zenodo``.
 
     Returns
     -------
-    module
-        ``cdsapi`` or ``copernicusmarine``.
+    module or None
+        ``cdsapi``; ``None`` for a service that needs no extra.
 
     Raises
     ------
     MissingDependencyError
         ``missing_dependency`` naming the extra and its install command.
     """
+    if service not in EXTRAS:
+        return None
     extra, package = EXTRAS[service]
     try:
         return importlib.import_module(package)
@@ -223,6 +245,36 @@ def require_dependency(service: str) -> ModuleType:
             details={"extra": extra, "package": package},
             hint=f"Install it: {install_command(service)}",
         ) from exc
+
+
+def cds_client(cdsapi: ModuleType, secrets: Mapping[str, str]) -> Any:
+    """Return a CDS client of the given credentials, reading no credentials file.
+
+    ``cdsapi`` reads ``~/.cdsapirc`` (or ``CDSAPI_RC``) only when the address or the
+    key is not given, and writes no file; both are always given here.
+
+    Parameters
+    ----------
+    cdsapi : module
+        The ``cdsapi`` module.
+    secrets : Mapping
+        ``CDSAPI_URL`` and ``CDSAPI_KEY``.
+
+    Returns
+    -------
+    object
+        The client (``cdsapi.Client`` or its datastores successor).
+    """
+    return cdsapi.Client(
+        url=secrets["CDSAPI_URL"],
+        key=secrets["CDSAPI_KEY"],
+        verify=True,
+        quiet=True,
+        progress=False,
+        timeout=_TIMEOUT_S,
+        retry_max=5,
+        sleep_max=60,
+    )
 
 
 def _scrubbed(exc: BaseException, secrets: Mapping[str, str]) -> str:
@@ -241,17 +293,16 @@ def _failure(
     code: str = "source_unavailable",
     reason: str = "request_failed",
 ) -> SzkarpawaError:
-    service = (
-        "Climate Data Store" if unit.source.service == "cds" else "Copernicus Marine"
-    )
     hints = {
-        "invalid_credentials": _HINTS[unit.source.service],
+        "invalid_credentials": _CDS_HINT,
         "access_refused": (
             "Accept the dataset's licence in your CDS profile and check CDSAPI_KEY."
+            if unit.source.service == "cds"
+            else "The provider refused the file: check its address in the request."
         ),
-        "dataset_changed": "The provider changed the dataset: update Koga.",
-        "outside_extent": "Give an area that overlaps the source's grid.",
+        "missing_file": "The provider has no such file: check the period (a gap?).",
     }
+    service = _SERVICES[unit.source.service]
     return SzkarpawaError(
         f"The {service} did not deliver {unit.name}: {_scrubbed(exc, secrets)}",
         code=code,  # type: ignore[arg-type]
@@ -268,15 +319,7 @@ def _failure(
 def _fetch_cds(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:
     cdsapi = require_dependency("cds")
     try:
-        client = cdsapi.Client(
-            url=secrets["CDSAPI_URL"],
-            key=secrets["CDSAPI_KEY"],
-            quiet=True,
-            progress=False,
-            timeout=60,
-            retry_max=5,
-            sleep_max=60,
-        )
+        client = cds_client(cdsapi, secrets)  # type: ignore[arg-type]
         client.retrieve(
             unit.request["dataset"], dict(unit.request["parameters"]), str(target)
         )
@@ -293,35 +336,55 @@ def _fetch_cds(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:
         raise _failure(unit, exc, secrets) from exc
 
 
-def _fetch_cmems(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:
-    copernicusmarine = require_dependency("cmems")
-    try:
-        copernicusmarine.subset(
-            **unit.request["parameters"],
-            username=secrets["COPERNICUSMARINE_SERVICE_USERNAME"],
-            password=secrets["COPERNICUSMARINE_SERVICE_PASSWORD"],
-            output_directory=str(target.parent),
-            output_filename=target.name,
-            overwrite=True,
-            disable_progress_bar=True,
-        )
-    except Exception as exc:
-        name = type(exc).__name__
-        if name in _CMEMS_AUTH:
-            raise _failure(
-                unit, exc, secrets, code="forbidden", reason="invalid_credentials"
-            ) from exc
-        if name == "CoordinatesOutOfDatasetBounds":
-            raise _failure(
-                unit, exc, secrets, code="no_data", reason="outside_extent"
-            ) from exc
-        if name in _CMEMS_CHANGED:
-            raise _failure(unit, exc, secrets, reason="dataset_changed") from exc
-        raise _failure(unit, exc, secrets) from exc
+def _copy(response: _Response, target: Path) -> int:
+    written = 0
+    with target.open("wb") as handle:
+        while chunk := response.read(_CHUNK):
+            handle.write(chunk)
+            written += len(chunk)
+    return written
+
+
+def _fetch_https(unit: Unit, target: Path) -> None:
+    """Download a whole file over HTTPS: three tries, refusals without retry."""
+    if unit.url is None:
+        raise ValueError(f"{unit.name} has no address")
+    for attempt in range(1, _TRIES + 1):
+        try:
+            with _open(unit.url) as response:
+                written = _copy(response, target)
+                expected = response.headers.get("Content-Length")
+            if expected is not None and written != int(expected):
+                raise InputDataError(
+                    f"{unit.name} ended after {written} of {expected} bytes",
+                    details={
+                        "reason": "truncated",
+                        "path": str(target),
+                        "size_bytes": written,
+                        "expected_bytes": int(expected),
+                    },
+                    hint="Run the download again.",
+                )
+            return
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise _failure(
+                    unit, exc, {}, code="no_data", reason="missing_file"
+                ) from exc
+            if exc.code in (401, 403):
+                raise _failure(
+                    unit, exc, {}, code="forbidden", reason="access_refused"
+                ) from exc
+            if attempt == _TRIES or exc.code < 500:
+                raise _failure(unit, exc, {}) from exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            if attempt == _TRIES:
+                raise _failure(unit, exc, {}) from exc
+        _pause(2.0**attempt)
 
 
 def fetch(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:
-    """Fetch one unit into ``target`` with its service's client.
+    """Fetch one unit into ``target`` from its service.
 
     Parameters
     ----------
@@ -335,17 +398,18 @@ def fetch(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:
     Raises
     ------
     MissingDependencyError
-        ``missing_dependency`` when the service's extra is not installed.
+        ``missing_dependency`` when the extra ``cds`` is not installed.
+    InputDataError
+        ``data_error`` (``truncated``) for a file shorter than announced.
     SzkarpawaError
         ``forbidden`` (``invalid_credentials``, ``access_refused``), ``no_data``
-        (``outside_extent``) or ``source_unavailable`` (``request_failed``,
-        ``dataset_changed``) when the service fails; ``details.error`` names the
-        client's exception.
+        (``missing_file``) or ``source_unavailable`` (``request_failed``) when the
+        service fails; ``details.error`` names the exception.
     """
     if unit.source.service == "cds":
         _fetch_cds(unit, target, secrets)
     else:
-        _fetch_cmems(unit, target, secrets)
+        _fetch_https(unit, target)
 
 
 def verify_container(path: Path, extension: str) -> None:

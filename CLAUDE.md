@@ -26,9 +26,12 @@ Step F0 of Nogat's plan `2026-12-09-koga` (ADR-001). User documentation:
   public-interface change: plan it (DEV-17.4) and record it as an ADR.
 - Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`.
 - Engines are Hydraulik's: never bundle, install or pull one (Hydraulik ADR-0003).
-  No GPL import (no `dfm_tools`, no `hydromt_sfincs`); the EUPL-1.2 toolbox of
-  Copernicus Marine stays in the extra `cmems`.
-- Credentials from the environment only (DEV-18.4), never logged or echoed.
+  No copyleft library in the code (the author, 2026-12-10): no `dfm_tools`, no
+  `hydromt_sfincs`, no `copernicusmarine` (EUPL-1.2); Copernicus Marine's native
+  files and Zenodo are read over HTTPS with the standard library (ADR-001, erratum 1).
+- Credentials from the environment only (DEV-18.4), never logged or echoed; never
+  read or create a file with keys (the author keeps them in
+  `~/.config/nogat/secrets/koga.env`, loaded by `systemd-run -p EnvironmentFile=`).
 - No real download in tests (DEV-10.2): the clients are the fakes of `tests/conftest.py`.
 - Documentation is English (the plan's decision 1); Polish only in user output.
 
@@ -46,8 +49,7 @@ uv run koga commands guide --format agents --output AGENTS.md --force
 uv run koga commands guide --format llms --output llms.txt --force
 ```
 
-Python 3.12 or 3.13 locally: on 3.15 the extra `cmems` needs `numcodecs`, which has
-no wheel yet. Tests never read the developer's settings or `nogat.toml`
+Python 3.12 or newer. Tests never read the developer's settings or `nogat.toml`
 (`tests/conftest.py`). Coverage floor 80 %.
 
 ## Code map
