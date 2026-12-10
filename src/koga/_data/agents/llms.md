@@ -4,7 +4,7 @@
 
 Koga does not serve observations, which Obserwator syncs, nor bathymetry, which Kartograf fetches from EMODnet; the engines (D-Flow FM, SFINCS) are Hydraulik's. Times are UTC, positions longitude and latitude in degrees (EPSG:4326); credentials come from the environment only.
 
-Interfaces: Python (<!-- koga:python_example -->), the CLI (`koga <group> <verb> --option value --json`), the MCP server (`koga mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`koga server`, `/api/v1/<group>/<verb>`). Install with `pip install "koga @ git+https://github.com/Daldek/Koga.git"`; the extras are `cds`, `cmems`, `mcp`, `server` and `all`.
+Interfaces: Python (<!-- koga:python_example -->), the CLI (`koga <group> <verb> --option value --json`), the MCP server (`koga mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`koga server`, `/api/v1/<group>/<verb>`). Install with `pip install "koga @ git+https://github.com/Daldek/Koga.git"`; the extras are `cds`, `mcp`, `server` and `all`.
 
 Work in four steps: discover (`koga commands list`, `koga commands schema --command NAME`), check (`--check` plans a download offline, with each file's request and estimated size), run, read (`result`, `notices`). A result is a `koga-result/1` envelope with the command's `computation_version`; an error is a `koga-error/1` document whose `code` is one of: <!-- koga:error_codes -->.
 

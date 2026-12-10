@@ -1,14 +1,14 @@
 """``fields download``: the store, plain files, the plan and the refusals.
 
-The providers' clients are the fakes of ``tests.conftest``: a run goes through Koga's
-whole path (planning, credentials, staging, verification, publication) without the
-network.
+The services are the fakes of ``tests.conftest``: a run goes through Koga's whole
+path (planning, credentials, staging, verification, publication) without the network.
 """
 
 from __future__ import annotations
 
 import json
 import sys
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -17,13 +17,18 @@ from szkarpawa.exceptions import SzkarpawaError
 
 from koga.store import MARKER
 from koga.tool import TOOL
-from tests.conftest import BALTIC, NETCDF, ZIP
+from tests.conftest import BALTIC, NETCDF, ZIP, http_error
 
 ERA5: dict[str, Any] = {
     "source": "era5",
     "bbox": [14.0, 53.5, 15.0, 54.5],
     "start": "2023-10-01",
     "end": "2023-10-31",
+}
+PHY: dict[str, Any] = {
+    "source": "cmems-phy",
+    "start": "2017-01-01",
+    "end": "2017-01-02",
 }
 
 
@@ -35,6 +40,17 @@ def _error(**options: Any) -> SzkarpawaError:
     with pytest.raises(SzkarpawaError) as caught:
         TOOL.run_command("fields download", options)
     return caught.value
+
+
+@pytest.fixture
+def on(monkeypatch):
+    """Set the day against which an embargo is checked."""
+
+    def set_day(text: str) -> None:
+        day = __import__("datetime").date.fromisoformat(text)
+        monkeypatch.setattr("koga.fields.planning.today", lambda: day)
+
+    return set_day
 
 
 def test_download_into_the_store_publishes_a_version_with_its_sidecar(
@@ -118,19 +134,91 @@ def test_download_of_gtsm_keeps_the_zip_it_is_served_in(fake_cds, tmp_path):
     assert [notice["code"] for notice in envelope["notices"]] == ["area_not_subset"]
 
 
-def test_download_of_copernicus_marine_names_the_pinned_dataset(fake_cmems, tmp_path):
+def test_download_of_copernicus_marine_reads_its_public_native_files(
+    fake_http, tmp_path
+):
+    result = _run(**PHY, root=str(tmp_path / "store"))["result"]
+
+    assert [call["url"] for call in fake_http.calls] == [
+        "https://s3.waw3-1.cloudferro.com/mdl-native-11/native/"
+        "BALTICSEA_MULTIYEAR_PHY_003_011/cmems_mod_bal_phy_my_P1D-m_202303/2017/01/"
+        f"BAL-MYP-NEMO_PHY-DailyMeans-201701{day}.nc"
+        for day in ("01", "02")
+    ]
+    assert [unit["status"] for unit in result["units"]] == ["new", "new"]
+    sidecar = json.loads(
+        Path(f"{result['units'][0]['path']}.meta.json").read_text(encoding="utf-8")
+    )
+    assert sidecar["license"]["id"] == "Copernicus-Marine-Service"
+    assert sidecar["extra"]["url"] == fake_http.calls[0]["url"]
+
+
+def test_download_of_copernicus_marine_needs_no_credentials_in_the_plan(tmp_path):
+    plan = TOOL.check_command("fields download", {**PHY, "root": str(tmp_path)})
+
+    document = plan.to_dict()
+    assert (document["result"]["credentials"], document["result"]["dependency"]) == (
+        [],
+        None,
+    )
+    assert document["notices"] == []
+
+
+def test_download_of_e_hype_fetches_the_open_record_before_2000(fake_http, tmp_path):
+    envelope = _run(
+        source="ehype", start="1990-01-01", end="1990-12-31", root=str(tmp_path / "s")
+    )
+
+    urls = [call["url"] for call in fake_http.calls]
+    assert urls == [
+        "https://zenodo.org/api/records/10185658/files/zip_eypeDecVar.zip/content",
+        "https://zenodo.org/api/records/10185658/files/area_NEMO-Nordic.nc/content",
+    ]
+    assert [notice["code"] for notice in envelope["notices"]] == ["record_whole"]
+    path = Path(envelope["result"]["units"][0]["path"])
+    sidecar = json.loads(Path(f"{path}.meta.json").read_text(encoding="utf-8"))
+    assert sidecar["dataset"] == "eu.smhi.ehype_runoff_nemo_nordic"
+    assert "10.5281/zenodo.10185658" in sidecar["license"]["attribution"]
+
+
+def test_download_of_e_hype_falls_back_while_flows2c_is_embargoed(
+    fake_http, on, tmp_path
+):
+    on("2026-12-10")
+
+    envelope = _run(
+        source="ehype", start="2017-01-01", end="2017-12-31", root=str(tmp_path / "s")
+    )
+
+    codes = [notice["code"] for notice in envelope["notices"]]
+    assert codes == ["record_whole", "record_embargoed"]
+    assert envelope["result"]["records"] == ["10.5281/zenodo.10185658"]
+
+
+def test_download_of_e_hype_after_2019_waits_for_the_embargo(fake_http, on, tmp_path):
+    on("2026-12-31")
+
+    error = _error(source="ehype", start="2022-01-01", end="2022-12-31", check=True)
+
+    assert (error.code, error.details["reason"], error.details["available_from"]) == (
+        "no_data",
+        "embargoed",
+        "2027-01-01",
+    )
+    assert fake_http.calls == []
+
+
+def test_download_of_e_hype_takes_flows2c_once_it_opens(fake_http, on, tmp_path):
+    on("2027-01-01")
+
     result = _run(
-        source="cmems-mdt", bbox=[14.0, 53.5, 15.0, 54.5], root=str(tmp_path / "s")
+        source="ehype", start="2022-01-01", end="2022-12-31", root=str(tmp_path / "s")
     )["result"]
 
-    (call,) = fake_cmems.calls
-    assert (call["dataset_id"], call["dataset_version"], call["dataset_part"]) == (
-        "cmems_mod_bal_phy_my_static",
-        "202303",
-        "mdt",
-    )
-    assert call["password"] == "secret-password-456"
-    assert result["units"][0]["status"] == "new"
+    assert [call["url"] for call in fake_http.calls] == [
+        "https://zenodo.org/api/records/21874531/files-archive"
+    ]
+    assert result["units"][0]["estimated_size_bytes"] is None
 
 
 def test_download_as_plain_files_writes_no_sidecar(fake_cds, tmp_path):
@@ -184,17 +272,13 @@ def test_download_needs_the_credentials_before_any_request(
 
 
 def test_download_needs_its_extra(monkeypatch, tmp_path):
-    monkeypatch.setitem(sys.modules, "copernicusmarine", None)
+    monkeypatch.setitem(sys.modules, "cdsapi", None)
+    monkeypatch.setenv("CDSAPI_URL", "https://cds.example/api")
+    monkeypatch.setenv("CDSAPI_KEY", "token")
 
-    error = _error(
-        source="cmems-phy",
-        bbox=[14.0, 53.5, 15.0, 54.5],
-        start="2017-01-01",
-        end="2017-01-01",
-        root=str(tmp_path / "store"),
-    )
+    error = _error(**ERA5, root=str(tmp_path / "store"))
 
-    assert (error.code, error.details["extra"]) == ("missing_dependency", "cmems")
+    assert (error.code, error.details["extra"]) == ("missing_dependency", "cds")
 
 
 def test_download_reports_refused_credentials_without_the_key(fake_cds, tmp_path):
@@ -209,21 +293,25 @@ def test_download_reports_refused_credentials_without_the_key(fake_cds, tmp_path
     assert "secret-token-123" not in str(error)
 
 
-def test_download_reports_a_failing_provider_as_unavailable(fake_cmems, tmp_path):
-    fake_cmems.error = TimeoutError("read timed out")
+@pytest.mark.parametrize(
+    ("failure", "code", "reason", "tries"),
+    [
+        (http_error(404), "no_data", "missing_file", 1),
+        (http_error(403), "forbidden", "access_refused", 1),
+        (http_error(503), "source_unavailable", "request_failed", 3),
+        (urllib.error.URLError("timed out"), "source_unavailable", "request_failed", 3),
+    ],
+    ids=["404", "403", "503", "timeout"],
+)
+def test_download_from_a_bucket_maps_its_failures(
+    fake_http, tmp_path, failure, code, reason, tries
+):
+    fake_http.error = failure
 
-    error = _error(
-        source="cmems-wav",
-        bbox=[14.0, 53.5, 15.0, 54.5],
-        start="2017-01-01",
-        end="2017-01-01",
-        root=str(tmp_path / "store"),
-    )
+    error = _error(**PHY, root=str(tmp_path / "store"))
 
-    assert (error.code, error.details["error"]) == (
-        "source_unavailable",
-        "TimeoutError",
-    )
+    assert (error.code, error.details["reason"]) == (code, reason)
+    assert len(fake_http.calls) == tries
 
 
 def test_download_refuses_a_file_that_is_not_what_its_name_says(fake_cds, tmp_path):

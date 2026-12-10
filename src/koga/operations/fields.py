@@ -95,8 +95,25 @@ def _prepare(
                 end=plan.end.isoformat(),
             )
         )
-    if plan.clipped and plan.area is not None:
-        notices.append(notice("area_clipped", source=spec.id, **plan.area.to_dict()))
+    for record in plan.records:
+        notices.append(
+            notice(
+                "record_whole",
+                source=spec.id,
+                record=record.doi,
+                start=record.first_day.isoformat(),
+                end=record.last_day.isoformat(),
+            )
+        )
+    if plan.replaced is not None and plan.replaced.available_from is not None:
+        notices.append(
+            notice(
+                "record_embargoed",
+                record=plan.replaced.doi,
+                available_from=plan.replaced.available_from.isoformat(),
+                replacement=plan.records[0].doi,
+            )
+        )
     return _Call(spec, plan, domain, notices)
 
 
@@ -114,6 +131,7 @@ def _described(call: _Call) -> dict[str, Any]:
         "end": None if plan.end is None else plan.end.isoformat(),
         "area": None if plan.area is None else plan.area.to_dict(),
         "domain": None if call.domain is None else call.domain.reference(),
+        "records": [record.doi for record in plan.records],
     }
 
 
@@ -125,7 +143,7 @@ def _readiness(spec: FieldSource) -> tuple[dict[str, Any], list[Notice]]:
     missing = [entry["name"] for entry in credentials if not entry["present"]]
     if missing:
         notices.append(notice("credentials_missing", credentials=missing))
-    if not dependency["installed"]:
+    if dependency is not None and not dependency["installed"]:
         notices.append(
             notice(
                 "extra_missing",
@@ -138,6 +156,8 @@ def _readiness(spec: FieldSource) -> tuple[dict[str, Any], list[Notice]]:
 
 
 def _client(spec: FieldSource) -> dict[str, str | None]:
+    if spec.service not in EXTRAS:
+        return {"package": "koga", "version": __version__}
     package = EXTRAS[spec.service][1]
     try:
         version: str | None = importlib.metadata.version(package)
@@ -152,22 +172,24 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
     domain = None
     if call.domain is not None:
         domain = {"id": call.domain.id, "sha256": call.domain.sha256}
+    record = unit.record
     return meta_document(
         version=__version__,
-        dataset=spec.dataset,
+        dataset=spec.dataset if record is None else record.dataset,
         country=spec.country,
         provider=spec.provider,
         size_bytes=size,
         sha256=sha256,
         downloaded_at=now,
-        license=spec.licence.to_dict(now.year),
+        license=(spec.licence if record is None else record.licence).to_dict(now.year),
         request=unit.request,
         extra={
             "source": spec.id,
-            "title": spec.title,
+            "title": spec.title if record is None else record.title,
             "provider_dataset": spec.provider_dataset,
             "provider_title": spec.provider_title,
-            "doi": spec.doi,
+            "doi": spec.doi if record is None else record.doi,
+            "url": unit.url,
             "label": unit.label,
             "part": unit.part.name,
             "start": None if unit.start is None else unit.start.isoformat(),
@@ -243,7 +265,9 @@ def _store(
             **described,
             root_conflict=conflict,
             units=units,
-            estimated_size_bytes=sum(unit.estimated_size_bytes for unit in pending),
+            estimated_size_bytes=sum(
+                unit.estimated_size_bytes or 0 for unit in pending
+            ),
             **ready,
         )
         return OperationOutput(document, [*notices, *missing], check=True)
@@ -258,7 +282,7 @@ def _store(
             for done, unit in enumerate(pending, start=1):
                 target = directory / unit.name
                 fetch(unit, target, secrets)
-                verify_container(target, spec.extension)
+                verify_container(target, Path(unit.name).suffix)
                 digest, size = sha256_file(target)
                 published[unit] = publish(
                     found.path / unit.directory,
@@ -287,7 +311,7 @@ def _store(
     document = {
         **described,
         "units": units,
-        "estimated_size_bytes": sum(unit.estimated_size_bytes for unit in pending),
+        "estimated_size_bytes": sum(unit.estimated_size_bytes or 0 for unit in pending),
         "files": [item.to_dict() for item in published.values()],
     }
     return OperationOutput(document, notices)
@@ -361,7 +385,7 @@ def _plain(
             for done, unit in enumerate(plan.units, start=1):
                 staged = stage / unit.name
                 fetch(unit, staged, secrets)
-                verify_container(staged, spec.extension)
+                verify_container(staged, Path(unit.name).suffix)
                 target = directory / unit.name
                 os.replace(staged, target)
                 written.append(target)

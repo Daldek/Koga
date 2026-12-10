@@ -40,6 +40,11 @@ TEXTS: Final[Mapping[str, tuple[str, str]]] = {
     "unchanged": ("bez zmian", "unchanged"),
     "written": ("zapisany", "written"),
     "values": ("{count} wartości, ok. {size}", "{count} values, about {size}"),
+    "whole_file": (
+        "cały plik dostawcy, ok. {size}",
+        "the provider's file, about {size}",
+    ),
+    "unknown": ("rozmiar nieznany", "size unknown"),
     "total": (
         "razem do pobrania: {count} plik(i), ok. {size}",
         "to fetch in all: {count} file(s), about {size}",
@@ -167,9 +172,14 @@ def _header(result: Mapping[str, Any], lang: str) -> list[str]:
 def _units(units: Sequence[Mapping[str, Any]], lang: str) -> list[str]:
     lines = [f"  {text('files', lang)}:"]
     for unit in units:
-        size = human_size(int(unit["estimated_size_bytes"]), lang)
-        values = text(
-            "values", lang, count=_count(int(unit["values"]), lang), size=size
+        estimate = unit.get("estimated_size_bytes")
+        size = text("unknown", lang) if estimate is None else human_size(estimate, lang)
+        values = (
+            text("whole_file", lang, size=size)
+            if unit.get("values") is None
+            else text(
+                "values", lang, count=_count(int(unit["values"]), lang), size=size
+            )
         )
         lines.append(
             f"    {unit['label']}: {text(str(unit['status']), lang)}; {values}"

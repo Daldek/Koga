@@ -1,14 +1,19 @@
 """The plan of a download: its units, their requests and their estimated sizes.
 
-A call of ``fields download`` names a source, a period and, for a source served by
-area, an area. It becomes units, one file each: a calendar month of the period (the
-days of the period in it), CERRA's month in two files, its analyses and its forecasts,
-and a static field in one. Each unit has its provider's request, its file name, its
-directory in the store and its size: the values it holds (points x time steps x
-variables) and an estimate of its bytes, four per value, the size of the values as
-uncompressed 32-bit floats; a provider's NetCDF is usually smaller (compression,
-packing). Planning reads no file and uses no network, so ``--check`` plans any call
-offline (Nogat DEV-19.10).
+A call of ``fields download`` names a source, a period and, for ERA5, an area. It
+becomes units, one file each:
+
+* the Climate Data Store: a calendar month of the period (the days of the period in
+  it), CERRA's month in two files, its analyses and its forecasts, GTSM-ERA5's whole
+  months; the estimate is the values the file holds (points x time steps x
+  variables), four bytes each, their size as uncompressed 32-bit floats;
+* Copernicus Marine's bucket: a day's native file of the whole Baltic, or the one
+  static file; the estimate is a file's typical size in the bucket;
+* Zenodo: the files of the records that cover the period, whole; the estimate is the
+  size the record gives, unknown for a record whose files are not published yet.
+
+Planning reads no file and uses no network, so ``--check`` plans any call offline
+(Nogat DEV-19.10). A record under embargo is checked against :func:`today`.
 """
 
 from __future__ import annotations
@@ -21,12 +26,31 @@ from typing import Any, Final
 
 from szkarpawa.exceptions import InvalidParameterError, SzkarpawaError
 
-from koga.fields.sources import FieldSource, Part
+from koga.fields.sources import S3_BASE, FieldSource, Part, Record, RecordFile
 
-__all__ = ["BYTES_PER_VALUE", "Area", "Plan", "Unit", "parse_day", "plan_units"]
+__all__ = [
+    "BYTES_PER_VALUE",
+    "Area",
+    "Plan",
+    "Unit",
+    "parse_day",
+    "plan_units",
+    "today",
+]
 
 BYTES_PER_VALUE: Final = 4
 """The bytes of one value in the estimate: an uncompressed 32-bit float."""
+
+
+def today() -> dt.date:
+    """Return today's date in UTC, against which an embargo is checked.
+
+    Returns
+    -------
+    datetime.date
+        The date.
+    """
+    return dt.datetime.now(dt.UTC).date()
 
 
 def _number(value: float) -> str:
@@ -159,8 +183,9 @@ class Unit:
         Its part (CERRA's analyses or forecasts).
     label : str
         Its label: ``YYYY-MM`` for a whole month, ``YYYY-MM-DD_YYYY-MM-DD`` for a
-        part of one, ``_analysis`` or ``_forecast`` after it for CERRA, ``static`` for
-        a static field.
+        part of one, ``YYYY-MM-DD`` for a day's native file, ``_analysis`` or
+        ``_forecast`` after it for CERRA, ``static`` for a static field,
+        ``<record>_<file>`` for a record's file.
     start, end : datetime.date or None
         Its days; ``None`` for a static field.
     area : Area or None
@@ -168,12 +193,19 @@ class Unit:
     name : str
         Its file name, ``koga_<source>[_<area>]_<label><extension>`` (DEV-19.21).
     directory : str
-        Its directory in the store, ``fields/<source>/<area>`` or
-        ``fields/<source>/whole``.
+        Its directory in the store: ``fields/<source>/<area>``,
+        ``fields/<source>/whole`` or ``fields/<source>/<record>``.
     request : dict
         ``{"service", "dataset", "parameters"}``: the provider's request.
-    values : int
-        The values it holds.
+    values : int or None
+        The values it holds; ``None`` for a provider's whole file.
+    size_bytes : int or None
+        The size of a whole file, given or typical [B]; ``None`` when estimated
+        from ``values`` or unknown.
+    record : Record or None
+        The Zenodo record of the file.
+    url : str or None
+        The address of a whole file.
     """
 
     source: FieldSource
@@ -185,12 +217,17 @@ class Unit:
     name: str
     directory: str
     request: dict[str, Any]
-    values: int
+    values: int | None
+    size_bytes: int | None = None
+    record: Record | None = None
+    url: str | None = None
 
     @property
-    def estimated_size_bytes(self) -> int:
-        """int: the size of its values as uncompressed 32-bit floats [B]."""
-        return self.values * BYTES_PER_VALUE
+    def estimated_size_bytes(self) -> int | None:
+        """Int or None: the file's size [B], or its values as 32-bit floats."""
+        if self.size_bytes is not None:
+            return self.size_bytes
+        return None if self.values is None else self.values * BYTES_PER_VALUE
 
     def to_dict(self) -> dict[str, Any]:
         """Return the unit as a JSON-native document of the plan and the result."""
@@ -212,17 +249,18 @@ class Plan:
     Attributes
     ----------
     units : tuple of Unit
-        The files, in order of time, CERRA's analyses before its forecasts.
+        The files, in order of time.
     start, end : datetime.date or None
-        The period fetched: the call's, or its whole months for a source served by
-        months; ``None`` for a static field.
+        The period fetched: the call's, its whole months (GTSM-ERA5) or the days of
+        the records (E-HYPE); ``None`` for a static field.
     widened : bool
         The period was widened to whole months.
     area : Area or None
-        The area fetched: the call's, clipped to the grid of a regional source;
-        ``None`` for a source served whole.
-    clipped : bool
-        The area was clipped to the grid.
+        The area fetched; ``None`` for a source served whole.
+    records : tuple of Record
+        The records fetched whole.
+    replaced : Record or None
+        A record under embargo whose days another record gives.
     """
 
     units: tuple[Unit, ...]
@@ -230,12 +268,13 @@ class Plan:
     end: dt.date | None
     widened: bool
     area: Area | None
-    clipped: bool
+    records: tuple[Record, ...] = ()
+    replaced: Record | None = None
 
     @property
     def estimated_size_bytes(self) -> int:
-        """int: the estimated size of every unit [B]."""
-        return sum(unit.estimated_size_bytes for unit in self.units)
+        """int: the estimated size of every unit whose size is known [B]."""
+        return sum(unit.estimated_size_bytes or 0 for unit in self.units)
 
 
 def _months(start: dt.date, end: dt.date) -> Iterator[tuple[dt.date, dt.date]]:
@@ -247,35 +286,11 @@ def _months(start: dt.date, end: dt.date) -> Iterator[tuple[dt.date, dt.date]]:
         year, month = (year + 1, 1) if month == 12 else (year, month + 1)
 
 
-def _clip(source: FieldSource, area: Area) -> Area:
-    """Clip an area to the grid of a regional source; refuse one outside it."""
-    if source.lat is None or source.lon is None or source.id == "era5":
-        return area
-    clipped = Area(
-        max(area.west, source.lon.first),
-        max(area.south, source.lat.first),
-        min(area.east, source.lon.last),
-        min(area.north, source.lat.last),
-    )
-    if clipped.west > clipped.east or clipped.south > clipped.north:
-        raise SzkarpawaError(
-            f"The area lies outside the grid of {source.id}: "
-            f"{source.lon.first:.3f}..{source.lon.last:.3f} E, "
-            f"{source.lat.first:.3f}..{source.lat.last:.3f} N",
-            code="no_data",
-            details={
-                "reason": "outside_extent",
-                "source": source.id,
-                "extent": {
-                    "west": source.lon.first,
-                    "south": source.lat.first,
-                    "east": source.lon.last,
-                    "north": source.lat.last,
-                },
-            },
-            hint="Give an area that overlaps the source's grid.",
-        )
-    return clipped
+def _days(start: dt.date, end: dt.date) -> Iterator[dt.date]:
+    day = start
+    while day <= end:
+        yield day
+        day += dt.timedelta(days=1)
 
 
 def _check_period(source: FieldSource, start: dt.date, end: dt.date) -> None:
@@ -332,81 +347,145 @@ def _cds_parameters(
     }
 
 
-def _cmems_parameters(
-    source: FieldSource, start: dt.date | None, end: dt.date | None, area: Area
-) -> dict[str, Any]:
-    parameters: dict[str, Any] = {
-        **(source.cmems or {}),
-        "variables": list(source.variables),
-        "minimum_longitude": area.west,
-        "maximum_longitude": area.east,
-        "minimum_latitude": area.south,
-        "maximum_latitude": area.north,
-    }
-    if start is not None and end is not None:
-        parameters["start_datetime"] = f"{start.isoformat()}T00:00:00Z"
-        parameters["end_datetime"] = f"{end.isoformat()}T23:59:59Z"
-    parameters["coordinates_selection_method"] = "inside"
-    return parameters
-
-
-def _unit(
+def _cds_unit(
     source: FieldSource,
     part: Part,
-    start: dt.date | None,
-    end: dt.date | None,
+    start: dt.date,
+    end: dt.date,
     area: Area | None,
     whole_month: bool,
 ) -> Unit:
-    if start is None or end is None:
-        label, days = "static", 1
-    else:
-        label = (
-            f"{start:%Y-%m}"
-            if whole_month
-            else f"{start.isoformat()}_{end.isoformat()}"
-        )
-        days = (end - start).days + 1
+    label = (
+        f"{start:%Y-%m}" if whole_month else f"{start.isoformat()}_{end.isoformat()}"
+    )
     if part.name is not None:
         label = f"{label}_{part.name}"
     if area is None or not source.by_area:
-        place, points, kept = "whole", source.whole or 0, None
+        place, points = "whole", source.whole or 0
+        name = f"koga_{source.id}_{label}{source.extension}"
+        area = None
     else:
-        lat, lon = source.lat, source.lon
-        if lat is None or lon is None:
+        if source.lat is None or source.lon is None:
             raise ValueError(f"{source.id} has no grid")
         place = area.label
-        points = lat.nodes(area.south, area.north) * lon.nodes(area.west, area.east)
-        kept = area
-    name = (
-        f"koga_{source.id}_{label}{source.extension}"
-        if place == "whole"
-        else f"koga_{source.id}_{place}_{label}{source.extension}"
-    )
-    if source.service == "cds":
-        if start is None or end is None:
-            raise ValueError(f"{source.id} is fetched by days")
-        parameters = _cds_parameters(source, part, start, end, kept)
-    else:
-        if kept is None:
-            raise ValueError(f"{source.id} is fetched by area")
-        parameters = _cmems_parameters(source, start, end, kept)
-    steps = part.steps_per_day * days
+        points = source.lat.nodes(area.south, area.north) * source.lon.nodes(
+            area.west, area.east
+        )
+        name = f"koga_{source.id}_{place}_{label}{source.extension}"
+    steps = part.steps_per_day * ((end - start).days + 1)
     return Unit(
         source=source,
         part=part,
         label=label,
         start=start,
         end=end,
-        area=kept,
+        area=area,
         name=name,
         directory=f"fields/{source.id}/{place}",
         request={
-            "service": source.service,
+            "service": "cds",
             "dataset": source.provider_dataset,
-            "parameters": parameters,
+            "parameters": _cds_parameters(source, part, start, end, area),
         },
         values=points * steps * len(source.variables),
+    )
+
+
+def _native_unit(source: FieldSource, day: dt.date | None) -> Unit:
+    native = source.native
+    if native is None:
+        raise ValueError(f"{source.id} has no native files")
+    key = native.key(day)
+    label = "static" if day is None else day.isoformat()
+    return Unit(
+        source=source,
+        part=source.parts[0],
+        label=label,
+        start=day,
+        end=day,
+        area=None,
+        name=f"koga_{source.id}_{label}{source.extension}",
+        directory=f"fields/{source.id}/whole",
+        request={
+            "service": "s3",
+            "dataset": source.provider_dataset,
+            "parameters": {"bucket": native.bucket, "key": key},
+        },
+        values=None,
+        size_bytes=native.size_bytes,
+        url=f"{S3_BASE}/{native.bucket}/{key}",
+    )
+
+
+def _record_unit(source: FieldSource, record: Record, file: RecordFile) -> Unit:
+    label = f"{record.id}_{file.label}"
+    parameters: dict[str, Any] = {"record": record.record}
+    if file.key is None:
+        parameters["archive"] = True
+    else:
+        parameters["file"] = file.key
+    return Unit(
+        source=source,
+        part=source.parts[0],
+        label=label,
+        start=record.first_day,
+        end=record.last_day,
+        area=None,
+        name=f"koga_{source.id}_{label}{file.extension}",
+        directory=f"fields/{source.id}/{record.id}",
+        request={"service": "zenodo", "dataset": record.doi, "parameters": parameters},
+        values=None,
+        size_bytes=file.size_bytes,
+        record=record,
+        url=record.url(file),
+    )
+
+
+def _records(source: FieldSource, start: dt.date, end: dt.date) -> Plan:
+    """Choose the records of a period; a record under embargo yields to an older one."""
+    early, late = source.records
+    chosen: list[Record] = []
+    replaced = None
+    if start < late.first_day:
+        chosen.append(early)
+    if end >= late.first_day:
+        opens = late.available_from
+        if opens is None or today() >= opens:
+            chosen.append(late)
+        elif end <= early.last_day:
+            replaced = late
+            if early not in chosen:
+                chosen.append(early)
+        else:
+            uncovered = early.last_day + dt.timedelta(days=1)
+            raise SzkarpawaError(
+                f"{late.title} ({late.doi}) is under embargo on Zenodo until "
+                f"{opens - dt.timedelta(days=1)}; its files open on {opens}, and no "
+                f"other record of {source.id} covers {uncovered} to {end}",
+                code="no_data",
+                details={
+                    "reason": "embargoed",
+                    "source": source.id,
+                    "record": late.doi,
+                    "available_from": opens.isoformat(),
+                },
+                hint=(
+                    f"Give a period that ends by {early.last_day} ({early.doi} "
+                    f"covers {early.first_day.year}-{early.last_day.year}), or wait "
+                    f"until {opens}."
+                ),
+            )
+    units = tuple(
+        _record_unit(source, record, file) for record in chosen for file in record.files
+    )
+    return Plan(
+        units,
+        min(record.first_day for record in chosen),
+        max(record.last_day for record in chosen),
+        False,
+        None,
+        tuple(chosen),
+        replaced,
     )
 
 
@@ -426,7 +505,7 @@ def plan_units(
     start, end : datetime.date or None
         The first and last day, both or none (a static field takes none).
     area : Area or None
-        The area; needed by a source served by area, unused by one served whole.
+        The area; needed by a source cut to an area (ERA5), unused by the others.
 
     Returns
     -------
@@ -438,10 +517,10 @@ def plan_units(
     InvalidParameterError
         ``validation_error``: a period for a static field (``not_applicable``), none
         for another (``required``), ``start`` after ``end`` (``order``), no area for a
-        source served by area (``required``).
+        source cut to an area (``required``).
     SzkarpawaError
-        ``no_data``: a period outside the source's coverage (``outside_coverage``) or
-        an area outside its grid (``outside_extent``).
+        ``no_data``: a period outside the source's coverage (``outside_coverage``)
+        or only in a record under embargo (``embargoed``).
 
     Examples
     --------
@@ -465,14 +544,15 @@ def plan_units(
                 },
                 hint="Leave out --start and --end.",
             )
-    elif start is None or end is None:
+        return Plan((_native_unit(source, None),), None, None, False, None)
+    if start is None or end is None:
         missing = "start" if start is None else "end"
         raise InvalidParameterError(
             f"{source.id} needs the period: give start and end",
             details={"option": missing, "reason": "required"},
             hint="Give --start YYYY-MM-DD and --end YYYY-MM-DD.",
         )
-    elif start > end:
+    if start > end:
         raise InvalidParameterError(
             f"The period starts after it ends: {start} > {end}",
             details={"option": "end", "reason": "order", "value": end.isoformat()},
@@ -483,14 +563,13 @@ def plan_units(
             details={"option": "bbox", "reason": "required"},
             hint="Give --bbox min_lon,min_lat,max_lon,max_lat or --domain-file FILE.",
         )
-    fetched = _clip(source, area) if source.by_area and area is not None else None
-    clipped = fetched is not None and fetched != area
-    if start is None or end is None:
-        units = tuple(
-            _unit(source, part, None, None, fetched, False) for part in source.parts
-        )
-        return Plan(units, None, None, False, fetched, clipped)
     _check_period(source, start, end)
+    if source.records:
+        return _records(source, start, end)
+    if source.native is not None:
+        units = tuple(_native_unit(source, day) for day in _days(start, end))
+        return Plan(units, start, end, False, None)
+    kept = area if source.by_area else None
     widened = False
     if source.months_only:
         first = start.replace(day=1)
@@ -498,15 +577,15 @@ def plan_units(
         widened = (first, last) != (start, end)
         start, end = first, last
     units = tuple(
-        _unit(
+        _cds_unit(
             source,
             part,
             max(start, month_first),
             min(end, month_last),
-            fetched,
+            kept,
             start <= month_first and month_last <= end,
         )
         for month_first, month_last in _months(start, end)
         for part in source.parts
     )
-    return Plan(units, start, end, widened, fetched, clipped)
+    return Plan(units, start, end, widened, kept)

@@ -1,30 +1,38 @@
-"""The sources of Koga's fields: each declared once (ADR-001, decision 6).
+"""The sources of Koga's fields: each declared once (ADR-001, decisions 6, 9 and 10).
 
 A source is one product of a provider with the variables Koga needs from it, its
-grid, its coverage in time and its licence. Koga fetches six:
+grid or files, its coverage in time and its licence. Koga fetches seven, through
+three services, none of them a copyleft library (the author's decision of 2026-12-10):
 
-=============  ===========================================================  ==========
-source         provider's dataset                                           variables
-=============  ===========================================================  ==========
-``era5``       CDS ``reanalysis-era5-single-levels``, hourly, 0.25°         u10, v10,
-                                                                            msl
-``cerra``      CDS ``reanalysis-cerra-single-levels``, the 3-hourly         10 m wind
-               analyses and the 1 h and 2 h forecasts of each cycle,        speed and
-               hourly together, the whole grid (1069 x 1069, 5.5 km)        direction,
-                                                                            msl
-``gtsm``       CDS ``sis-water-level-change-timeseries-cmip6``,             total
-               reanalysis v3, every 10 minutes, every output location      level,
-                                                                            surge
-``cmems-phy``  ``cmems_mod_bal_phy_my_P1D-m_202303`` (Baltic physics       sla
-               reanalysis), daily means, about 1 nautical mile
-``cmems-wav``  ``cmems_mod_bal_wav_my_PT1H-i_202411`` (Baltic wave          VHM0, VTPK,
-               hindcast), hourly                                            VTM10, VMDR
-``cmems-mdt``  ``cmems_mod_bal_phy_my_static_202303--ext--mdt``, static     mdt
-=============  ===========================================================  ==========
+=============  =========================================================  ===========
+source         provider's data                                            service
+=============  =========================================================  ===========
+``era5``       CDS ``reanalysis-era5-single-levels``: hourly u10, v10,    ``cds``
+               msl, 0.25°, cut to the area
+``cerra``      CDS ``reanalysis-cerra-single-levels``: 10 m wind speed    ``cds``
+               and direction and msl, the 3-hourly analyses and their
+               1 h and 2 h forecasts, the whole grid (1069 x 1069)
+``gtsm``       CDS ``sis-water-level-change-timeseries-cmip6``,           ``cds``
+               reanalysis v3: total level and surge every 10 minutes,
+               whole months, every output location
+``cmems-phy``  Copernicus Marine ``cmems_mod_bal_phy_my_P1D-m_202303``:   ``s3``
+               the daily native files of the whole Baltic (sla and
+               every other variable)
+``cmems-wav``  Copernicus Marine ``cmems_mod_bal_wav_my_PT1H-i_202411``:  ``s3``
+               the daily native files of hourly waves (VHM0, VTPK,
+               VTM10, VMDR and the rest)
+``cmems-mdt``  Copernicus Marine ``cmems_mod_bal_phy_my_static_202303``:  ``s3``
+               the mean dynamic topography, one static file
+``ehype``      SMHI's E-HYPE on Zenodo, CC BY 4.0: v3.1.8 for             ``zenodo``
+               1961-2019, FLOWS2C-EH (v4.3.2) for 2000-2024
+=============  =========================================================  ===========
 
-The identifiers, grids and coverage are those of the Nogat plan ``2026-12-09-koga``
-(``facts-web.md``, rows 2.1 to 3.4) and of the providers' catalogues on 2026-12-10;
-a CMEMS dataset is pinned by its version, so a new version is a change of Koga.
+``cds`` needs the user's token (``CDSAPI_URL``, ``CDSAPI_KEY``) and the extra ``cds``;
+``s3`` reads Copernicus Marine's public bucket anonymously, as Obserwator reads its
+in situ files, and ``zenodo`` the open files of a record: both need neither
+credentials nor an extra. The identifiers, coverage and the native files' names and
+typical sizes are those of the providers' catalogues and buckets on 2026-12-10; a
+dataset is pinned by its version, so a new version is a change of Koga.
 """
 
 from __future__ import annotations
@@ -35,8 +43,23 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
-__all__ = ["SOURCES", "Axis", "FieldSource", "Licence", "Part"]
+__all__ = [
+    "S3_BASE",
+    "SOURCES",
+    "ZENODO_API",
+    "Axis",
+    "FieldSource",
+    "Licence",
+    "Native",
+    "Part",
+    "Record",
+    "RecordFile",
+]
 
+S3_BASE: Final = "https://s3.waw3-1.cloudferro.com"
+"""Copernicus Marine's public S3 endpoint (its native files, read anonymously)."""
+ZENODO_API: Final = "https://zenodo.org/api/records"
+"""Zenodo's API of records."""
 _C3S_DISCLAIMER: Final = (
     "Neither the European Commission nor ECMWF is responsible for any use that may "
     "be made of the Copernicus information or data it contains."
@@ -64,11 +87,6 @@ class Axis:
     first: float
     step: float
     count: int
-
-    @property
-    def last(self) -> float:
-        """float: the last node [deg]."""
-        return self.first + (self.count - 1) * self.step
 
     def nodes(self, low: float, high: float) -> int:
         """Return the number of nodes inside ``[low, high]`` [deg].
@@ -140,7 +158,7 @@ class Part:
     name : str or None
         ``analysis`` or ``forecast`` for CERRA; ``None`` for a source of one part.
     steps_per_day : int
-        Time steps of each variable per day (for a static source, its one step).
+        Time steps of each variable per day.
     parameters : Mapping
         The request parameters of the part, added to those of the unit.
     """
@@ -148,6 +166,111 @@ class Part:
     name: str | None
     steps_per_day: int
     parameters: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Native:
+    """The native files of a Copernicus Marine dataset in its public bucket.
+
+    Attributes
+    ----------
+    bucket : str
+        The bucket (``mdl-native-11``).
+    prefix : str
+        The dataset's directory in it.
+    pattern : str
+        A day's file below it, with ``{year}``, ``{month}`` and ``{day}``; for a
+        static field its one file.
+    size_bytes : int
+        A file's size [B]: exact for a static field, else the typical size of a day's
+        file in the bucket on 2026-12-10 (an estimate).
+    """
+
+    bucket: str
+    prefix: str
+    pattern: str
+    size_bytes: int
+
+    def key(self, day: dt.date | None) -> str:
+        """Return the key of a day's file (``None`` for a static field's file)."""
+        if day is None:
+            return self.prefix + self.pattern
+        return self.prefix + self.pattern.format(
+            year=day.year, month=day.month, day=day.day
+        )
+
+
+@dataclass(frozen=True)
+class RecordFile:
+    """A file of a Zenodo record that Koga fetches.
+
+    Attributes
+    ----------
+    label : str
+        Its part of Koga's file name.
+    key : str or None
+        Its name in the record; ``None`` for the record's archive of every file
+        (``files-archive``), when the names are not published yet.
+    extension : str
+        ``.zip`` or ``.nc``.
+    size_bytes : int or None
+        Its size in the record [B]; ``None`` when unknown.
+    """
+
+    label: str
+    key: str | None
+    extension: str
+    size_bytes: int | None
+
+
+@dataclass(frozen=True)
+class Record:
+    """A Zenodo record of a source served as whole files.
+
+    Attributes
+    ----------
+    id : str
+        Its name in Koga (``v3.1.8``, ``flows2c-eh``), its store directory.
+    title : str
+        The record's title.
+    record : str
+        Zenodo's identifier of the record.
+    doi : str
+        Its DOI.
+    dataset : str
+        The dataset key of its sidecars (DEV-19.16).
+    first_day, last_day : datetime.date
+        The days it covers.
+    available_from : datetime.date or None
+        The first day its files are open (the end of an embargo); ``None`` for an
+        open record.
+    citation : str
+        The citation its licence asks for.
+    files : tuple of RecordFile
+        The files Koga fetches.
+    """
+
+    id: str
+    title: str
+    record: str
+    doi: str
+    dataset: str
+    first_day: dt.date
+    last_day: dt.date
+    available_from: dt.date | None
+    citation: str
+    files: tuple[RecordFile, ...]
+
+    @property
+    def licence(self) -> Licence:
+        """Licence: CC BY 4.0 with the record's citation."""
+        return Licence("CC-BY-4.0", _CC_BY, self.citation)
+
+    def url(self, file: RecordFile) -> str:
+        """Return the address of a file, or of the archive of every file."""
+        if file.key is None:
+            return f"{ZENODO_API}/{self.record}/files-archive"
+        return f"{ZENODO_API}/{self.record}/files/{file.key}/content"
 
 
 @dataclass(frozen=True)
@@ -161,12 +284,13 @@ class FieldSource:
         ``fields/<id>/``.
     title : str
         What Koga takes from it.
-    service : {"cds", "cmems"}
-        The Copernicus Climate Data Store or the Copernicus Marine Service.
+    service : {"cds", "s3", "zenodo"}
+        The Climate Data Store, Copernicus Marine's public bucket or Zenodo.
     provider : str
-        The provider's short name (``C3S``, ``CMEMS``), the sidecar's ``provider``.
+        The provider's short name (``C3S``, ``CMEMS``, ``SMHI``).
     dataset : str
-        The dataset key ``<scope>.<provider>.<name>`` of the sidecars (DEV-19.16).
+        The dataset key ``<scope>.<provider>.<name>`` of the sidecars (DEV-19.16);
+        a source served by records gives each record's.
     country : str
         ``GLOBAL`` or ``EU``.
     provider_dataset : str
@@ -176,34 +300,35 @@ class FieldSource:
     doi : str
         The DOI of the dataset or product.
     licence : Licence
-        Its licence.
+        Its licence (a record's own for a source served by records).
     variables : tuple of str
-        The variables Koga fetches, in the provider's names.
+        The variables Koga uses, in the provider's names.
     parts : tuple of Part
-        The files of a unit.
+        The files of a month (CERRA's analyses and forecasts).
     first_day : datetime.date or None
-        The first day the dataset covers; ``None`` for a static field.
+        The first day the source covers; ``None`` for a static field.
     last_day : datetime.date or None
-        The last day of a dataset that is no longer extended (GTSM-ERA5); ``None``
-        for one the provider extends.
+        The last day of a source that is no longer extended; ``None`` for one the
+        provider extends.
     lat, lon : Axis or None
-        The grid of a source served by area.
+        The grid of a source cut to an area (ERA5).
     whole : int or None
-        The points of a source served whole: every output location of GTSM, every
-        point of the CERRA grid.
+        The points of a source served whole; ``None`` for one cut to an area.
     coverage : str
         What a source served whole covers, for its notice.
     months_only : bool
-        The provider serves whole calendar months.
+        The provider serves whole calendar months (GTSM-ERA5).
     extension : str
-        The file's extension, ``.nc`` (NetCDF) or ``.zip`` (a ZIP archive of NetCDF).
-    cmems : Mapping or None
-        ``dataset_id``, ``dataset_version`` and ``dataset_part`` of the toolbox.
+        The file's extension, ``.nc`` (NetCDF) or ``.zip`` (a ZIP archive).
+    native : Native or None
+        The native files of a Copernicus Marine dataset.
+    records : tuple of Record
+        The Zenodo records of a source served by records, oldest first.
     """
 
     id: str
     title: str
-    service: Literal["cds", "cmems"]
+    service: Literal["cds", "s3", "zenodo"]
     provider: str
     dataset: str
     country: str
@@ -221,7 +346,8 @@ class FieldSource:
     coverage: str = ""
     months_only: bool = False
     extension: str = ".nc"
-    cmems: Mapping[str, str] | None = None
+    native: Native | None = None
+    records: tuple[Record, ...] = ()
 
     @property
     def static(self) -> bool:
@@ -248,7 +374,8 @@ def _cmems(doi: str) -> Licence:
     return Licence(
         "Copernicus-Marine-Service",
         _CMEMS_TERMS,
-        f"Generated using E.U. Copernicus Marine Service Information; https://doi.org/{doi}",
+        "Generated using E.U. Copernicus Marine Service Information; "
+        f"https://doi.org/{doi}",
     )
 
 
@@ -263,13 +390,52 @@ _GTSM_TITLE: Final = (
     "Global sea level change time series from 1950 to 2050 derived from reanalysis and "
     "high resolution CMIP6 climate projections"
 )
-_BAL_PHY: Final = (
-    Axis(53.008296966552734, 0.016665839902179517, 774),
-    Axis(9.041542053222656, 0.027776718139648438, 763),
+_BAL_PHY: Final = "native/BALTICSEA_MULTIYEAR_PHY_003_011/"
+_BAL_WAV: Final = "native/BALTICSEA_MULTIYEAR_WAV_003_015/"
+_BALTIC: Final = "the whole Baltic grid of the reanalysis (its native files)"
+_V318: Final = Record(
+    id="v3.1.8",
+    title=(
+        "Daily runoff and nutrient loads for the North Sea and the Baltic Sea based on "
+        "modelling and observations for the period 1961 to 2019 and adapted to "
+        "NEMO-SCOBI"
+    ),
+    record="10185658",
+    doi="10.5281/zenodo.10185658",
+    dataset="eu.smhi.ehype_runoff_nemo_nordic",
+    first_day=dt.date(1961, 1, 1),
+    last_day=dt.date(2019, 12, 31),
+    available_from=None,
+    citation=(
+        "Ruvalcaba Baroni, I. (2024). Daily runoff and nutrient loads for the North "
+        "Sea and the Baltic Sea based on modelling and observations for the period "
+        "1961 to 2019 and adapted to NEMO-SCOBI (Version 0.1) [Data set]. Zenodo. "
+        "https://doi.org/10.5281/zenodo.10185658"
+    ),
+    files=(
+        RecordFile("runoff-loads", "zip_eypeDecVar.zip", ".zip", 902_198_171),
+        RecordFile("nemo-nordic-grid", "area_NEMO-Nordic.nc", ".nc", 2_590_772),
+    ),
 )
-_BAL_WAV: Final = (
-    Axis(53.0082893371582, 0.016666003283912205, 775),
-    Axis(9.013887405395508, 0.027777000617231016, 764),
+_FLOWS2C: Final = Record(
+    id="flows2c-eh",
+    title=(
+        "FLOWS2C-EH: E-HYPE (v4.3.2) dataset 2000-2024 - daily river water, nutrient, "
+        "sediment flows and water temperature at Europe's coastal outlets"
+    ),
+    record="21874531",
+    doi="10.5281/zenodo.21874531",
+    dataset="eu.smhi.ehype_flows2c_eh",
+    first_day=dt.date(2000, 1, 1),
+    last_day=dt.date(2024, 12, 31),
+    available_from=dt.date(2027, 1, 1),
+    citation=(
+        "Terskii, P., Bartosova, A., Du, Y., & Pechlivanidis, I. (2026). FLOWS2C-EH: "
+        "E-HYPE (v4.3.2) dataset 2000-2024 - daily river water, nutrient, sediment "
+        "flows and water temperature at Europe's coastal outlets (Version 4.3.2) "
+        "[Data set]. Zenodo. https://doi.org/10.5281/zenodo.21874531"
+    ),
+    files=(RecordFile("all-files", None, ".zip", None),),
 )
 
 SOURCES: Final[Mapping[str, FieldSource]] = {
@@ -360,8 +526,11 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
         ),
         FieldSource(
             id="cmems-phy",
-            title="Baltic Sea physics reanalysis: daily mean sea level (sla)",
-            service="cmems",
+            title=(
+                "Baltic Sea physics reanalysis: the daily native files (daily mean "
+                "sea level sla and the other variables)"
+            ),
+            service="s3",
             provider="CMEMS",
             dataset="eu.cmems.bal_phy_reanalysis_daily",
             country="EU",
@@ -372,20 +541,23 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             variables=("sla",),
             parts=(Part(None, 1),),
             first_day=dt.date(1993, 1, 1),
-            lat=_BAL_PHY[0],
-            lon=_BAL_PHY[1],
-            cmems={
-                "dataset_id": "cmems_mod_bal_phy_my_P1D-m",
-                "dataset_version": "202303",
-            },
+            whole=774 * 763,
+            coverage=_BALTIC,
+            native=Native(
+                "mdl-native-11",
+                _BAL_PHY + "cmems_mod_bal_phy_my_P1D-m_202303/",
+                "{year:04d}/{month:02d}/BAL-MYP-NEMO_PHY-DailyMeans-"
+                "{year:04d}{month:02d}{day:02d}.nc",
+                46_000_000,
+            ),
         ),
         FieldSource(
             id="cmems-wav",
             title=(
-                "Baltic Sea wave hindcast: hourly Hm0, peak period, Tm-1,0 and mean "
-                "direction"
+                "Baltic Sea wave hindcast: the daily native files of hourly waves "
+                "(Hm0, peak period, Tm-1,0, mean direction and the rest)"
             ),
-            service="cmems",
+            service="s3",
             provider="CMEMS",
             dataset="eu.cmems.bal_wav_reanalysis_hourly",
             country="EU",
@@ -396,17 +568,19 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             variables=("VHM0", "VTPK", "VTM10", "VMDR"),
             parts=(Part(None, 24),),
             first_day=dt.date(1980, 1, 1),
-            lat=_BAL_WAV[0],
-            lon=_BAL_WAV[1],
-            cmems={
-                "dataset_id": "cmems_mod_bal_wav_my_PT1H-i",
-                "dataset_version": "202411",
-            },
+            whole=775 * 764,
+            coverage=_BALTIC,
+            native=Native(
+                "mdl-native-11",
+                _BAL_WAV + "cmems_mod_bal_wav_my_PT1H-i_202411/",
+                "{year:04d}/{month:02d}/CMEMS_BAL_WAV_MY_{year:04d}{month:02d}{day:02d}01.nc",
+                210_000_000,
+            ),
         ),
         FieldSource(
             id="cmems-mdt",
             title="Baltic Sea physics reanalysis: mean dynamic topography",
-            service="cmems",
+            service="s3",
             provider="CMEMS",
             dataset="eu.cmems.bal_phy_mdt",
             country="EU",
@@ -417,13 +591,36 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             variables=("mdt",),
             parts=(Part(None, 1),),
             first_day=None,
-            lat=_BAL_PHY[0],
-            lon=_BAL_PHY[1],
-            cmems={
-                "dataset_id": "cmems_mod_bal_phy_my_static",
-                "dataset_version": "202303",
-                "dataset_part": "mdt",
-            },
+            whole=774 * 763,
+            coverage=_BALTIC,
+            native=Native(
+                "mdl-native-11",
+                _BAL_PHY + "cmems_mod_bal_phy_my_static_202303/",
+                "BAL-MFC_003_011_mdt.nc",
+                2_390_163,
+            ),
+        ),
+        FieldSource(
+            id="ehype",
+            title=(
+                "E-HYPE: daily river discharge at the coastal outlets (SMHI), "
+                "v3.1.8 for 1961-2019, FLOWS2C-EH for 2000-2024"
+            ),
+            service="zenodo",
+            provider="SMHI",
+            dataset="eu.smhi.ehype",
+            country="EU",
+            provider_dataset="E-HYPE",
+            provider_title="E-HYPE (SMHI)",
+            doi="10.5281/zenodo.21874531",
+            licence=_FLOWS2C.licence,
+            variables=("runoff",),
+            parts=(Part(None, 1),),
+            first_day=dt.date(1961, 1, 1),
+            last_day=dt.date(2024, 12, 31),
+            whole=0,
+            coverage="every coastal outlet of the record",
+            records=(_V318, _FLOWS2C),
         ),
     )
 }

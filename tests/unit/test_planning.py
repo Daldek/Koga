@@ -89,39 +89,58 @@ def test_plan_units_refuses_a_period_outside_the_coverage(source, days):
     )
 
 
-def test_plan_units_clips_an_area_to_the_baltic_grid():
+def test_plan_units_takes_a_native_file_per_day_of_the_wave_hindcast():
     plan = plan_units(
-        SOURCES["cmems-phy"],
-        area=Area(0.0, 50.0, 14.0, 54.0),
-        **_days("2017-01-01", "2017-01-01"),
+        SOURCES["cmems-wav"], area=BAY, **_days("2017-01-31", "2017-02-01")
     )
 
-    assert plan.clipped
-    assert plan.area is not None
-    assert plan.area.west == pytest.approx(9.041542053222656)
-    assert plan.units[0].request["parameters"]["minimum_latitude"] == pytest.approx(
-        53.008296966552734
-    )
-
-
-def test_plan_units_refuses_an_area_outside_the_baltic_grid():
-    with pytest.raises(SzkarpawaError) as caught:
-        plan_units(
-            SOURCES["cmems-wav"],
-            area=Area(-10.0, 40.0, 0.0, 45.0),
-            **_days("2017-01-01", "2017-01-01"),
-        )
-
-    assert caught.value.details["reason"] == "outside_extent"
+    keys = [unit.request["parameters"]["key"] for unit in plan.units]
+    assert [key.rsplit("/", 2)[1:] for key in keys] == [
+        ["01", "CMEMS_BAL_WAV_MY_2017013101.nc"],
+        ["02", "CMEMS_BAL_WAV_MY_2017020101.nc"],
+    ]
+    assert plan.area is None
+    assert plan.units[0].values is None
+    assert plan.estimated_size_bytes == 2 * 210_000_000
 
 
 def test_plan_units_fetches_the_static_topography_once_without_dates():
-    plan = plan_units(SOURCES["cmems-mdt"], start=None, end=None, area=BAY)
+    plan = plan_units(SOURCES["cmems-mdt"], start=None, end=None, area=None)
 
     (unit,) = plan.units
     assert unit.label == "static"
-    assert "start_datetime" not in unit.request["parameters"]
-    assert unit.request["parameters"]["dataset_part"] == "mdt"
+    assert unit.url is not None and unit.url.endswith("/BAL-MFC_003_011_mdt.nc")
+    assert unit.estimated_size_bytes == 2_390_163
+
+
+@pytest.mark.parametrize(
+    ("days", "today", "records"),
+    [
+        (("1961-01-01", "1999-12-31"), "2026-12-10", ["v3.1.8"]),
+        (("2005-01-01", "2019-12-31"), "2026-12-10", ["v3.1.8"]),
+        (("2005-01-01", "2019-12-31"), "2027-01-01", ["flows2c-eh"]),
+        (("1995-01-01", "2024-12-31"), "2027-03-01", ["v3.1.8", "flows2c-eh"]),
+    ],
+    ids=["before-2000", "embargoed-fallback", "opened", "both"],
+)
+def test_plan_units_chooses_the_records_of_e_hype(days, today, records, monkeypatch):
+    monkeypatch.setattr(
+        "koga.fields.planning.today", lambda: dt.date.fromisoformat(today)
+    )
+
+    plan = plan_units(SOURCES["ehype"], area=None, **_days(*days))
+
+    assert [record.id for record in plan.records] == records
+    assert (plan.replaced is not None) == (records == ["v3.1.8"] and days[0] >= "2000")
+
+
+def test_plan_units_refuses_e_hype_after_2019_under_embargo(monkeypatch):
+    monkeypatch.setattr("koga.fields.planning.today", lambda: dt.date(2026, 12, 31))
+
+    with pytest.raises(SzkarpawaError) as caught:
+        plan_units(SOURCES["ehype"], area=None, **_days("2019-06-01", "2020-01-01"))
+
+    assert caught.value.details["reason"] == "embargoed"
 
 
 @pytest.mark.parametrize(

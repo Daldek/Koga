@@ -49,17 +49,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The fields (ADR-001, decision 6): `cds` fetches ERA5, CERRA and GTSM-ERA5 from the
-# Copernicus Climate Data Store (cdsapi, Apache-2.0); `cmems` fetches the Baltic models
-# of Copernicus Marine with its toolbox (copernicusmarine, EUPL-1.2, a copyleft licence
-# the user installs: never a base dependency, Nogat plan 2026-12-09-koga, decision 3).
-# The MCP server (`koga mcp`) and the REST server (`koga server`) are Szkarpawa's
-# extras; "all" repeats every extra.
+# The fields (ADR-001, decision 6 and its erratum): `cds` fetches ERA5, CERRA and
+# GTSM-ERA5 from the Copernicus Climate Data Store (cdsapi, Apache-2.0). Copernicus
+# Marine's native files and E-HYPE on Zenodo are read over HTTPS with the standard
+# library: no extra, and no copyleft library anywhere (the author, 2026-12-10). The MCP
+# server (`koga mcp`) and the REST server (`koga server`) are Szkarpawa's extras; "all"
+# repeats every extra.
 cds = [
     "cdsapi>=0.7.7",
-]
-cmems = [
-    "copernicusmarine>=2.5",
 ]
 mcp = [
     "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
@@ -69,7 +66,6 @@ server = [
 ]
 all = [
     "cdsapi>=0.7.7",
-    "copernicusmarine>=2.5",
     "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
 ]
 
@@ -128,14 +124,9 @@ files = ["src", "tests"]
 exclude = ['^\.claude/']
 
 [[tool.mypy.overrides]]
-# cdsapi and the Copernicus Marine toolbox ship neither a py.typed marker nor stubs;
-# both are optional extras imported only inside the fetchers.
-# jsonschema ships no py.typed marker either.
-module = [
-    "cdsapi", "cdsapi.*",
-    "copernicusmarine", "copernicusmarine.*",
-    "jsonschema", "jsonschema.*",
-]
+# cdsapi, an optional extra imported only inside the fetchers, and jsonschema ship
+# neither a py.typed marker nor stubs.
+module = ["cdsapi", "cdsapi.*", "jsonschema", "jsonschema.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
