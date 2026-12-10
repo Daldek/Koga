@@ -1,0 +1,172 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "koga"
+dynamic = ["version"]
+description = "A model of a sea on Hydraulik's engines, the Baltic first: its domain configuration, the fields that force it (ERA5, CERRA, GTSM, Copernicus Marine) and its store. CLI, Python, MCP, REST."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [
+    {name = "Piotr de Bever", email = "git@debever.pl"}
+]
+keywords = [
+    "baltic-sea",
+    "hydrodynamics",
+    "storm-surge",
+    "sea-level",
+    "era5",
+    "cerra",
+    "gtsm",
+    "copernicus-marine",
+    "d-flow-fm",
+    "mcp",
+    "nogat",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Hydrology",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+# Szkarpawa is pinned by its release tag until the members publish to PyPI (Nogat
+# REL-5.1, ECO-106). PyYAML reads the domain configurations, jsonschema checks them
+# against the package's own schema koga-domain/1 (both MIT).
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.18",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+]
+
+[project.optional-dependencies]
+# The fields (ADR-001, decision 6): `cds` fetches ERA5, CERRA and GTSM-ERA5 from the
+# Copernicus Climate Data Store (cdsapi, Apache-2.0); `cmems` fetches the Baltic models
+# of Copernicus Marine with its toolbox (copernicusmarine, EUPL-1.2, a copyleft licence
+# the user installs: never a base dependency, Nogat plan 2026-12-09-koga, decision 3).
+# The MCP server (`koga mcp`) and the REST server (`koga server`) are Szkarpawa's
+# extras; "all" repeats every extra.
+cds = [
+    "cdsapi>=0.7.7",
+]
+cmems = [
+    "copernicusmarine>=2.5",
+]
+mcp = [
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+]
+server = [
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+]
+all = [
+    "cdsapi>=0.7.7",
+    "copernicusmarine>=2.5",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+]
+
+[project.scripts]
+koga = "koga.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Daldek/Koga"
+Source = "https://github.com/Daldek/Koga.git"
+Documentation = "https://github.com/Daldek/Koga/blob/main/docs/USAGE.md"
+Changelog = "https://github.com/Daldek/Koga/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Daldek/Koga/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["koga*"]
+
+[tool.setuptools.package-data]
+koga = ["py.typed", "_data/agents/*.md", "schemas/*.json"]
+
+[tool.setuptools.dynamic]
+version = {attr = "koga.__version__"}
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "types-pyyaml>=6.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+# Local Claude Code settings (also in .gitignore); Markdown code blocks are
+# documentation examples.
+extend-exclude = [".claude", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+exclude = ['^\.claude/']
+
+[[tool.mypy.overrides]]
+# cdsapi and the Copernicus Marine toolbox ship neither a py.typed marker nor stubs;
+# both are optional extras imported only inside the fetchers.
+# jsonschema ships no py.typed marker either.
+module = [
+    "cdsapi", "cdsapi.*",
+    "copernicusmarine", "copernicusmarine.*",
+    "jsonschema", "jsonschema.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Shortfall of the tests (DEV-7.3; a deviation listed in CLAUDE.md)
+module = ["tests", "tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_untyped_decorators = false
+disallow_any_generics = false
+warn_return_any = false
+check_untyped_defs = false
+warn_unused_ignores = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+# The default run and the gate exclude `live` (DEV-10.1): the downloads from the
+# Climate Data Store and Copernicus Marine need accounts and run only on demand.
+addopts = "--strict-markers -m 'not live' --tb=short"
+markers = [
+    "live: real network services (the Climate Data Store, Copernicus Marine) with the user's credentials",
+    "slow: more than ~10 s or Docker",
+    "db: needs a database (none in this project)",
+]
+
+[tool.coverage.run]
+source = ["koga"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
