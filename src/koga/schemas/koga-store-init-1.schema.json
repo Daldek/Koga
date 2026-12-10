@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-store-init-1.schema.json",
+  "title": "koga-store-init/1",
+  "description": "The result of `store init`: the store root, where it comes from, its marker and whether the store was created now or already existed. Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "root",
+    "root_source",
+    "marker",
+    "status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-store-init/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "root_source": {
+      "enum": [
+        "option",
+        "environment",
+        "file",
+        "default"
+      ]
+    },
+    "marker": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "created",
+        "unchanged"
+      ]
+    },
+    "files": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+# Koga - guide for agents
+
+> Generated from the command catalog: `koga commands guide --format agents`. Do not edit it by hand.
+
+## Purpose and scope
+
+Koga is a Python library, the `koga` CLI, an MCP server and a REST server for a model of a sea on Hydraulik's engines, the Baltic Sea first (with the Kattegat and the Skagerrak). Phase 0 holds the configuration of a domain (`koga-domain/1`: extent, open boundaries, meshes, vertical datum, output points) and the model fields Koga fetches itself into its store: ERA5 and CERRA wind and pressure, GTSM-ERA5 water levels from the Copernicus Climate Data Store, and the Baltic physics and wave reanalyses of Copernicus Marine. All interfaces come from one command catalog, on the framework Szkarpawa.
+
+Use it to check a domain and to plan and fetch the fields of a period. Times are UTC; positions are longitude and latitude in degrees (EPSG:4326). The engines (D-Flow FM, SFINCS) are Hydraulik's; until Hydraulik provides them, Koga builds and runs no model. Not for:
+
+- observations (tide gauges, rivers, wind at stations): use Obserwator;
+- bathymetry, coastline and catchments: use Kartograf (EMODnet);
+- tides, surges and mean sea levels of a gauge's record: use Oceanolog.
+
+## Install
+
+Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git"`. Extras: `cds` (cdsapi, the Climate Data Store), `cmems` (the Copernicus Marine toolbox, EUPL-1.2), `mcp` (the MCP server), `server` (the REST server), `all`.
+
+## Interfaces
+
+- Python: `koga.run_command("fields download", source="era5", domain_file="/data/koga/baltic.yaml", start="2023-10-01", end="2023-10-31", check=true)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `koga`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `koga.SzkarpawaError` subclasses (`code`, `hint`, `details`).
+- CLI: `koga <group> <verb> --option value --json`, e.g. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /data/koga/baltic.yaml --check --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--bbox 14,53.9,15,54.5`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- MCP: `koga mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; without `--allow-writes` every download is a plan. A tool is named like the `operation_id`, its arguments are the options.
+- REST: `koga server [--host HOST] [--port PORT]`: `GET|POST /api/v1/<group>/<verb>`, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path and does not serve `fields download` or `store init`; give `domain validate` its `config` inline.
+- Settings: `koga config show` prints each setting with its source and whether each credential is set.
+
+## Workflow rules
+
+Discover (`koga commands list`, then `koga commands schema --command "<name>"`), check (`--check` first for a call that writes: `fields download`, `store init`), run, read `result` and `notices`.
+
+Rules:
+
+1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
+2. **Plan before you fetch:** `fields download` with `check` is offline and lists each file, its request, values and estimated size, and the credentials and extra the run still needs; a month of GTSM-ERA5 is over a gigabyte.
+3. **Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for the Climate Data Store, COPERNICUSMARINE_SERVICE_USERNAME and _PASSWORD for Copernicus Marine; never put them in options or files.
+4. **Conventions:** times are UTC; positions are longitude and latitude in degrees (EPSG:4326); a level names its datum and epoch.
+5. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the call as `hint` says and call again; never present an error as a result.
+6. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and a default store root outside them.
+7. **Read `notices`:** a period widened to whole months, an area clipped to a grid or not applied, files already stored; pass them on with the result.
+
+## Result envelope
+
+A command returns `koga-result/1`: `schema`, `tool` (`koga`), `version`, `command`, `check` (true for a `--check` plan), `status` (`ok`; `partial` or `failed`, with `items`, for a batch with failed calls; a failing command raises an error), `result`, `computation_version`, `notices` and `inputs`.
+
+- `result`: the values of the command with its own `schema` (`koga-<group>-<verb>/1`, a plan `koga-plan/1`); sizes are bytes (`estimated_size_bytes`), positions degrees.
+- `notices`: non-fatal `{level, code, message}` entries, values in `details`.
+- `inputs`: the options after normalization (defaults filled in, paths absolute).
+- A file in the store has a sidecar `<file>.meta.json` (`koga-meta/1`): the request, the licence with its credit, the SHA-256 and the download's time.
+
+## Error codes
+
+Errors are `koga-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; with `--json` the last line of stderr). The code is the same in Python, the CLI exit code, MCP and REST. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
+
+| Code | Exit | What to do |
+|---|---|---|
+| `internal_error` | 1 | bug in Koga: report command, options, version |
+| `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
+| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `conflict` | 4 | a file or the store root is taken: see `details.reason` |
+| `source_unavailable` | 5 | the provider failed: try again later (`details.error`) |
+| `missing_dependency` | 6 | extra cds or cmems missing: install it (`hint`) |
+| `data_error` | 7 | malformed file: see `details.path`, `details.errors` |
+| `store_unavailable` | 8 | a root without its marker: `koga store init` (`hint`) |
+| `io_error` | 9 | output cannot be written: check `details.path` |
+| `forbidden` | 12 | credentials missing or refused, or a path outside allowed dirs |
+| `calculation_error` | 13 | valid input, no result: change the data |
+| `no_data` | 14 | period or area outside the source: see `details.reason` |
+| `unsupported` | 15 | the combination is not supported: change it |
+| `cancelled` | 130 | interrupted (Ctrl+C): nothing half written; run again |
+| `terminated` | 143 | ended by SIGTERM: nothing half written; run again |
+
+## Command index
+
+One line per command: name, `operation_id`, summary.
+
+### domain: The configuration of a domain
+- `domain validate` (`koga_domain_validate`): Check a domain configuration (koga-domain/1) and return it
+### fields: The model fields Koga fetches
+- `fields download` (`koga_fields_download`): Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine) into the store
+### store: Koga's store
+- `store init` (`koga_store_init`): Make a directory Koga's store: check it and write koga-store.json
+### config: Effective settings
+- `config show` (`koga_config_show`): Show the effective settings of the tool and the source of each.
+### commands: The command catalog and this guide
+- `commands batch` (`koga_commands_batch`): Run catalog calls (a JSON Lines file or inline) in one process.
+- `commands guide` (`koga_commands_guide`): Render the agent guide (AGENTS.md, llms.txt, block) from the catalog.
+- `commands list` (`koga_commands_list`): List the catalog commands: name, operation id and summary.
+- `commands schema` (`koga_commands_schema`): Return options, result and rules of one command or a catalog page.
+
+## Typical flows
+
+CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/data/` are examples: give your own (absolute, inside an allowed directory).
+
+### 1. Check the configuration of a domain
+A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's repository): its extent, open boundaries, meshes, datum and output points.
+1. `koga domain validate --config-file /data/koga/baltic.yaml` - the configuration as read with its `sha256`, or every problem in `details.errors`.
+### 2. Plan the forcing of a month, then fetch it
+ERA5's wind and pressure over the domain's extent, a file per month; the run, without check, needs CDSAPI_URL, CDSAPI_KEY and the extra cds.
+1. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /data/koga/baltic.yaml --check` - each file with its request and estimated size (`units`, `estimated_size_bytes`) and what the run needs (`credentials`, `dependency`).
+### 3. Plan the boundary levels of GTSM-ERA5
+GTSM-ERA5 is served by whole months at every output location (about 44,734 points worldwide), so a month is large; the baseline and the Skagerrak boundary read it.
+1. `koga fields download --source gtsm --start 2017-01-01 --end 2017-01-31 --check` - the months fetched (`units`) and their size (`estimated_size_bytes`).
+### 4. Prepare the store
+The store root comes from KOGA_ROOT, `[koga] root` of nogat.toml or `<data_dir>/koga`; a first download creates it, `store init` prepares it ahead.
+1. `koga store init --root /data/koga --check` - the marker to write (`targets`).
+
+## Things not to do
+
+- Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte and a CERRA month several gigabytes; read `estimated_size_bytes` first.
+- Do not put credentials in options, files or logs, and do not read `~/.cdsapirc`: Koga reads the environment only.
+- Do not mix water levels on different datums: GTSM-ERA5 refers to the mean sea level of 1986-2005, a tide gauge to its national datum.
+- Do not repeat a call unchanged after `validation_error`, `data_error` or `no_data`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
+
+## Working on this repository
+
+Gate: `scripts/gate.sh`. To add a command:
+
+1. Write the operation in `src/koga/operations/<group>.py` as `<group>_<verb>`.
+2. Declare `Command` and `Option` in `src/koga/catalog/<group>.py` (`function="koga.operations.<group>.<group>_<verb>"`); a new group goes into `groups` in `src/koga/tool.py` and its title into `group_titles` in `src/koga/guide.py`.
+3. Regenerate the guides: `koga commands guide --format agents --output AGENTS.md --force` and `koga commands guide --format llms --output llms.txt --force`.
+
+Developing this repository? Read CLAUDE.md.

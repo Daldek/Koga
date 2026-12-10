@@ -1,0 +1,451 @@
+"""Operations of the group ``fields``."""
+
+from __future__ import annotations
+
+import datetime as dt
+import importlib.metadata
+import os
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from szkarpawa import (
+    Notice,
+    OperationOutput,
+    OutputPlan,
+    conflict_error,
+    plan_directory,
+    report_progress,
+    staging_directory,
+)
+from szkarpawa.exceptions import ConflictError, OutputError
+
+from koga import __version__
+from koga.catalog.notices import notice
+from koga.domain import Domain, load_domain
+from koga.fields.fetchers import (
+    EXTRAS,
+    credentials_report,
+    dependency_report,
+    fetch,
+    require_credentials,
+    require_dependency,
+    verify_container,
+)
+from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
+from koga.fields.sources import SOURCES, FieldSource
+from koga.operations._common import allowed_root, exclusive, plan_document
+from koga.store import (
+    Published,
+    StoreRoot,
+    ensure_store,
+    find_version,
+    inspect_root,
+    meta_document,
+    publish,
+    sha256_file,
+    staging,
+    store_around,
+    store_root,
+)
+
+__all__ = ["fields_download"]
+
+
+@dataclass(frozen=True)
+class _Call:
+    """What every mode needs: the source, its plan, the domain and the notices."""
+
+    source: FieldSource
+    plan: Plan
+    domain: Domain | None
+    notices: list[Notice]
+
+
+def _prepare(
+    source: str,
+    start: str | None,
+    end: str | None,
+    bbox: list[float] | None,
+    domain_file: str | None,
+) -> _Call:
+    spec = SOURCES[source]
+    first = None if start is None else parse_day(start, "start")
+    last = None if end is None else parse_day(end, "end")
+    domain = (
+        None if domain_file is None else load_domain(domain_file, option="domain_file")
+    )
+    area: Area | None = None
+    if bbox is not None:
+        area = Area.from_bbox(bbox)
+    elif domain is not None:
+        area = Area(**domain.extent)
+    notices: list[Notice] = []
+    if area is not None and not spec.by_area:
+        notices.append(
+            notice("area_not_subset", source=spec.id, coverage=spec.coverage)
+        )
+    plan = plan_units(spec, start=first, end=last, area=area if spec.by_area else None)
+    if plan.widened and plan.start is not None and plan.end is not None:
+        notices.append(
+            notice(
+                "period_widened",
+                source=spec.id,
+                start=plan.start.isoformat(),
+                end=plan.end.isoformat(),
+            )
+        )
+    if plan.clipped and plan.area is not None:
+        notices.append(notice("area_clipped", source=spec.id, **plan.area.to_dict()))
+    return _Call(spec, plan, domain, notices)
+
+
+def _described(call: _Call) -> dict[str, Any]:
+    """Return what the plan and the result say about the call."""
+    spec, plan = call.source, call.plan
+    return {
+        "source": spec.id,
+        "title": spec.title,
+        "dataset": spec.dataset,
+        "provider_dataset": spec.provider_dataset,
+        "doi": spec.doi,
+        "variables": list(spec.variables),
+        "start": None if plan.start is None else plan.start.isoformat(),
+        "end": None if plan.end is None else plan.end.isoformat(),
+        "area": None if plan.area is None else plan.area.to_dict(),
+        "domain": None if call.domain is None else call.domain.reference(),
+    }
+
+
+def _readiness(spec: FieldSource) -> tuple[dict[str, Any], list[Notice]]:
+    """Return what a run of the plan still needs: its credentials and its extra."""
+    credentials = credentials_report(spec.service)
+    dependency = dependency_report(spec.service)
+    notices: list[Notice] = []
+    missing = [entry["name"] for entry in credentials if not entry["present"]]
+    if missing:
+        notices.append(notice("credentials_missing", credentials=missing))
+    if not dependency["installed"]:
+        notices.append(
+            notice(
+                "extra_missing",
+                extra=dependency["extra"],
+                package=dependency["package"],
+                install=dependency["install"],
+            )
+        )
+    return {"credentials": credentials, "dependency": dependency}, notices
+
+
+def _client(spec: FieldSource) -> dict[str, str | None]:
+    package = EXTRAS[spec.service][1]
+    try:
+        version: str | None = importlib.metadata.version(package)
+    except importlib.metadata.PackageNotFoundError:
+        version = None
+    return {"package": package, "version": version}
+
+
+def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
+    spec = call.source
+    now = dt.datetime.now(dt.UTC)
+    domain = None
+    if call.domain is not None:
+        domain = {"id": call.domain.id, "sha256": call.domain.sha256}
+    return meta_document(
+        version=__version__,
+        dataset=spec.dataset,
+        country=spec.country,
+        provider=spec.provider,
+        size_bytes=size,
+        sha256=sha256,
+        downloaded_at=now,
+        license=spec.licence.to_dict(now.year),
+        request=unit.request,
+        extra={
+            "source": spec.id,
+            "title": spec.title,
+            "provider_dataset": spec.provider_dataset,
+            "provider_title": spec.provider_title,
+            "doi": spec.doi,
+            "label": unit.label,
+            "part": unit.part.name,
+            "start": None if unit.start is None else unit.start.isoformat(),
+            "end": None if unit.end is None else unit.end.isoformat(),
+            "area": None if unit.area is None else unit.area.to_dict(),
+            "variables": list(spec.variables),
+            "domain": domain,
+            "client": _client(spec),
+        },
+    )
+
+
+def _store(
+    call: _Call, root: str | None, *, force: bool, check: bool
+) -> OperationOutput:
+    spec, plan = call.source, call.plan
+    found: StoreRoot = store_root(root)
+    allowed_root(found, given=root is not None)
+    state = inspect_root(found.path)
+    stored: dict[Unit, Path] = {}
+    if state.state == "store":
+        for unit in plan.units:
+            version = find_version(found.path / unit.directory, unit.name, unit.request)
+            if version is not None:
+                stored[unit] = version
+    pending = [unit for unit in plan.units if force or unit not in stored]
+    notices = list(call.notices)
+    if len(pending) < len(plan.units):
+        notices.append(
+            notice(
+                "already_stored",
+                source=spec.id,
+                count=len(plan.units) - len(pending),
+                total=len(plan.units),
+            )
+        )
+    described = {
+        **_described(call),
+        "mode": "store",
+        "root": str(found.path),
+        "root_source": found.source,
+        "output_dir": None,
+    }
+    if check:
+        conflict = None
+        if state.state == "conflict":
+            targets = [
+                {"option": "root", "path": str(found.path), "action": "conflict"}
+            ]
+            conflict = {
+                "reason": state.reason,
+                "store": None if state.store is None else str(state.store),
+            }
+        else:
+            targets = []
+            for unit in pending:
+                current = found.path / unit.directory / unit.name
+                action = "replace" if current.exists() else "write"
+                targets.append(
+                    {"option": "root", "path": str(current), "action": action}
+                )
+        units = [
+            {
+                **unit.to_dict(),
+                "status": "fetch" if unit in pending else "stored",
+                "path": str(found.path / unit.directory / unit.name),
+            }
+            for unit in plan.units
+        ]
+        ready, missing = _readiness(spec) if pending else ({}, [])
+        document = plan_document(
+            targets,
+            **described,
+            root_conflict=conflict,
+            units=units,
+            estimated_size_bytes=sum(unit.estimated_size_bytes for unit in pending),
+            **ready,
+        )
+        return OperationOutput(document, [*notices, *missing], check=True)
+    if state.state == "conflict":
+        raise state.error(found.path)
+    published: dict[Unit, Published] = {}
+    if pending:
+        require_dependency(spec.service)
+        secrets = require_credentials(spec.service)
+        ensure_store(found.path, version=__version__)
+        with staging(found.path) as directory:
+            for done, unit in enumerate(pending, start=1):
+                target = directory / unit.name
+                fetch(unit, target, secrets)
+                verify_container(target, spec.extension)
+                digest, size = sha256_file(target)
+                published[unit] = publish(
+                    found.path / unit.directory,
+                    label=unit.label,
+                    staged=target,
+                    sha256=digest,
+                    size_bytes=size,
+                    sidecar=_sidecar(call, unit, digest, size),
+                )
+                target.unlink()
+                report_progress(done, len(pending))
+    units = []
+    for unit in plan.units:
+        entry = {
+            **unit.to_dict(),
+            "current": str(found.path / unit.directory / unit.name),
+        }
+        if unit in published:
+            entry |= {
+                "status": published[unit].status,
+                "path": str(published[unit].path),
+            }
+        else:
+            entry |= {"status": "stored", "path": str(stored[unit])}
+        units.append(entry)
+    document = {
+        **described,
+        "units": units,
+        "estimated_size_bytes": sum(unit.estimated_size_bytes for unit in pending),
+        "files": [item.to_dict() for item in published.values()],
+    }
+    return OperationOutput(document, notices)
+
+
+def _plain_plan(directory: Path, names: list[str], *, force: bool) -> OutputPlan:
+    """Plan the plain files; a directory in any store refuses them all (DEV-19.11)."""
+    planned = plan_directory("output_dir", directory, names, force=force)
+    if store_around(directory) is None:
+        return planned
+    return OutputPlan(
+        tuple(
+            type(item)(item.option, item.path, "conflict", "output_in_store")
+            if item.reason != "duplicate_output_name"
+            else item
+            for item in planned.targets
+        )
+    )
+
+
+def _plain(
+    call: _Call, output_dir: str, *, force: bool, check: bool
+) -> OperationOutput:
+    spec, plan = call.source, call.plan
+    directory = Path(output_dir)
+    planned = _plain_plan(directory, [unit.name for unit in plan.units], force=force)
+    described = {
+        **_described(call),
+        "mode": "plain",
+        "root": None,
+        "root_source": None,
+        "output_dir": str(directory),
+    }
+    if check:
+        ready, missing = _readiness(spec)
+        document = plan_document(
+            planned.document("koga")["targets"],
+            **described,
+            root_conflict=None,
+            units=[
+                {
+                    **unit.to_dict(),
+                    "status": "fetch",
+                    "path": str(directory / unit.name),
+                }
+                for unit in plan.units
+            ],
+            estimated_size_bytes=plan.estimated_size_bytes,
+            **ready,
+        )
+        return OperationOutput(document, [*call.notices, *missing], check=True)
+    in_store = store_around(directory)
+    if in_store is not None:
+        raise ConflictError(
+            f"The output directory {directory} lies in the store {in_store}",
+            details={
+                "reason": "output_in_store",
+                "paths": [str(directory)],
+                "store": str(in_store),
+            },
+            hint="Give a directory outside every store, or write a store with --root.",
+        )
+    error = conflict_error(planned)
+    if error is not None:
+        raise error
+    require_dependency(spec.service)
+    secrets = require_credentials(spec.service)
+    written: list[Path] = []
+    try:
+        with staging_directory(directory, "koga") as stage:
+            for done, unit in enumerate(plan.units, start=1):
+                staged = stage / unit.name
+                fetch(unit, staged, secrets)
+                verify_container(staged, spec.extension)
+                target = directory / unit.name
+                os.replace(staged, target)
+                written.append(target)
+                report_progress(done, len(plan.units))
+    except OSError as exc:
+        raise _io_error(exc, directory) from exc
+    document = {
+        **described,
+        "units": [
+            {**unit.to_dict(), "status": "written", "path": str(directory / unit.name)}
+            for unit in plan.units
+        ],
+        "estimated_size_bytes": plan.estimated_size_bytes,
+    }
+    return OperationOutput(
+        document, call.notices, files=written, replaced=list(planned.replaced)
+    )
+
+
+def _io_error(exc: OSError, directory: Path) -> OutputError:
+    return OutputError(
+        f"The files cannot be written into {directory}: {exc.strerror or exc}",
+        details={"path": str(exc.filename or directory)},
+    )
+
+
+def fields_download(
+    *,
+    source: str,
+    start: str | None = None,
+    end: str | None = None,
+    bbox: list[float] | None = None,
+    domain_file: str | None = None,
+    root: str | None = None,
+    output_dir: str | None = None,
+    force: bool = False,
+    check: bool = False,
+) -> OperationOutput:
+    """Fetch a model field into the store or a directory (``fields download``).
+
+    Parameters
+    ----------
+    source : str
+        A source of :data:`koga.fields.sources.SOURCES`.
+    start, end : str, optional
+        The first and last day, ``YYYY-MM-DD``; none for ``cmems-mdt``.
+    bbox : list of float, optional
+        The area ``min_lon, min_lat, max_lon, max_lat`` [deg].
+    domain_file : str, optional
+        A domain configuration whose extent is the area; not with ``bbox``.
+    root : str, optional
+        The store root; by default the one of the settings.
+    output_dir : str, optional
+        Plain files in this directory instead of the store; not with ``root``.
+    force : bool, optional
+        Store: fetch stored files again; plain: replace existing files.
+    check : bool, optional
+        Plan without effects and without network.
+
+    Returns
+    -------
+    OperationOutput
+        With ``check``, the plan ``koga-plan/1``: the targets, each unit with its
+        request, values, estimated size and status (``fetch`` or ``stored``), the
+        credentials and the extra a run needs. Otherwise ``koga-fields-download/1``:
+        each unit with its status (``new``, ``unchanged`` or ``stored`` in the store,
+        ``written`` in a directory) and the files written.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``validation_error``: a bad day, bbox or period, ``bbox`` with
+        ``domain_file`` or ``root`` with ``output_dir`` (``one_of``).
+    SzkarpawaError
+        ``no_data`` outside the source's coverage or grid; ``forbidden``
+        (``missing_credentials``, ``invalid_credentials``, a root outside the allowed
+        directories); ``missing_dependency``; ``source_unavailable``;
+        ``store_unavailable``; ``conflict`` (``nested_store``, ``not_empty``,
+        ``output_in_store``, ``output_exists``); ``data_error`` for a domain file, a
+        marker, a sidecar or a fetched file that is not what it should be.
+    """
+    exclusive(bbox=bbox, domain_file=domain_file)
+    exclusive(root=root, output_dir=output_dir)
+    call = _prepare(source, start, end, bbox, domain_file)
+    if output_dir is not None:
+        return _plain(call, output_dir, force=force, check=check)
+    return _store(call, root, force=force, check=check)

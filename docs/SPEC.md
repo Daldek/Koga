@@ -1,0 +1,72 @@
+# Koga — specification (phase 0)
+
+Koga is the model of a sea on Hydraulik's engines (ADR-001). This file says what each
+command of 0.1.0 does; the decisions behind it are in [DECISIONS.md](DECISIONS.md).
+
+## 1. Purpose and boundaries
+
+Koga owns a sea's domain, forcing, calibration, validation, hindcast and products;
+Hydraulik owns the engines; Obserwator the observations; Kartograf the static spatial
+data (Nogat plan `2026-12-09-koga`, „Koga's place”). Phase 0 holds the domain, the
+fields and the store; the trial model waits for Kartograf's EMODnet (K1) and
+Hydraulik's engines (H0).
+
+## 2. Commands
+
+### 2.1 `domain validate`
+
+Input: `config_file` (YAML or JSON) or `config` (inline), exactly one. Checks
+`koga-domain/1` (`src/koga/schemas/koga-domain-1.schema.json`) and the rules beyond it:
+a non-empty extent with every position inside, names given once, refinements finer
+than their mesh, polygons of three distinct vertices, a non-empty curtain band, no key
+given twice, values JSON can hold. Result `koga-domain-validate/1`: `id`, `title`,
+`path`, `sha256`, `domain`. Errors: `not_found`; `data_error` for a file and
+`validation_error` for `config`, both with `details.errors` (`location`, `message`).
+
+### 2.2 `fields download`
+
+Input: `source`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
+`domain_file` (at most one; required for sources cut by area); `root` or `output_dir`
+(at most one); `force`; `check`. The period becomes units, one per calendar month
+(CERRA two: analyses and forecasts); GTSM-ERA5 is widened to whole months
+(`period_widened`); a Copernicus Marine area is clipped to the Baltic grid
+(`area_clipped`); CERRA and GTSM ignore an area (`area_not_subset`). Each unit has its
+provider's request, file name `koga_<source>[_<area>]_<label>.<nc|zip>`, values and an
+estimate of 4 B per value.
+
+- `check`: `koga-plan/1`, offline: targets, units (`fetch` or `stored`), the
+  credentials and the extra a run needs (`credentials_missing`, `extra_missing`), a
+  refused root (`root_conflict`: `nested_store`, `not_empty`).
+- Store mode: the root is inspected before any request; stored units are skipped
+  without `force` (`already_stored`); each fetched file is checked (NetCDF or ZIP),
+  hashed, given a `koga-meta/1` sidecar and published as a version; status `new` or
+  `unchanged`. Result `koga-fields-download/1`.
+- Plain mode: files flat in `output_dir`, no sidecars; `output_exists` without `force`,
+  `output_in_store` for a directory in any store, both before any request.
+
+Errors: `validation_error`, `not_found`, `conflict`, `forbidden`
+(`missing_credentials`, `invalid_credentials`, `access_refused`, a default root outside
+MCP's allowed directories), `missing_dependency`, `source_unavailable`, `no_data`,
+`store_unavailable`, `data_error`, `io_error`. Not served by the REST server.
+
+### 2.3 `store init`
+
+Writes `koga-store.json` into a new or empty root or one holding only Koga's layout;
+`unchanged` for Koga's store; `conflict` otherwise. Result `koga-store-init/1`.
+
+### 2.4 The framework's commands
+
+`config show` (settings, credentials present or missing; `store` null until
+Szkarpawa#4) and `commands list|schema|guide|batch`.
+
+## 3. Documents
+
+`koga-domain/1`, `koga-domain-validate/1`, `koga-fields-download/1`, `koga-plan/1`,
+`koga-store-init/1`, `koga-meta/1`, `koga-store/1`: JSON Schemas in
+`src/koga/schemas/`, checked against the documents by `tests/contract`.
+
+## 4. Non-functional
+
+Offline tests; credentials from the environment only; HTTP through the providers'
+clients with their timeouts and bounded retries (cdsapi: 60 s, 5 tries); every write
+atomic per file; a store needs hard links (DEV-19.15).
