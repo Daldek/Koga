@@ -44,7 +44,7 @@ def test_store_root_takes_the_option_first(tmp_path):
 def test_store_root_takes_the_environment_before_the_file(tmp_path):
     environ = {
         "KOGA_ROOT": str(tmp_path / "env"),
-        **_toml(tmp_path, f'[koga]\nroot = "{tmp_path / "file"}"\n'),
+        **_toml(tmp_path, f"[koga]\nroot = '{tmp_path / 'file'}'\n"),
     }
 
     found = store_root(environ=environ)
@@ -55,7 +55,8 @@ def test_store_root_takes_the_environment_before_the_file(tmp_path):
 def test_store_root_takes_the_file_before_the_data_directory(tmp_path):
     environ = {
         "NOGAT_DATA_DIR": str(tmp_path / "data"),
-        **_toml(tmp_path, f'[koga]\nroot = "{tmp_path / "file"}"\n'),
+        # A literal string: a Windows path's backslashes are escapes in a basic one.
+        **_toml(tmp_path, f"[koga]\nroot = '{tmp_path / 'file'}'\n"),
     }
 
     found = store_root(environ=environ)
