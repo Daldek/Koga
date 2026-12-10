@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to Koga. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
+
+## [Unreleased]
+
+Phase 0 of Nogat's plan `2026-12-09-koga`, step F0, the skeleton
+([ADR-001](docs/decisions/001-koga.md)).
+
+### Added
+
+- Koga on Szkarpawa `v0.4.0`: the CLI `koga`, the Python API (`run_command` and the
+  others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
+- `domain validate`: the configuration of a domain, `koga-domain/1` (YAML or JSON, its
+  JSON Schema in the package), every problem at once with its location;
+  `configs/baltic.yaml`, the Baltic with its boundary in the western Skagerrak.
+- `fields download`: ERA5, CERRA and GTSM-ERA5 from the Climate Data Store (extra
+  `cds`) and the Baltic physics and wave reanalyses and MDT of Copernicus Marine
+  (extra `cmems`), by month, into Koga's store with `koga-meta/1` sidecars and versions
+  or as plain files; `--check` plans offline with each file's request, values and
+  estimated size; credentials from the environment only.
+- `store init` and Koga's store: the root `[koga] root`, the marker
+  `koga-store.json`, nested stores and foreign files refused.
+- `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.

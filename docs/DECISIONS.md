@@ -1,0 +1,10 @@
+# Decisions
+
+Architecture decision records (DOC-8.1). One file per decision in
+[decisions/](decisions/), numbered with three digits (`ADR-001`); new records get the
+next number. Hydraulik's records (its ADR-0003: engines are never bundled) are read in
+its repository.
+
+| ID | Title | Status | Date |
+|---|---|---|---|
+| [001](decisions/001-koga.md) | Koga 0.1.0 (phase 0): names of the commands, the store `[koga] root` with `koga-meta/1`, the domain configuration `koga-domain/1`, credentials from the environment, the six field sources, engines through Hydraulik, `config show` until Szkarpawa's store hook | accepted | 2026-12-10 |
