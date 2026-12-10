@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-meta-1.schema.json",
+  "title": "koga-meta/1",
+  "description": "The sidecar <file>.meta.json of every file in Koga's store, with the fields of Nogat DEV-19.16 and Koga's details in extra (for a field: its source, label, period, area, variables, domain and client). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "producer",
+    "producer_version",
+    "dataset",
+    "dataset_key",
+    "country",
+    "provider",
+    "size_bytes",
+    "sha256",
+    "downloaded_at",
+    "license",
+    "request",
+    "extra"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-meta/1"
+    },
+    "producer": {
+      "const": "koga"
+    },
+    "producer_version": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z0-9-]+\\.[a-z0-9_]+$"
+    },
+    "dataset_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "country": {
+      "type": "string",
+      "pattern": "^([A-Z]{2}|EU|GLOBAL)$"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "downloaded_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "license": {
+      "type": "object",
+      "required": [
+        "id",
+        "attribution",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
+    "request": {
+      "type": "object"
+    },
+    "extra": {
+      "type": "object"
+    }
+  }
+}

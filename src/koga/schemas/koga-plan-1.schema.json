@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-plan-1.schema.json",
+  "title": "koga-plan/1",
+  "description": "The plan of a `check` run (Nogat DEV-19.10): each target with its action and, for `fields download` and `store init`, what the run would do: the units with their requests, values and estimated sizes, the credentials and the extra it needs, a refused store root. Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "targets"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-plan/1"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "option",
+          "path",
+          "action"
+        ],
+        "properties": {
+          "option": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "action": {
+            "enum": [
+              "write",
+              "replace",
+              "conflict"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "duplicate_output_name",
+              "output_in_store",
+              "output_exists"
+            ]
+          }
+        }
+      }
+    },
+    "source": {
+      "enum": [
+        "era5",
+        "cerra",
+        "gtsm",
+        "cmems-phy",
+        "cmems-wav",
+        "cmems-mdt"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "provider_dataset": {
+      "type": "string"
+    },
+    "doi": {
+      "type": "string"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "start": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "area": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
+      "properties": {
+        "west": {
+          "type": "number"
+        },
+        "south": {
+          "type": "number"
+        },
+        "east": {
+          "type": "number"
+        },
+        "north": {
+          "type": "number"
+        }
+      },
+      "description": "The area fetched [deg] (EPSG:4326); null for a source served whole."
+    },
+    "domain": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "The domain configuration that gave the area."
+    },
+    "mode": {
+      "enum": [
+        "store",
+        "plain"
+      ]
+    },
+    "root": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "root_source": {
+      "enum": [
+        "option",
+        "environment",
+        "file",
+        "default",
+        null
+      ]
+    },
+    "output_dir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "marker": {
+      "type": "string"
+    },
+    "root_conflict": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "reason",
+        "store"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "nested_store",
+            "not_empty"
+          ]
+        },
+        "store": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "start",
+          "end",
+          "file",
+          "request",
+          "values",
+          "estimated_size_bytes",
+          "status",
+          "path"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object",
+            "required": [
+              "service",
+              "dataset",
+              "parameters"
+            ],
+            "properties": {
+              "service": {
+                "enum": [
+                  "cds",
+                  "cmems"
+                ]
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              }
+            }
+          },
+          "values": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "estimated_size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "fetch",
+              "stored"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estimated_size_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "credentials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "present"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "present": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "required": [
+        "extra",
+        "package",
+        "installed",
+        "install"
+      ],
+      "properties": {
+        "extra": {
+          "type": "string"
+        },
+        "package": {
+          "type": "string"
+        },
+        "installed": {
+          "type": "boolean"
+        },
+        "install": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

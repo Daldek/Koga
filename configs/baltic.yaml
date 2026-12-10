@@ -1,0 +1,72 @@
+# Koga's Baltic Sea: the whole Baltic with the Bothnian, Finnish and Riga gulfs, the
+# Danish straits, the Kattegat and the Skagerrak, its open boundary in the western
+# Skagerrak (the card's variant B, Nogat plan 2026-12-09-koga). Schema koga-domain/1
+# (ADR-001, decision 4); check it with `koga domain validate --config-file
+# configs/baltic.yaml`. The mesh sizes follow the card's zones; phase 2 measures the
+# run times of both meshes and adjusts them. Output positions are approximate (two
+# decimals) until they are taken from Obserwator's catalog.
+schema: koga-domain/1
+id: baltic
+title: The Baltic Sea with the Kattegat and the Skagerrak, open boundary in the western Skagerrak
+model_crs: EPSG:4326
+extent:
+  west: 6.5
+  south: 53.0
+  east: 30.5
+  north: 66.0
+open_boundaries:
+  - id: skagerrak-west
+    title: Hanstholm to Lindesnes
+    points:
+      - [8.60, 57.12]
+      - [7.05, 57.98]
+    quantity: water_level
+    source: gtsm
+meshes:
+  fast:
+    cell_size_m: 8000
+    target_cells: 100000
+    refinements:
+      - id: kattegat
+        cell_size_m: 3000
+        polygon: [[10.4, 56.0], [12.9, 56.0], [12.9, 57.9], [10.4, 57.9]]
+      - id: belts-sound
+        cell_size_m: 1000
+        polygon: [[9.5, 54.3], [13.0, 54.3], [13.0, 56.1], [9.5, 56.1]]
+  fine:
+    cell_size_m: 4000
+    refinements:
+      - id: kattegat
+        cell_size_m: 2000
+        polygon: [[10.4, 56.0], [12.9, 56.0], [12.9, 57.9], [10.4, 57.9]]
+      - id: belts-sound
+        cell_size_m: 500
+        polygon: [[9.5, 54.3], [13.0, 54.3], [13.0, 56.1], [9.5, 56.1]]
+      - id: drogden
+        cell_size_m: 300
+        polygon: [[12.50, 55.40], [12.85, 55.40], [12.85, 55.70], [12.50, 55.70]]
+      - id: little-belt
+        cell_size_m: 300
+        polygon: [[9.50, 54.95], [10.10, 54.95], [10.10, 55.65], [9.50, 55.65]]
+tide:
+  potential: true
+datum:
+  name: BSCD2000
+  epoch: 2000.0
+output:
+  interval_min: 10
+  curtain:
+    coast: PL
+    isobath_m: [15, 20]
+  points:
+    - {id: Swinoujscie, title: Świnoujście, position: [14.27, 53.92]}
+    - {id: Kolobrzeg, title: Kołobrzeg, position: [15.55, 54.19]}
+    - {id: Ustka, title: Ustka, position: [16.85, 54.59]}
+    - {id: Wladyslawowo, title: Władysławowo, position: [18.42, 54.80]}
+    - {id: Gdansk, title: Gdańsk, position: [18.66, 54.40]}
+    - {id: Gedser, title: Gedser, position: [11.93, 54.57]}
+    - {id: Hornbaek, title: Hornbæk, position: [12.47, 56.09]}
+    - {id: Landsort-Norra, title: Landsort Norra, position: [17.87, 58.77]}
+    - {id: Skagen, title: Skagen, position: [10.60, 57.72]}
+    - {id: Hirtshals, title: Hirtshals, position: [9.96, 57.60]}
+    - {id: Tregde, title: Tregde, position: [7.57, 58.01]}
