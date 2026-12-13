@@ -61,7 +61,7 @@ src/koga/
 ├── operations/     # one function per command; _common.py
 ├── domain.py       # koga-domain/1: YAML, JSON Schema, rules beyond it
 ├── store.py        # root (DEV-19.2), marker, inspection, staging, versions, sidecars
-├── fields/         # sources.py (six sources), planning.py (units, sizes), fetchers.py
+├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py
 ├── _render.py      # human output of Koga's documents (pl, en)
 ├── guide.py, _data/agents/        # the guide's texts and templates
 └── schemas/        # JSON Schemas of the documents
@@ -89,8 +89,10 @@ this repository (DEV-17.5); a need in another project is a `request` issue there
 ## Cross-project context
 
 Registry entry: [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)
-(Koga). Producers: Szkarpawa (framework), Hydraulik (engines, `hydraulik-boundary/1`),
-Kartograf (EMODnet), Obserwator (tide gauges, rivers), Oceanolog (validation).
+(Koga). Producers: Szkarpawa (framework), Hydraulik (engines, `hydraulik-boundary/1`;
+its step H0 released in `v0.1.0`), Kartograf (EMODnet, its group `sea` of step K1
+released in `v0.12.0`), Obserwator (tide gauges, rivers), Oceanolog (validation).
+Neither Hydraulik nor Kartograf is a dependency of Koga yet.
 
 ## Deviations
 

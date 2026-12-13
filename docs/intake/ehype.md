@@ -19,5 +19,6 @@ are refused (`no_data`, reason `embargoed`).
 
 Not fetched in the session of 2026-12-10: the archive is 902 MB, above the session's
 download limit; `koga fields download --source ehype --start 1961-01-01 --end
-1999-12-31 --check` plans it. Before Koga's first release, Nogat step N needs the
-DEV §20 line of E-HYPE and the registry source `ehype`.
+1999-12-31 --check` plans it. Nogat step N, which Koga's first release needed, is done
+in standard 1.8 (2026-12-12): the lines EH and EP of E-HYPE (DEV-20.16, ECO-112) and
+the registry source `ehype` (ECO-111).

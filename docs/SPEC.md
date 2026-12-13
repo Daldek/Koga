@@ -8,8 +8,8 @@ command of 0.1.0 does; the decisions behind it are in [DECISIONS.md](DECISIONS.m
 Koga owns a sea's domain, forcing, calibration, validation, hindcast and products;
 Hydraulik owns the engines; Obserwator the observations; Kartograf the static spatial
 data (Nogat plan `2026-12-09-koga`, „Koga's place”). Phase 0 holds the domain, the
-fields and the store; the trial model waits for Kartograf's EMODnet (K1) and
-Hydraulik's engines (H0).
+fields and the store; the trial model, not started, builds on Kartograf's EMODnet (K1,
+Kartograf `v0.12.0`) and Hydraulik's engines (H0, Hydraulik `v0.1.0`).
 
 ## 2. Commands
 
@@ -56,7 +56,8 @@ MCP's allowed directories), `missing_dependency`, `source_unavailable`, `no_data
 ### 2.3 `store init`
 
 Writes `koga-store.json` into a new or empty root or one holding only Koga's layout;
-`unchanged` for Koga's store; `conflict` otherwise. Result `koga-store-init/1`.
+`unchanged` for Koga's store; `conflict` otherwise. Result `koga-store-init/1`. Not
+served by the REST server.
 
 ### 2.4 The framework's commands
 
@@ -71,6 +72,9 @@ Szkarpawa#4) and `commands list|schema|guide|batch`.
 
 ## 4. Non-functional
 
-Offline tests; credentials from the environment only; HTTP through the providers'
-clients with their timeouts and bounded retries (cdsapi: 60 s, 5 tries); every write
-atomic per file; a store needs hard links (DEV-19.15).
+Offline tests; credentials from the environment only; the Climate Data Store through
+cdsapi (60 s timeout, 5 tries, at most 60 s between them), Copernicus Marine's bucket
+and Zenodo over HTTPS with the standard library (60 s timeout, three tries with a
+growing pause; a 404 is `no_data`, a 401 or 403 `forbidden`, another answer below 500
+fails without a retry, and a file shorter than its `Content-Length` is `data_error`);
+every write atomic per file; a store needs hard links (DEV-19.15).
