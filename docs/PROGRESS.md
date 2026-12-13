@@ -42,7 +42,7 @@ configuration, the credentials and the line to Hydraulik.
   for Copernicus Marine's models, the Climate Data Store and E-HYPE (DEV-20.15,
   DEV-20.16, ECO-112) and the registry's sources `c3s`, `cmems-models`, `ehype` and
   `emodnet` (ECO-111). Koga does not use the lines yet: a sidecar carries its
-  provider's own credit and the envelope no `attribution` (ADR-001, Consequences).
+  provider's own credit and the envelope no `attribution` ([ADR-001](decisions/001-koga.md#consequences), Consequences).
   Still open: `koga-store.json` in DEV-19.12's list of markers (and in Szkarpawa's
   `STORE_MARKERS`).
 - Standard 1.9 (2026-12-13) names Koga's store `koga` under `[nogat] data_dir`
