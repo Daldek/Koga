@@ -1,5 +1,13 @@
 # Koga: usage guide
 
+## Installation
+
+Koga needs Python 3.12 or newer and has no release tag; install the `develop` branch:
+`uv tool install "git+https://github.com/Daldek/Koga.git@develop"`. ERA5, CERRA and
+GTSM come from the Climate Data Store and need the extra `cds`
+(`uv tool install "koga[cds] @ git+https://github.com/Daldek/Koga.git@develop"`) and
+the credentials of [Fields](#2-fields).
+
 ## 1. A domain
 
 A domain is a `koga-domain/1` YAML file; [configs/baltic.yaml](../configs/baltic.yaml)

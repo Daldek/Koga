@@ -1,43 +1,44 @@
-# Koga: a model of a sea on Hydraulik's engines, the Baltic first
+# Koga: the domain and forcing fields of a Baltic Sea model
 
-Koga prepares a sea model's domain and downloads forcing fields into its store.
-Its phase 0 is for researchers and engineers preparing a Baltic model; it does not
-yet build or run the model.
+## What it is
 
-## Install
+Koga checks the domain configuration of a sea model and downloads the fields that
+force it (ERA5, CERRA, GTSM, Copernicus Marine and E-HYPE) into a store that keeps
+every version with its source and licence. It does not build or run the model.
+Researchers and engineers preparing a model of the Baltic use it through its CLI,
+its Python library or its MCP and REST servers.
 
-1. Install Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Koga has no release tag yet. Install the current `develop` branch:
+## Installation
 
-   ```sh
-   uv tool install "git+https://github.com/Daldek/Koga.git@develop"
-   ```
+Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-3. Check the installed tool:
-
-   ```sh
-   koga --version
-   koga commands list
-   ```
-
-ERA5, CERRA and GTSM downloads additionally need the `cds` extra and Climate Data
-Store credentials; see the [usage guide](docs/USAGE.md).
+```sh
+uv tool install "git+https://github.com/Daldek/Koga.git@develop"
+koga --version
+```
 
 ## First use
 
-```sh
-git clone --depth 1 --branch develop https://github.com/Daldek/Koga.git koga-source
-koga domain validate --config-file koga-source/configs/baltic.yaml --json
-koga fields download --source era5 --domain-file koga-source/configs/baltic.yaml \
-  --start 2023-10-01 --end 2023-10-31 --check
-```
+1. List the commands: `koga commands list`.
+2. Get the Baltic domain configuration from the repository:
 
-`--check` plans the download offline without credentials. For the actual download,
-the store and data-source requirements, see the [usage guide](docs/USAGE.md).
+   ```sh
+   git clone --depth 1 --branch develop https://github.com/Daldek/Koga.git koga-source
+   ```
+
+3. Check the domain:
+   `koga domain validate --config-file koga-source/configs/baltic.yaml --json`.
+4. Plan a month of ERA5 wind and pressure, offline and without credentials:
+
+   ```sh
+   koga fields download --source era5 --domain-file koga-source/configs/baltic.yaml \
+     --start 2023-10-01 --end 2023-10-31 --check
+   ```
 
 ## More
 
-- [Usage guide](docs/USAGE.md) · [Changelog](CHANGELOG.md) · [MIT licence](LICENSE)
-- [Specification](docs/SPEC.md) · [Decisions](docs/DECISIONS.md)
+- [Usage guide](docs/USAGE.md)
+- [Changelog](CHANGELOG.md)
+- [Licence](LICENSE)
 
-Author: Piotr de Bever ([Daldek](https://github.com/Daldek)).
+MIT licence · Author: Piotr de Bever ([Daldek](https://github.com/Daldek))

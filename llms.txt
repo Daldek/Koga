@@ -13,7 +13,7 @@ Command groups: `domain`, `fields`, `store`, `config`, `commands`.
 ## Documentation
 
 - [AGENTS.md](https://raw.githubusercontent.com/Daldek/Koga/main/AGENTS.md): the full guide for agents: interfaces, envelope, error codes, command index, typical flows
-- [README.md](https://raw.githubusercontent.com/Daldek/Koga/main/README.md): what Koga is for, installation, quick start and MCP client configuration
+- [README.md](https://raw.githubusercontent.com/Daldek/Koga/main/README.md): what Koga is for, installation and first use
 - [Usage](https://raw.githubusercontent.com/Daldek/Koga/main/docs/USAGE.md): task-oriented guide to the domain configuration, the fields and the store
 - [Specification](https://raw.githubusercontent.com/Daldek/Koga/main/docs/SPEC.md): what each command does, its inputs, results, notices and errors
 - [Changelog](https://raw.githubusercontent.com/Daldek/Koga/main/CHANGELOG.md): changes per release
