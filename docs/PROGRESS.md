@@ -15,7 +15,7 @@ configuration, the credentials and the line to Hydraulik.
 | `store init`, store | done | versions, sidecars, nested-store refusals |
 | `config show` with the store root | blocked | Szkarpawa#4 (store hook); deviation DEV-18.6 |
 | E-HYPE (`ehype`) | done | v3.1.8 (1961–2019) and FLOWS2C-EH (2000–2024, open from 2027-01-01) on Zenodo, CC BY 4.0; [intake](intake/ehype.md) |
-| Trial model (`domain build`, `model build`, `model run`) | planned | waits for K1 (EMODnet) and H0 (Hydraulik's engines) |
+| Trial model (`domain build`, `model build`, `model run`) | planned | its prerequisites are released: K1 (Kartograf `v0.12.0`, 2026-12-11, the group `sea` with EMODnet's bathymetry and coastline) and H0 (Hydraulik `v0.1.0`, 2026-12-12, `hydraulik-boundary/1` and `engines check`); not started |
 | Baseline report | planned | GTSM-ERA5 and the reanalysis against Obserwator's gauges |
 
 ## Next
@@ -27,7 +27,8 @@ configuration, the credentials and the line to Hydraulik.
    (905 MB) only as user units with the author's approval.
 2. The adapters of Obserwator (library), Kartograf (program) and Hydraulik (library)
    and the baseline report.
-3. The trial model once K1 and H0 are released.
+3. The trial model on Kartograf `v0.12.0` (K1) and Hydraulik `v0.1.0` (H0), both
+   released.
 4. Pin Szkarpawa's release with the store hook, drop the DEV-18.6 deviation.
 
 ## Open questions
@@ -37,5 +38,12 @@ configuration, the credentials and the line to Hydraulik.
   open too (`sla` in chunks of 2 days of the grid, Blosc LZ4): reading them would need
   a Zarr/Blosc reader (zarr, numcodecs: MIT), about thirty times less data. The
   author's choice when the hindcast's volumes come.
-- Nogat step N: DEV §20 lines for C3S, Copernicus Marine's models and E-HYPE;
-  `koga-store.json` in DEV-19.12's list of markers (and in Szkarpawa's).
+- Nogat step N, done in standard 1.8 (2026-12-12): the lines OM, CS, CD, EH and EP
+  for Copernicus Marine's models, the Climate Data Store and E-HYPE (DEV-20.15,
+  DEV-20.16, ECO-112) and the registry's sources `c3s`, `cmems-models`, `ehype` and
+  `emodnet` (ECO-111). Koga does not use the lines yet: a sidecar carries its
+  provider's own credit and the envelope no `attribution` (ADR-001, Consequences).
+  Still open: `koga-store.json` in DEV-19.12's list of markers (and in Szkarpawa's
+  `STORE_MARKERS`).
+- Standard 1.9 (2026-12-13) names Koga's store `koga` under `[nogat] data_dir`
+  (DEV-18.2, DEV-18.7); the default root `<data_dir>/koga` already follows it.

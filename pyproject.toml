@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "koga"
 dynamic = ["version"]
-description = "A model of a sea on Hydraulik's engines, the Baltic first: its domain configuration, the fields that force it (ERA5, CERRA, GTSM, Copernicus Marine) and its store. CLI, Python, MCP, REST."
+description = "A model of a sea on Hydraulik's engines, the Baltic first: its domain configuration, the fields that force it (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE) and its store. CLI, Python, MCP, REST."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
