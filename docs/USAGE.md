@@ -66,3 +66,72 @@ plain files instead.
 anyway. The root comes from `--root`, `KOGA_ROOT`, `[koga] root` of `nogat.toml` or
 `<data_dir>/koga`; `config show` does not show it yet (Szkarpawa#4), every download
 result does (`root`, `root_source`).
+
+## Capabilities
+
+| Task | CLI | MCP tool | Source and licence |
+|---|---|---|---|
+| Check a domain | `koga domain validate` | `koga_domain_validate` | – |
+| Fetch ERA5, CERRA, GTSM-ERA5 | `koga fields download --source era5\|cerra\|gtsm` | `koga_fields_download` | C3S, CC BY 4.0 |
+| Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --source cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
+| Fetch E-HYPE river discharge | `koga fields download --source ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
+| Prepare the store | `koga store init` | `koga_store_init` | – |
+| Settings and credentials | `koga config show` | `koga_config_show` | – |
+
+## For AI agents
+
+- [llms.txt](https://raw.githubusercontent.com/Daldek/Koga/main/llms.txt) and
+  [AGENTS.md](https://raw.githubusercontent.com/Daldek/Koga/main/AGENTS.md), generated
+  from the catalog (`koga commands guide --format agents|llms`).
+- `koga commands list`, `koga commands schema --command "fields download"`.
+- Results are `koga-result/1` envelopes, errors `koga-error/1`; `--check` plans every
+  writing command without effects.
+
+## MCP server
+
+```sh
+claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@develop" koga mcp --allow-dir /data/koga
+```
+
+`--allow-dir DIR` limits file access; without `--allow-writes` every download is a
+plan; `--tools` selects families (`domain`, `fields`, `store`, `config`, `commands`).
+
+## Related tools
+
+Producers: Szkarpawa (framework), Hydraulik (engines, `hydraulik-boundary/1`),
+Kartograf (EMODnet), Obserwator (gauges, rivers), Oceanolog (tide and surge analysis).
+Consumers: Hydraulik's child models through `hydraulik-boundary/1` (later steps).
+
+## Errors and exit codes
+
+The shared registry:
+[ERROR_REGISTRY.md](https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md).
+
+| Code | Exit | Typical cause |
+|---|---|---|
+| `validation_error` | 2 | a bad option: day, bbox, period, exclusive options |
+| `data_error` | 7 | an invalid domain file (`details.errors`), marker or fetched file |
+| `forbidden` | 12 | credentials missing or refused, a path outside `--allow-dir` |
+| `missing_dependency` | 6 | the extra `cds` is not installed |
+| `no_data` | 14 | a period or area outside the source |
+
+## Data and licensing
+
+Settings come from the option, `KOGA_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
+(`[koga]`, `[nogat]`), the default ([.env.example](../.env.example)). The store root is
+`--root`, `KOGA_ROOT`, `[koga] root` or `<data_dir>/koga`; each file keeps every
+version under `versions/<label>_<sha8>/` with a `koga-meta/1` sidecar (request,
+licence and credit, SHA-256), so back a store up with a copy that keeps hard links
+(`rsync -aH`). A source may withdraw old versions (CERRA and the reanalyses are
+re-processed): keep the store. Credentials: `CDSAPI_URL` and `CDSAPI_KEY` (accept each
+dataset's licence in your CDS profile), from the environment only; Koga passes them to
+cdsapi, which then reads no `~/.cdsapirc`, and Koga reads or writes no file with keys.
+Keep them in a file only you can read, such as `~/.config/nogat/secrets/koga.env`
+(chmod 600), and run downloads as user units that load it:
+`systemd-run --user --unit=koga-fields --collect -p
+EnvironmentFile=$HOME/.config/nogat/secrets/koga.env koga fields download ...`
+([.env.example](../.env.example)). Copernicus Marine's native files are read from its
+public bucket and E-HYPE from Zenodo, both without an account. C3S data are CC BY
+4.0; Copernicus Marine data are under the Copernicus Marine Service licence; E-HYPE
+(SMHI) is CC BY 4.0, each record cited in its sidecar.
+
