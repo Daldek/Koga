@@ -1,6 +1,6 @@
 # Koga — specification (phase 0)
 
-Koga is the model of a sea on Hydraulik's engines (ADR-001). This file says what each
+Koga is the model of a sea on Hydraulik's engines ([ADR-001](decisions/001-koga.md)). This file says what each
 command of 0.1.0 does; the decisions behind it are in [DECISIONS.md](DECISIONS.md).
 
 ## 1. Purpose and boundaries
