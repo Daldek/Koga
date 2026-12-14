@@ -65,7 +65,7 @@ def test_the_examples_results_follow_their_schemas(
 ):
     monkeypatch.chdir(ROOT)
     options = {
-        key: str(tmp_path / "koga") if value == "/data/koga" else value
+        key: str(tmp_path / "koga") if value == "/srv/data/koga" else value
         for key, value in command.examples[number].items()
     }
 

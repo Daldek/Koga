@@ -16,7 +16,7 @@ from szkarpawa import Flow, Guide, Step
 
 __all__ = ["GUIDE"]
 
-_BALTIC: Final = "/data/koga/baltic.yaml"
+_BALTIC: Final = "/srv/data/koga/baltic.yaml"
 """The Baltic's domain, ``configs/baltic.yaml`` of the repository."""
 _ERA5: Final[Mapping[str, object]] = {
     "source": "era5",
@@ -137,7 +137,7 @@ GUIDE: Final = Guide(
                 Step(
                     "the marker to write (`targets`).",
                     "store init",
-                    {"root": "/data/koga", "check": True},
+                    {"root": "/srv/data/koga", "check": True},
                 ),
             ),
         ),

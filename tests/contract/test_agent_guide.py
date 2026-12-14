@@ -79,7 +79,10 @@ def test_llms_txt_links_point_at_files_of_the_repository():
 
 def _offline(options: dict[str, Any], scratch: Path) -> dict[str, Any]:
     """The step's options with the example paths moved to the repository and tmp."""
-    moved = {"/data/koga/baltic.yaml": str(BALTIC), "/data/koga": str(scratch / "koga")}
+    moved = {
+        "/srv/data/koga/baltic.yaml": str(BALTIC),
+        "/srv/data/koga": str(scratch / "koga"),
+    }
     return {
         key: moved.get(value, value) if isinstance(value, str) else value
         for key, value in options.items()

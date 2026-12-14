@@ -48,13 +48,13 @@ The Climate Data Store needs `CDSAPI_URL` (`https://cds.climate.copernicus.eu/ap
 and `CDSAPI_KEY` (your personal access token; accept each dataset's licence in your
 CDS profile) in the environment and the extra `cds`; Copernicus Marine's public bucket
 and Zenodo need nothing. Keep the two variables in a file only you can read,
-`~/.config/nogat/secrets/koga.env` (chmod 600), and run a download as a user unit that
+`~/.config/koga/cds.env` (chmod 600), and run a download as a user unit that
 loads it (DEV-17.6):
 
 ```bash
 systemd-run --user --unit=koga-fields --collect \
-  -p EnvironmentFile=$HOME/.config/nogat/secrets/koga.env -p MemoryMax=3G \
-  -p StandardOutput=file:/data/koga/fields.log -p StandardError=file:/data/koga/fields.err \
+  -p EnvironmentFile=$HOME/.config/koga/cds.env -p MemoryMax=3G \
+  -p StandardOutput=file:/srv/data/koga/fields.log -p StandardError=file:/srv/data/koga/fields.err \
   koga fields download --source era5 --domain-file configs/baltic.yaml \
   --start 2023-10-01 --end 2023-10-31
 ```
@@ -98,7 +98,7 @@ result does (`root`, `root_source`).
 ## MCP server
 
 ```sh
-claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@develop" koga mcp --allow-dir /data/koga
+claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@develop" koga mcp --allow-dir /srv/data/koga
 ```
 
 `--allow-dir DIR` limits file access; without `--allow-writes` every download is a
@@ -134,10 +134,10 @@ licence and credit, SHA-256), so back a store up with a copy that keeps hard lin
 re-processed): keep the store. Credentials: `CDSAPI_URL` and `CDSAPI_KEY` (accept each
 dataset's licence in your CDS profile), from the environment only; Koga passes them to
 cdsapi, which then reads no `~/.cdsapirc`, and Koga reads or writes no file with keys.
-Keep them in a file only you can read, such as `~/.config/nogat/secrets/koga.env`
+Keep them in a file only you can read, such as `~/.config/koga/cds.env`
 (chmod 600), and run downloads as user units that load it:
 `systemd-run --user --unit=koga-fields --collect -p
-EnvironmentFile=$HOME/.config/nogat/secrets/koga.env koga fields download ...`
+EnvironmentFile=$HOME/.config/koga/cds.env koga fields download ...`
 ([.env.example](../.env.example)). Copernicus Marine's native files are read from its
 public bucket and E-HYPE from Zenodo, both without an account. C3S data are CC BY
 4.0; Copernicus Marine data are under the Copernicus Marine Service licence; E-HYPE

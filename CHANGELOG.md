@@ -29,4 +29,6 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 ### Changed
 
 - The working documents (progress note, plans) are kept outside the repository and the
-  documentation is neutral (Nogat ECO-116, DOC-1.9).
+  documentation is neutral (Nogat ECO-116, DOC-1.9): the examples name the store
+  `/srv/data/koga` and the credentials file `~/.config/koga/cds.env`, as does the hint of
+  a missing CDS credential.

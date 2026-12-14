@@ -26,7 +26,7 @@ EXAMPLES = [
     for command in COMMANDS
     for number in range(len(command.examples))
 ]
-STORE_EXAMPLE = "/data/koga"
+STORE_EXAMPLE = "/srv/data/koga"
 """The store root of the examples, moved into the test's directory."""
 
 

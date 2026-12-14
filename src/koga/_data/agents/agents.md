@@ -55,14 +55,14 @@ One line per command: name, `operation_id`, summary.
 
 ## Typical flows
 
-CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/data/` are examples: give your own (absolute, inside an allowed directory).
+CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/srv/data/` are examples: give your own (absolute, inside an allowed directory).
 
 <!-- koga:flows -->
 
 ## Things not to do
 
 - Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte, a CERRA month about 10 GB and a day of the wave hindcast's native files about 210 MB; read `estimated_size_bytes` first.
-- Do not put credentials in options, files or logs, and do not read or write `~/.cdsapirc`: Koga reads the environment only (a run gets it from `systemd-run -p EnvironmentFile=$HOME/.config/nogat/secrets/koga.env`).
+- Do not put credentials in options, files or logs, and do not read or write `~/.cdsapirc`: Koga reads the environment only (a run gets it from `systemd-run -p EnvironmentFile=$HOME/.config/koga/cds.env`).
 - Do not mix water levels on different datums: GTSM-ERA5 refers to the mean sea level of 1986-2005, a tide gauge to its national datum.
 - Do not repeat a call unchanged after `validation_error`, `data_error` or `no_data`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
 
