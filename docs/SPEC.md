@@ -7,7 +7,7 @@ command of 0.1.0 does; the decisions behind it are in [DECISIONS.md](DECISIONS.m
 
 Koga owns a sea's domain, forcing, calibration, validation, hindcast and products;
 Hydraulik owns the engines; Obserwator the observations; Kartograf the static spatial
-data (Nogat plan `2026-12-09-koga`, „Koga's place”). Phase 0 holds the domain, the
+data. Phase 0 holds the domain, the
 fields and the store; the trial model, not started, builds on Kartograf's EMODnet (K1,
 Kartograf `v0.12.0`) and Hydraulik's engines (H0, Hydraulik `v0.1.0`).
 

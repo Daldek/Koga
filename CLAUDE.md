@@ -5,7 +5,7 @@ of a domain, the model fields it fetches into its own store and, later, its mode
 runs, reports and boundary exports. Profile `tool` (DEV-1.1), on the framework
 Szkarpawa (pinned by its tag `v0.4.0`): Koga declares `koga.tool.TOOL` and Szkarpawa
 makes its Python API, CLI (`koga`), MCP server and REST server and the agent guides.
-Step F0 of Nogat's plan `2026-12-09-koga` (ADR-001). User documentation:
+Phase F0 (ADR-001). User documentation:
 [README.md](README.md). Nogat standard 1.8:
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
@@ -26,14 +26,13 @@ Step F0 of Nogat's plan `2026-12-09-koga` (ADR-001). User documentation:
   public-interface change: plan it (DEV-17.4) and record it as an ADR.
 - Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`.
 - Engines are Hydraulik's: never bundle, install or pull one (Hydraulik ADR-0003).
-  No copyleft library in the code (the author, 2026-12-10): no `dfm_tools`, no
+  No copyleft library in the code (decided 2026-12-10): no `dfm_tools`, no
   `hydromt_sfincs`, no `copernicusmarine` (EUPL-1.2); Copernicus Marine's native
   files and Zenodo are read over HTTPS with the standard library (ADR-001, erratum 1).
 - Credentials from the environment only (DEV-18.4), never logged or echoed; never
-  read or create a file with keys (the author keeps them in
-  `~/.config/nogat/secrets/koga.env`, loaded by `systemd-run -p EnvironmentFile=`).
+  read or create a file with keys.
 - No real download in tests (DEV-10.2): the clients are the fakes of `tests/conftest.py`.
-- Documentation is English (the plan's decision 1); Polish only in user output.
+- Documentation is English; Polish only in user output.
 
 ## Environment and commands
 
@@ -72,7 +71,6 @@ configs/baltic.yaml  tests/{unit,contract}  scripts/  docs/intake/
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | What each command does | [docs/SPEC.md](docs/SPEC.md) |
 | Using it | [docs/USAGE.md](docs/USAGE.md), [README.md](README.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) |
@@ -81,10 +79,13 @@ configs/baltic.yaml  tests/{unit,contract}  scripts/  docs/intake/
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
+Start (DEV-17.1): read this file and the progress note, run `git status` and
 `git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` before the last commit. Change only
-this repository (DEV-17.5); a need in another project is a `request` issue there.
+`request`. The progress note and the plans are kept outside the repository (ECO-116);
+the host's local agent configuration says where. Work on a topic branch from `develop`
+(DEV-3.1). End: update the progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before
+the last commit. Change only this repository (DEV-17.5); a need in another project is a
+`request` issue there.
 
 ## Cross-project context
 

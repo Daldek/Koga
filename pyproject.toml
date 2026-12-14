@@ -52,7 +52,7 @@ dependencies = [
 # The fields (ADR-001, decision 6 and its erratum): `cds` fetches ERA5, CERRA and
 # GTSM-ERA5 from the Copernicus Climate Data Store (cdsapi, Apache-2.0). Copernicus
 # Marine's native files and E-HYPE on Zenodo are read over HTTPS with the standard
-# library: no extra, and no copyleft library anywhere (the author, 2026-12-10). The MCP
+# library: no extra, and no copyleft library anywhere (decided 2026-12-10). The MCP
 # server (`koga mcp`) and the REST server (`koga server`) are Szkarpawa's extras; "all"
 # repeats every extra.
 cds = [

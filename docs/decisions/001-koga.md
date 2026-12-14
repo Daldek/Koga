@@ -1,12 +1,8 @@
 # 001. Koga 0.1.0 (phase 0): names, store, domain configuration, credentials, engines
 
-- Status: accepted; amended on 2026-12-10 by its erratum 1 (the author's decisions)
+- Status: accepted; amended on 2026-12-10 by its erratum 1
 - Date: 2026-12-10
-- Deciders: the author, through Nogat's plan approved on 2026-12-10
-- Builds on: Nogat's plan
-  [`2026-12-09-koga`](https://github.com/Daldek/Nogat/blob/main/docs/plans/2026-12-09-koga.md)
-  (approved 2026-12-10, revision „Koga's place”), step F0, skeleton part; its
-  Decisions 1 to 14
+- Deciders: the maintainer
 
 ## Context
 
@@ -14,14 +10,14 @@ Koga is the model of a sea built on Hydraulik's engines, the Baltic first. Phase
 starts the repository on Szkarpawa before Kartograf's EMODnet (K1) and Hydraulik's
 engines (H0) exist, so the trial model waits for them. The skeleton fixes the names,
 the store, the configuration of a domain, the credentials and the line to Hydraulik,
-and it fetches the model fields that Koga owns (the plan's decision 12).
+and it fetches the model fields that Koga owns.
 
 ## Options considered
 
 - Commands: the card's flat verbs (`fetch`, `build`, `run`, `validate`, `export`)
   against AGI-3.1's `<group> <verb>`; the standard wins.
 - Data location: a directory in the YAML (the card) or DVC, against Koga's own store
-  (DEV §19); the plan's decision 7 chose the store.
+  (DEV §19); Koga's own store is chosen.
 - Copernicus Marine access: its toolbox (EUPL-1.2) as an extra, the public S3 files
   without a login (as Obserwator reads in situ data), or no access; the toolbox keeps
   the account the licence asks for.
@@ -51,9 +47,9 @@ and it fetches the model fields that Koga owns (the plan's decision 12).
 2. **Time and space.** Times are UTC; a position is `[longitude, latitude]` in
    degrees (EPSG:4326); sizes are bytes; a water level names its datum and epoch.
 3. **Store.** The root is the first of `--root`, `KOGA_ROOT`, `[koga] root` of
-   `nogat.toml` and `<data_dir>/koga` (DEV-19.2); on this machine a disk under
-   `/data`, never the NAS. Marker `koga-store.json` (`koga-store/1`); layout
-   `fields/<source>/<area>/`, `domains/<id>/`, `models/<config>/`, `runs/<run-id>/`,
+   `nogat.toml` and `<data_dir>/koga` (DEV-19.2). Marker `koga-store.json`
+   (`koga-store/1`); layout `fields/<source>/<area>/`, `domains/<id>/`,
+   `models/<config>/`, `runs/<run-id>/`,
    `exports/`, staging `.incoming/`. A file is a version in
    `versions/<label>_<sha8>/<file>` with `<file>.meta.json` (`koga-meta/1`, the fields
    of DEV-19.16), published by hard links, the sidecar last; the standard path
@@ -97,10 +93,10 @@ and it fetches the model fields that Koga owns (the plan's decision 12).
 ## Consequences
 
 - `fields download --check` plans offline, so agents see sizes before a gigabyte
-  month of GTSM-ERA5 or CERRA. Real downloads need the user's accounts; none ran in
-  the skeleton's session (no credentials in its environment).
-- DEV §20 has no line for C3S, Copernicus Marine's models or E-HYPE yet (Nogat step
-  N): sidecars carry the providers' own credit and the envelope carries no
+  month of GTSM-ERA5 or CERRA. Real downloads need the user's accounts; none ran
+  while 0.1.0 was built (no credentials in its environment).
+- DEV §20 has no line for C3S, Copernicus Marine's models or E-HYPE yet:
+  sidecars carry the providers' own credit and the envelope carries no
   `attribution` until those lines exist.
 - E-HYPE is not implemented: [docs/intake/ehype.md](../intake/ehype.md).
 - Other tools recognise Koga's store only when they know `koga-store.json` (Nogat
@@ -108,8 +104,8 @@ and it fetches the model fields that Koga owns (the plan's decision 12).
 
 ## Errata
 
-1. **2026-12-10, the author's decisions on the fields and the credentials** (after the
-   review of the skeleton). They replace decision 5's Copernicus Marine credentials,
+1. **2026-12-10, decisions on the fields and the credentials** (after the review of
+   the skeleton). They replace decision 5's Copernicus Marine credentials,
    decision 6's Copernicus Marine sources and extra `cmems`, and the Consequences'
    E-HYPE line.
    - **No copyleft library in the code:** the toolbox `copernicusmarine` (EUPL-1.2)
@@ -137,9 +133,9 @@ and it fetches the model fields that Koga owns (the plan's decision 12).
      `record_embargoed`) and a period reaching 2020–2024 is `no_data` (reason
      `embargoed`, `available_from` 2027-01-01). A record is fetched whole (notice
      `record_whole`); its sidecar carries its own dataset key and citation.
-   - **Credentials:** the author keeps `CDSAPI_URL` and `CDSAPI_KEY` in
-     `~/.config/nogat/secrets/koga.env` (mode 600), and downloads run as user units
-     with `systemd-run --user -p EnvironmentFile=...`. Koga reads no file with keys:
+   - **Credentials:** `CDSAPI_URL` and `CDSAPI_KEY` come from the environment, such
+     as a file of mode 600 loaded by a user unit
+     (`systemd-run --user -p EnvironmentFile=...`). Koga reads no file with keys:
      it passes both values to `cdsapi`, which then reads no `~/.cdsapirc` (nor the
      datastores client's `~/.ecmwfdatastoresrc`) and writes none; a test makes both
      files unreadable and builds the real client.
