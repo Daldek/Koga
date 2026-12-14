@@ -1,6 +1,6 @@
 # Koga's Baltic Sea: the whole Baltic with the Bothnian, Finnish and Riga gulfs, the
 # Danish straits, the Kattegat and the Skagerrak, its open boundary in the western
-# Skagerrak (the card's variant B, Nogat plan 2026-12-09-koga). Schema koga-domain/1
+# Skagerrak (the card's variant B). Schema koga-domain/1
 # (ADR-001, decision 4); check it with `koga domain validate --config-file
 # configs/baltic.yaml`. The mesh sizes follow the card's zones; phase 2 measures the
 # run times of both meshes and adjusts them. Output positions are approximate (two

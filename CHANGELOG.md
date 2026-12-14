@@ -6,8 +6,7 @@ All notable changes to Koga. The format follows
 
 ## [Unreleased]
 
-Phase 0 of Nogat's plan `2026-12-09-koga`, step F0, the skeleton
-([ADR-001](docs/decisions/001-koga.md)).
+Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
 
@@ -26,3 +25,10 @@ Phase 0 of Nogat's plan `2026-12-09-koga`, step F0, the skeleton
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
+
+### Changed
+
+- The working documents (progress note, plans) are kept outside the repository and the
+  documentation is neutral (Nogat ECO-116, DOC-1.9): the examples name the store
+  `/srv/data/koga` and the credentials file `~/.config/koga/cds.env`, as does the hint of
+  a missing CDS credential.

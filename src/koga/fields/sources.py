@@ -2,7 +2,7 @@
 
 A source is one product of a provider with the variables Koga needs from it, its
 grid or files, its coverage in time and its licence. Koga fetches seven, through
-three services, none of them a copyleft library (the author's decision of 2026-12-10):
+three services, none of them a copyleft library (decided 2026-12-10):
 
 =============  =========================================================  ===========
 source         provider's data                                            service

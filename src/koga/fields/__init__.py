@@ -1,6 +1,6 @@
 """The fields of Koga: the model data that force and check a sea's model.
 
-Koga fetches them itself (Nogat plan ``2026-12-09-koga``, ADR-001, decision 6): ERA5,
+Koga fetches them itself (ADR-001, decision 6): ERA5,
 CERRA and GTSM-ERA5 from the Copernicus Climate Data Store, and the Baltic Sea
 reanalyses of the Copernicus Marine Service. :mod:`koga.fields.sources` declares each
 source once (its provider's dataset, variables, grid, licence),

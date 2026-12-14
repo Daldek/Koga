@@ -1,8 +1,8 @@
 """Koga: a model of a sea on Hydraulik's engines, as a library, a CLI and servers.
 
 Koga is the regional hydrodynamic model of the Baltic Sea in the Nogat ecosystem, and
-of any other sea by configuration (Nogat plan ``2026-12-09-koga``;
-docs/decisions/001-koga.md). Its first step, phase 0, holds the configuration of a
+of any other sea by configuration (docs/decisions/001-koga.md). Its first step,
+phase 0, holds the configuration of a
 domain (``koga-domain/1``), the fields that force and check the model (ERA5, CERRA
 and GTSM-ERA5 from the Copernicus Climate Data Store, the Baltic reanalyses of the
 Copernicus Marine Service), fetched into Koga's store (``[koga] root``, sidecars

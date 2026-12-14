@@ -51,7 +51,7 @@ COMMANDS: Final = (
                 default=False,
             ),
         ),
-        examples=({"root": "/data/koga", "check": True},),
+        examples=({"root": "/srv/data/koga", "check": True},),
         example_results=({"targets": [{"option": "root", "action": "write"}]},),
         result_schema="koga-store-init/1",
         rules=("Plan with check first.",),

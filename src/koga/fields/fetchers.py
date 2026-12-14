@@ -63,7 +63,7 @@ _INSTALL: Final = (
 _CDS_HINT: Final = (
     "Set CDSAPI_URL=https://cds.climate.copernicus.eu/api and CDSAPI_KEY to the "
     "personal access token of your CDS profile, e.g. through "
-    "systemd-run -p EnvironmentFile=$HOME/.config/nogat/secrets/koga.env."
+    "systemd-run -p EnvironmentFile=$HOME/.config/koga/cds.env."
 )
 _MAGIC: Final[Mapping[str, tuple[bytes, ...]]] = {
     ".nc": (b"CDF\x01", b"CDF\x02", b"CDF\x05", b"\x89HDF\r\n\x1a\n"),
