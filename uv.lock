@@ -698,10 +698,10 @@ requires-dist = [
     { name = "cdsapi", marker = "extra == 'cds'", specifier = ">=0.7.7" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=f6b18dcd70eae60981bcce35a0731cca7feece83" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=f6b18dcd70eae60981bcce35a0731cca7feece83" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=f6b18dcd70eae60981bcce35a0731cca7feece83" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=f6b18dcd70eae60981bcce35a0731cca7feece83" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0" },
 ]
 provides-extras = ["cds", "mcp", "server", "all"]
 
@@ -1553,8 +1553,8 @@ wheels = [
 
 [[package]]
 name = "szkarpawa"
-version = "0.4.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=f6b18dcd70eae60981bcce35a0731cca7feece83#f6b18dcd70eae60981bcce35a0731cca7feece83" }
+version = "0.5.0"
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0#db16f06945d0f46308970d129fa4064d9314a74f" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },

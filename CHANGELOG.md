@@ -10,7 +10,7 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
 
-- Koga on Szkarpawa `v0.4.0`: the CLI `koga`, the Python API (`run_command` and the
+- Koga on Szkarpawa `v0.5.0`: the CLI `koga`, the Python API (`run_command` and the
   others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
 - `domain validate`: the configuration of a domain, `koga-domain/1` (YAML or JSON, its
   JSON Schema in the package), every problem at once with its location;
