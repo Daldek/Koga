@@ -1,0 +1,77 @@
+{
+  "exports": [
+    {
+      "name": "CalculationError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "ConflictError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "ERROR_CODES",
+      "signature": "constant: builtins.mappingproxy"
+    },
+    {
+      "name": "ForbiddenPathError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "InputDataError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "InvalidParameterError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "MissingDependencyError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "NotFoundError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "OutputError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "SzkarpawaError",
+      "signature": "class (message: str = '', *, code: Literal['internal_error', 'validation_error', 'not_found', 'conflict', 'source_unavailable', 'missing_dependency', 'data_error', 'store_unavailable', 'io_error', 'forbidden', 'calculation_error', 'no_data', 'unsupported', 'cancelled', 'terminated'] | None = None, details: collections.abc.Mapping[str, object] | None = None, hint: str | None = None)"
+    },
+    {
+      "name": "__version__",
+      "signature": "constant: builtins.str"
+    },
+    {
+      "name": "check_command",
+      "signature": "(command: 'str', /, **options: 'Any') -> 'CommandResult'"
+    },
+    {
+      "name": "command_schema",
+      "signature": "(command: 'str', /) -> 'Document'"
+    },
+    {
+      "name": "format_command",
+      "signature": "(command: str, options: collections.abc.Mapping[str, Any] | None = None, run: collections.abc.Mapping[str, Any] | None = None) -> str"
+    },
+    {
+      "name": "list_commands",
+      "signature": "(*, limit: 'int | None' = None, cursor: 'str | None' = None) -> 'Document'"
+    },
+    {
+      "name": "parse_command",
+      "signature": "(line: 'str') -> 'ParsedCommand'"
+    },
+    {
+      "name": "run_command",
+      "signature": "(command: 'str', /, **options: 'Any') -> 'CommandResult'"
+    },
+    {
+      "name": "validate_command",
+      "signature": "(command: str, /, **options: Any) -> dict[str, typing.Any]"
+    }
+  ],
+  "schema": "koga-library/1"
+}

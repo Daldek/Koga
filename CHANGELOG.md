@@ -12,6 +12,11 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 - Koga on Szkarpawa `v0.5.0`: the CLI `koga`, the Python API (`run_command` and the
   others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
+- `interface/`, the snapshot of Koga's public interfaces (Nogat AGI-4.5): its catalog,
+  command line, MCP tools, OpenAPI and routes, library, configuration defaults and
+  error codes, written by Szkarpawa (`uv run python -m szkarpawa.testing.interface
+  write --tool koga.tool:TOOL --directory interface`); the gate fails while it is
+  stale (`tests/contract/test_interface_snapshot.py`).
 - `domain validate`: the configuration of a domain, `koga-domain/1` (YAML or JSON, its
   JSON Schema in the package), every problem at once with its location;
   `configs/baltic.yaml`, the Baltic with its boundary in the western Skagerrak.
