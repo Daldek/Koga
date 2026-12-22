@@ -1,0 +1,1067 @@
+{
+  "commands": [
+    {
+      "check": "commands batch",
+      "computation_version": 1,
+      "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "koga commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]'",
+          "result": {
+            "failed": [],
+            "n_calls": 2,
+            "n_failed": 0,
+            "n_ok": 2
+          }
+        },
+        {
+          "call": "koga commands batch --calls '[{\"command\":\"commands list\",\"options\":{\"limit\":1}},{\"command\":\"config show\",\"options\":{}}]' --output results.jsonl --check",
+          "result": {
+            "targets": [
+              {
+                "action": "write",
+                "option": "output"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_batch",
+      "i18n": {
+        "pl": {
+          "description": "Uruchamia każde wywołanie, {\"command\": ..., \"options\": {...}}, z `input_file` albo `calls` w jednym procesie; wynik i to koperta wywołania i albo dokument jego błędu, tak jak drukuje je `--json`: wiersz i `output` albo, bez `output`, element i `results`. Nieudane wywołanie nie zatrzymuje pozostałych.",
+          "rules": [
+            "Czytaj `status`: `partial` albo `failed` wskazuje nieudane wywołania w `items`.",
+            "Ścieżki wiersza są względne do `input_file`; obowiązuje polityka ścieżek.",
+            "Wywołanie, które zapisuje plik albo korzysta z sieci, jest odrzucane (`not_in_batch`).",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie."
+        }
+      },
+      "long": true,
+      "name": "commands batch",
+      "one_of": [
+        [
+          "input_file"
+        ],
+        [
+          "calls"
+        ]
+      ],
+      "operation_id": "koga_commands_batch",
+      "options": [
+        {
+          "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
+          "i18n": {
+            "pl": {
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+            }
+          },
+          "name": "input_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The calls inline instead of `input_file`: a list of what its lines hold, {\"command\": \"<name or operation_id>\", \"options\": {...}}. Relative paths in the options are taken from the working directory.",
+          "examples": [
+            [
+              {
+                "command": "commands list",
+                "options": {
+                  "limit": 1
+                }
+              },
+              {
+                "command": "config show",
+                "options": {}
+              }
+            ]
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+            }
+          },
+          "items": "object",
+          "name": "calls",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "array"
+        },
+        {
+          "description": "JSON Lines file of the results, line i for call i, written when the last call is done; missing directories are created. An existing file is replaced only with `force`. Without it nothing is written and the result carries `results`.",
+          "examples": [
+            "results.jsonl"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": true,
+        "method": "POST",
+        "path": "/api/v1/commands/batch"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "koga-commands-batch/1"
+      },
+      "rules": [
+        "Read `status`: `partial` or `failed` lists the failed calls in `items`.",
+        "Paths of a line are relative to `input_file`; the path policy applies.",
+        "A call that writes a file or goes online is refused (`not_in_batch`).",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Run catalog calls (a JSON Lines file or inline) in one process."
+    },
+    {
+      "check": "commands guide",
+      "computation_version": 1,
+      "description": "Renders the English agent guide from the catalog: `agents` is AGENTS.md, `llms` llms.txt, `agents-md-block` the compact block that `inject` puts into a consumer's AGENTS.md. `output` or `inject` write a file; not for the options of one command: use `commands schema`.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "forbidden",
+        "io_error",
+        "conflict"
+      ],
+      "examples": [
+        {
+          "call": "koga commands guide --format llms",
+          "result": {
+            "format": "llms"
+          }
+        },
+        {
+          "call": "koga commands guide --format agents-md-block",
+          "result": {
+            "format": "agents-md-block"
+          }
+        }
+      ],
+      "families": [
+        "commands"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_guide",
+      "i18n": {
+        "pl": {
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "rules": [
+            "Pobierz przewodnik raz na sesję; `agents` jest duży.",
+            "Dla krótkiego przeglądu użyj `format=llms`.",
+            "Przed zapisem pliku uruchom z `check`."
+          ],
+          "summary": "Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów."
+        }
+      },
+      "name": "commands guide",
+      "operation_id": "koga_commands_guide",
+      "options": [
+        {
+          "default": "agents",
+          "description": "Kind of guide.",
+          "enum": [
+            {
+              "meaning": "Full AGENTS.md: rules, interfaces, index, flows.",
+              "value": "agents"
+            },
+            {
+              "meaning": "Concise llms.txt: a link list in the llms.txt format.",
+              "value": "llms"
+            },
+            {
+              "meaning": "Compact block between BEGIN/END markers for a consumer's AGENTS.md.",
+              "value": "agents-md-block"
+            }
+          ],
+          "examples": [
+            "llms",
+            "agents-md-block"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Rodzaj przewodnika.",
+              "enum": {
+                "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
+                "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
+                "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
+              }
+            }
+          },
+          "name": "format",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
+          "i18n": {
+            "pl": {
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+            }
+          },
+          "name": "output",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN koga -->` and `<!-- END koga -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
+          "i18n": {
+            "pl": {
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN koga -->` a `<!-- END koga -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+            }
+          },
+          "name": "inject",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
+          "i18n": {
+            "pl": {
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/guide"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "koga-guide/1"
+      },
+      "rules": [
+        "Fetch the guide once per session; `agents` is large.",
+        "Use `format=llms` for a short overview.",
+        "Run with `check` before writing a file."
+      ],
+      "summary": "Render the agent guide (AGENTS.md, llms.txt, block) from the catalog."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Lists every command of the tool with name, `operation_id`, summary, MCP families, whether it is read-only and its computation version. Use it first to find a command; use `commands schema` for the options of one command and `commands guide` for the whole guide.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "koga commands list",
+          "result": {
+            "tool": "koga"
+          }
+        },
+        {
+          "call": "koga commands list --limit 5",
+          "result": {
+            "tool": "koga"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_list",
+      "i18n": {
+        "pl": {
+          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "rules": [
+            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
+            "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
+          ],
+          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+        }
+      },
+      "name": "commands list",
+      "operation_id": "koga_commands_list",
+      "options": [
+        {
+          "default": 100,
+          "description": "Number of commands on one page.",
+          "examples": [
+            5
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 500,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/list"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "koga-command-list/1"
+      },
+      "rules": [
+        "Call it first to pick a command.",
+        "Then call `commands schema` with `command` for its options.",
+        "Follow `page.next_cursor` while `page.truncated` is true."
+      ],
+      "summary": "List the catalog commands: name, operation id and summary."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Returns the `koga-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found"
+      ],
+      "examples": [
+        {
+          "call": "koga commands schema --command 'commands list'",
+          "result": {
+            "tool": "koga"
+          }
+        },
+        {
+          "call": "koga commands schema --command 'config show'",
+          "result": {
+            "tool": "koga"
+          }
+        }
+      ],
+      "families": [
+        "commands",
+        "core"
+      ],
+      "function": "szkarpawa.catalog.meta.commands_schema",
+      "i18n": {
+        "pl": {
+          "description": "Zwraca dokument `koga-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "rules": [
+            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
+          ],
+          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+        }
+      },
+      "name": "commands schema",
+      "operation_id": "koga_commands_schema",
+      "options": [
+        {
+          "description": "Command name (`commands list`) or its operation_id (`koga_commands_list`); omitted: a page of the whole catalog.",
+          "examples": [
+            "commands list",
+            "config show"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`koga_commands_list`); pominięta: strona całego katalogu."
+            }
+          },
+          "name": "command",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": 5,
+          "description": "Number of commands on one page.",
+          "i18n": {
+            "pl": {
+              "description": "Liczba komend na jednej stronie."
+            }
+          },
+          "max": 50,
+          "min": 1,
+          "name": "limit",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
+          "i18n": {
+            "pl": {
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+            }
+          },
+          "name": "cursor",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "GET",
+        "path": "/api/v1/commands/schema"
+      },
+      "result": {
+        "cardinality": "bounded",
+        "schema": "koga-commands/1"
+      },
+      "rules": [
+        "Give `command` to get one command instead of a page of the catalog.",
+        "Take option names, units, bounds and enum meanings from `options`."
+      ],
+      "summary": "Return options, result and rules of one command or a catalog page."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error"
+      ],
+      "examples": [
+        {
+          "call": "koga config show",
+          "result": {
+            "credentials": [
+              {
+                "name": "KOGA_API_KEY",
+                "present": false
+              },
+              {
+                "name": "KOGA_API_KEY_FILE",
+                "present": false
+              }
+            ],
+            "store": null
+          }
+        }
+      ],
+      "families": [
+        "config"
+      ],
+      "function": "szkarpawa.catalog.config.config_show",
+      "i18n": {
+        "pl": {
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "rules": [
+            "Z `settings[].source` odczytasz, skąd wynika wartość.",
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+          ],
+          "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
+        }
+      },
+      "name": "config show",
+      "operation_id": "koga_config_show",
+      "options": [],
+      "rest": {
+        "key": true,
+        "method": "GET",
+        "path": "/api/v1/config/show"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-config/1"
+      },
+      "rules": [
+        "Read `settings[].source` to see why a value applies.",
+        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+      ],
+      "summary": "Show the effective settings of the tool and the source of each."
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Reads `config_file` (YAML or JSON) or the inline `config` and checks it against the schema koga-domain/1 and the rules beyond it: a non-empty extent with every position inside, names given once, refinements finer than their mesh. Returns the configuration and the file's SHA-256.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error"
+      ],
+      "examples": [
+        {
+          "call": "koga domain validate --config-file configs/baltic.yaml",
+          "result": {
+            "domain": {
+              "model_crs": "EPSG:4326"
+            },
+            "id": "baltic"
+          }
+        },
+        {
+          "call": "koga domain validate --config '{\"schema\":\"koga-domain/1\",\"id\":\"gdansk-bay\",\"title\":\"The Gulf of Gdańsk, open to the north\",\"model_crs\":\"EPSG:4326\",\"extent\":{\"west\":18.4,\"south\":54.3,\"east\":19.7,\"north\":54.9},\"open_boundaries\":[{\"id\":\"north\",\"points\":[[18.4,54.9],[19.7,54.9]],\"quantity\":\"water_level\",\"source\":\"gtsm\"}],\"meshes\":{\"coarse\":{\"cell_size_m\":2000}},\"datum\":{\"name\":\"BSCD2000(PL-EVRF2007-NH)\",\"epoch\":2000.0}}'",
+          "result": {
+            "id": "gdansk-bay",
+            "path": null,
+            "sha256": null
+          }
+        }
+      ],
+      "families": [
+        "domain",
+        "core"
+      ],
+      "function": "koga.operations.domain.domain_validate",
+      "i18n": {
+        "pl": {
+          "description": "Czyta `config_file` (YAML lub JSON) albo konfigurację `config` i sprawdza ją ze schematem koga-domain/1 i regułami spoza niego: niepusty zasięg z każdym punktem w środku, nazwy podane raz, zagęszczenia drobniejsze od ich siatki. Zwraca konfigurację i SHA-256 pliku.",
+          "rules": [
+            "Popraw od razu każdy wpis details.errors, potem sprawdź znowu."
+          ],
+          "summary": "Sprawdź konfigurację domeny (koga-domain/1) i zwróć ją"
+        }
+      },
+      "name": "domain validate",
+      "one_of": [
+        [
+          "config_file"
+        ],
+        [
+          "config"
+        ]
+      ],
+      "operation_id": "koga_domain_validate",
+      "options": [
+        {
+          "description": "The domain's configuration file, YAML or JSON (koga-domain/1).",
+          "examples": [
+            "configs/baltic.yaml"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plik konfiguracji domeny, YAML lub JSON (koga-domain/1)."
+            }
+          },
+          "name": "config_file",
+          "one_of": "alternatives",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The configuration inline, a JSON object; instead of config_file.",
+          "examples": [
+            {
+              "datum": {
+                "epoch": 2000.0,
+                "name": "BSCD2000(PL-EVRF2007-NH)"
+              },
+              "extent": {
+                "east": 19.7,
+                "north": 54.9,
+                "south": 54.3,
+                "west": 18.4
+              },
+              "id": "gdansk-bay",
+              "meshes": {
+                "coarse": {
+                  "cell_size_m": 2000
+                }
+              },
+              "model_crs": "EPSG:4326",
+              "open_boundaries": [
+                {
+                  "id": "north",
+                  "points": [
+                    [
+                      18.4,
+                      54.9
+                    ],
+                    [
+                      19.7,
+                      54.9
+                    ]
+                  ],
+                  "quantity": "water_level",
+                  "source": "gtsm"
+                }
+              ],
+              "schema": "koga-domain/1",
+              "title": "The Gulf of Gdańsk, open to the north"
+            }
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Konfiguracja wprost, obiekt JSON; zamiast config_file."
+            }
+          },
+          "name": "config",
+          "one_of": "alternatives",
+          "required": false,
+          "type": "object"
+        }
+      ],
+      "rest": {
+        "key": false,
+        "method": "POST",
+        "path": "/api/v1/domain/validate"
+      },
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-domain-validate/1"
+      },
+      "rules": [
+        "Fix every entry of details.errors at once, then check again."
+      ],
+      "summary": "Check a domain configuration (koga-domain/1) and return it"
+    },
+    {
+      "check": "fields download",
+      "computation_version": 1,
+      "description": "Fetches `source` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": true,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "conflict",
+        "source_unavailable",
+        "missing_dependency",
+        "data_error",
+        "store_unavailable",
+        "io_error",
+        "forbidden",
+        "no_data"
+      ],
+      "examples": [
+        {
+          "call": "koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file configs/baltic.yaml --check",
+          "result": {
+            "estimated_size_bytes": 45898848,
+            "mode": "store",
+            "source": "era5"
+          }
+        },
+        {
+          "call": "koga fields download --source gtsm --start 2023-10-01 --end 2023-10-31 --check",
+          "result": {
+            "estimated_size_bytes": 1597540608,
+            "mode": "store",
+            "source": "gtsm"
+          }
+        },
+        {
+          "call": "koga fields download --source cmems-phy --start 2017-01-01 --end 2017-01-03 --check",
+          "result": {
+            "estimated_size_bytes": 138000000,
+            "mode": "store",
+            "source": "cmems-phy"
+          }
+        },
+        {
+          "call": "koga fields download --source ehype --start 1990-01-01 --end 1990-12-31 --check",
+          "result": {
+            "estimated_size_bytes": 904788943,
+            "mode": "store",
+            "source": "ehype"
+          }
+        }
+      ],
+      "families": [
+        "fields"
+      ],
+      "function": "koga.operations.fields.fields_download",
+      "i18n": {
+        "pl": {
+          "description": "Pobiera `source` za dni od `start` do `end` (ERA5 dla `bbox` albo zasięgu `domain_file`), plik na miesiąc, dzień lub rekord, do magazynu (`root`, pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: pliki, żądania, szacowane rozmiary, poświadczenia.",
+          "rules": [
+            "Najpierw zaplanuj z check: nie wymaga sieci, poświadczeń ani dodatku.",
+            "Poświadczenia pochodzą wyłącznie ze środowiska, nigdy z opcji."
+          ],
+          "summary": "Pobierz pole modelowe (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
+        }
+      },
+      "name": "fields download",
+      "operation_id": "koga_fields_download",
+      "options": [
+        {
+          "description": "The field to fetch.",
+          "enum": [
+            {
+              "meaning": "ERA5: hourly 10 m wind (u, v) and mean sea level pressure, 0.25 deg",
+              "value": "era5"
+            },
+            {
+              "meaning": "CERRA: hourly 10 m wind speed and direction and pressure, 5.5 km grid",
+              "value": "cerra"
+            },
+            {
+              "meaning": "GTSM-ERA5: total water level and surge residual every 10 min, by months",
+              "value": "gtsm"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: daily native files (sla), whole Baltic",
+              "value": "cmems-phy"
+            },
+            {
+              "meaning": "Baltic wave hindcast: daily native files of hourly waves",
+              "value": "cmems-wav"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: mean dynamic topography (static)",
+              "value": "cmems-mdt"
+            },
+            {
+              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+              "value": "ehype"
+            }
+          ],
+          "examples": [
+            "era5",
+            "gtsm",
+            "cmems-phy"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pole do pobrania.",
+              "enum": {
+                "cerra": "CERRA: godzinowa prędkość i kierunek wiatru na 10 m i ciśnienie, 5,5 km",
+                "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
+                "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
+                "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
+                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+                "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
+                "gtsm": "GTSM-ERA5: poziom całkowity i spiętrzenie co 10 min, całymi miesiącami"
+              }
+            }
+          },
+          "name": "source",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The first day, YYYY-MM-DD (UTC); none for cmems-mdt.",
+          "examples": [
+            "2023-10-01",
+            "2017-01-01",
+            "1990-01-01"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Pierwszy dzień, RRRR-MM-DD (UTC); brak dla cmems-mdt."
+            }
+          },
+          "name": "start",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The last day, YYYY-MM-DD (UTC), included.",
+          "examples": [
+            "2023-10-31",
+            "2017-01-03",
+            "1990-12-31"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Ostatni dzień, RRRR-MM-DD (UTC), włącznie."
+            }
+          },
+          "name": "end",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); the other sources are served whole. Not with domain_file.",
+          "i18n": {
+            "pl": {
+              "description": "Obszar ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); pozostałe źródła są w całości. Nie z domain_file."
+            }
+          },
+          "items": "number",
+          "name": "bbox",
+          "required": false,
+          "type": "array",
+          "unit": "deg"
+        },
+        {
+          "description": "A domain configuration (koga-domain/1) whose extent is the area; instead of bbox.",
+          "examples": [
+            "configs/baltic.yaml"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Konfiguracja domeny (koga-domain/1), której zasięg jest obszarem; zamiast bbox."
+            }
+          },
+          "name": "domain_file",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga. Not with output_dir.",
+          "i18n": {
+            "pl": {
+              "description": "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, potem <data_dir>/koga. Nie z output_dir."
+            }
+          },
+          "name": "root",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Write plain files into this directory, without sidecars, instead of the store.",
+          "i18n": {
+            "pl": {
+              "description": "Zapisz zwykłe pliki do tego katalogu, bez plików metadanych, zamiast do magazynu."
+            }
+          },
+          "name": "output_dir",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Store: fetch the stored files again (a new version or unchanged); plain: replace existing files.",
+          "i18n": {
+            "pl": {
+              "description": "Magazyn: pobierz zapisane pliki ponownie (nowa wersja albo bez zmian); zwykłe pliki: zastąp istniejące."
+            }
+          },
+          "name": "force",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects or network: each file with its action, request and estimated size, and what the run still needs.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków i sieci: każdy plik z działaniem, żądaniem i szacowanym rozmiarem oraz czego brakuje do pobrania."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": null,
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-fields-download/1"
+      },
+      "rules": [
+        "Plan with check first: it needs no network, credentials or extra.",
+        "Credentials come from the environment only, never from options."
+      ],
+      "summary": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
+    },
+    {
+      "check": "store init",
+      "computation_version": 1,
+      "description": "Writes the marker into `root` (by default the store root of the settings) when it is new, empty or holds only Koga's layout; refuses a directory with other files or with another tool's store around or inside it. A root that is already Koga's store stays unchanged.",
+      "effects": {
+        "destructive": true,
+        "idempotent": true,
+        "network": false,
+        "read_only": false,
+        "writes": "replace"
+      },
+      "errors": [
+        "validation_error",
+        "conflict",
+        "data_error",
+        "io_error",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "koga store init --root /srv/data/koga --check",
+          "result": {
+            "targets": [
+              {
+                "action": "write",
+                "option": "root"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "store"
+      ],
+      "function": "koga.operations.store.store_init",
+      "i18n": {
+        "pl": {
+          "description": "Zapisuje znacznik w `root` (domyślnie katalog magazynu z ustawień), gdy jest nowy, pusty albo ma tylko układ Kogi; odrzuca katalog z innymi plikami albo z magazynem innego narzędzia wokół lub wewnątrz. Katalog, który już jest magazynem Kogi, zostaje bez zmian.",
+          "rules": [
+            "Najpierw zaplanuj z check."
+          ],
+          "summary": "Uczyń katalog magazynem Kogi: sprawdź go i zapisz koga-store.json"
+        }
+      },
+      "name": "store init",
+      "operation_id": "koga_store_init",
+      "options": [
+        {
+          "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga.",
+          "examples": [
+            "/srv/data/koga"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, potem <data_dir>/koga."
+            }
+          },
+          "name": "root",
+          "path_role": "output",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": false,
+          "description": "Plan without effects: the marker and its action.",
+          "examples": [
+            true
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Plan bez skutków: znacznik i jego działanie."
+            }
+          },
+          "name": "check",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "rest": null,
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-store-init/1"
+      },
+      "rules": [
+        "Plan with check first."
+      ],
+      "summary": "Make a directory Koga's store: check it and write koga-store.json"
+    }
+  ],
+  "schema": "koga-commands/1",
+  "tool": "koga",
+  "version": "0.1.0.dev0"
+}
