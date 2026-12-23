@@ -67,6 +67,7 @@ src/koga/
 ├── operations/     # one function per command; _common.py
 ├── domain.py       # koga-domain/1: YAML, JSON Schema, rules beyond it
 ├── store.py        # root (DEV-19.2), marker, inspection, staging, versions, sidecars
+├── _install.py     # the exact install command of an extra (hints)
 ├── _keys.py        # credentials from key files (DEV-13.1)
 ├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py
 ├── _render.py      # human output of Koga's documents (pl, en)

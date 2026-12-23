@@ -2,10 +2,10 @@
 
 ## Installation
 
-Koga needs Python 3.12 or newer and has no release tag; install the `develop` branch:
-`uv tool install "git+https://github.com/Daldek/Koga.git@develop"`. ERA5, CERRA and
+Koga needs Python 3.12 or newer and has no release tag yet; install a commit of `develop`:
+`uv tool install "git+https://github.com/Daldek/Koga.git@d34da08cfc5b102cd033558175054d8c9c981707"`. ERA5, CERRA and
 GTSM come from the Climate Data Store and need the extra `cds`
-(`uv tool install "koga[cds] @ git+https://github.com/Daldek/Koga.git@develop"`) and
+(`uv tool install "koga[cds] @ git+https://github.com/Daldek/Koga.git@d34da08cfc5b102cd033558175054d8c9c981707"`) and
 the credentials of [Fields](#2-fields).
 
 ## 1. A domain
@@ -122,7 +122,7 @@ result does (`root`, `root_source`).
 ## MCP server
 
 ```sh
-claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@develop" koga mcp --allow-dir /srv/data/koga
+claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@d34da08cfc5b102cd033558175054d8c9c981707" koga mcp --allow-dir /srv/data/koga
 ```
 
 `--allow-dir DIR` limits file access; without `--allow-writes` every download is a
