@@ -1,9 +1,9 @@
 {
   "keys": {
-    "CDSAPI_KEY": {
+    "CDSAPI_KEY_FILE": {
       "secret": true
     },
-    "CDSAPI_URL": {
+    "CDSAPI_URL_FILE": {
       "secret": true
     },
     "KOGA_API_KEY": {

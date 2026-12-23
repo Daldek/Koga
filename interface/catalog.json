@@ -786,7 +786,7 @@
           "description": "Pobiera `source` za dni od `start` do `end` (ERA5 dla `bbox` albo zasięgu `domain_file`), plik na miesiąc, dzień lub rekord, do magazynu (`root`, pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: pliki, żądania, szacowane rozmiary, poświadczenia.",
           "rules": [
             "Najpierw zaplanuj z check: nie wymaga sieci, poświadczeń ani dodatku.",
-            "Poświadczenia pochodzą wyłącznie ze środowiska, nigdy z opcji."
+            "Poświadczenia pochodzą wyłącznie z plików kluczy, nigdy z opcji ani wartości w środowisku."
           ],
           "summary": "Pobierz pole modelowe (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
         }
@@ -968,7 +968,7 @@
       },
       "rules": [
         "Plan with check first: it needs no network, credentials or extra.",
-        "Credentials come from the environment only, never from options."
+        "Credentials come from key files only, never from options or environment values."
       ],
       "summary": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
     },

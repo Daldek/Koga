@@ -1,6 +1,7 @@
 # 001. Koga 0.1.0 (phase 0): names, store, domain configuration, credentials, engines
 
-- Status: accepted; amended on 2026-12-10 by its erratum 1
+- Status: accepted; amended on 2026-12-10 by its erratum 1 and on 2026-12-23 by its
+  erratum 2
 - Date: 2026-12-10
 - Deciders: the maintainer
 
@@ -139,3 +140,19 @@ and it fetches the model fields that Koga owns.
      it passes both values to `cdsapi`, which then reads no `~/.cdsapirc` (nor the
      datastores client's `~/.ecmwfdatastoresrc`) and writes none; a test makes both
      files unreadable and builds the real client.
+2. **2026-12-23, the CDS credentials from key files** (Nogat DEV-13.1, DEV-18.4,
+   ECO-121, ECO-125). It replaces the Credentials of decision 5 and of erratum 1.
+   - `CDSAPI_URL` and `CDSAPI_KEY` are read from
+     `<config>/nogat/keys/koga-cdsapi-url.key` and `koga-cdsapi-key.key`, each without
+     its file from the one `CDSAPI_URL_FILE` or `CDSAPI_KEY_FILE` names. The names stay
+     those of `cdsapi`; Koga still passes both values to it, so it reads neither its
+     own variables nor `~/.cdsapirc`.
+   - A value in the environment stops the run and the plan (`validation_error`, reason
+     `credential_in_environment`): an ignored variable would hide which account is
+     used. A key file that is unreadable, open to every account, empty or of several
+     values is `io_error` or `data_error`, never a missing credential.
+   - The plan's `credentials` gain `files`, the two places in order. `config show`
+     (decision 8) is Szkarpawa's and reports only whether a variable is set, so it
+     lists `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE`; the state, files and source of each
+     credential (DEV-18.6) wait for Szkarpawa's form, a temporary deviation in
+     CLAUDE.md.

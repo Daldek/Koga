@@ -26,14 +26,24 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   (v3.1.8 for 1961–2019, FLOWS2C-EH for 2000–2024 once its embargo ends on
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
-  credentials from the environment only, no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
+  no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
 
 ### Changed
 
+- **Breaking:** the credentials of the Climate Data Store come from key files (Nogat
+  DEV-13.1, DEV-18.4): `~/.config/nogat/keys/koga-cdsapi-url.key` and
+  `koga-cdsapi-key.key`, each without its file from the one `CDSAPI_URL_FILE` or
+  `CDSAPI_KEY_FILE` names. `CDSAPI_URL` or `CDSAPI_KEY` set in the environment stops
+  `fields download` and its `--check` (`validation_error`, reason
+  `credential_in_environment`): move each value to its file and unset the variable. A
+  key file that is unreadable, open to every account, empty or of several values is an
+  error, never a missing credential ([USAGE](docs/USAGE.md#2-fields)).
+- The plan of `fields download` gives the `files` each credential is read from;
+  `config show` lists `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE` instead of `CDSAPI_URL`
+  and `CDSAPI_KEY`.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9): the examples name the store
-  `/srv/data/koga` and the credentials file `~/.config/koga/cds.env`, as does the hint of
-  a missing CDS credential.
+  `/srv/data/koga`.

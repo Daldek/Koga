@@ -17,7 +17,7 @@ from szkarpawa.exceptions import SzkarpawaError
 
 from koga.store import MARKER
 from koga.tool import TOOL
-from tests.conftest import BALTIC, NETCDF, ZIP, http_error
+from tests.conftest import BALTIC, CDS_KEY, NETCDF, ZIP, http_error
 
 ERA5: dict[str, Any] = {
     "source": "era5",
@@ -73,7 +73,7 @@ def test_download_into_the_store_publishes_a_version_with_its_sidecar(
     assert sidecar["request"] == unit["request"]
     assert sidecar["license"]["id"] == "CC-BY-4.0"
     assert fake_cds.calls[0]["dataset"] == "reanalysis-era5-single-levels"
-    assert fake_cds.clients[0]["key"] == "secret-token-123"
+    assert fake_cds.clients[0]["key"] == CDS_KEY
 
 
 def test_download_fetches_a_stored_file_only_with_force(fake_cds, tmp_path):
@@ -257,9 +257,9 @@ def test_download_refuses_plain_files_inside_a_store_before_any_request(
 
 
 def test_download_needs_the_credentials_before_any_request(
-    fake_cds, monkeypatch, tmp_path
+    fake_cds, cds_keys, tmp_path
 ):
-    monkeypatch.delenv("CDSAPI_KEY")
+    (cds_keys / "koga-cdsapi-key.key").unlink()
 
     error = _error(**ERA5, root=str(tmp_path / "store"))
 
@@ -271,10 +271,8 @@ def test_download_needs_the_credentials_before_any_request(
     assert not (tmp_path / "store").exists()
 
 
-def test_download_needs_its_extra(monkeypatch, tmp_path):
+def test_download_needs_its_extra(cds_keys, monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "cdsapi", None)
-    monkeypatch.setenv("CDSAPI_URL", "https://cds.example/api")
-    monkeypatch.setenv("CDSAPI_KEY", "token")
 
     error = _error(**ERA5, root=str(tmp_path / "store"))
 
@@ -285,12 +283,12 @@ def test_download_reports_refused_credentials_without_the_key(fake_cds, tmp_path
     class Refused(Exception):
         response = type("Response", (), {"status_code": 401})()
 
-    fake_cds.error = Refused("401 for token secret-token-123")
+    fake_cds.error = Refused(f"401 for token {CDS_KEY}")
 
     error = _error(**ERA5, root=str(tmp_path / "store"))
 
     assert (error.code, error.details["reason"]) == ("forbidden", "invalid_credentials")
-    assert "secret-token-123" not in str(error)
+    assert CDS_KEY not in str(error)
 
 
 @pytest.mark.parametrize(

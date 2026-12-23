@@ -3,18 +3,19 @@
 Three services (ADR-001, decisions 6, 9 and 10):
 
 * ``cds``: the Copernicus Climate Data Store through ``cdsapi`` (Apache-2.0, the extra
-  ``cds``), with ``CDSAPI_URL`` and ``CDSAPI_KEY`` (the personal access token of the
-  user's CDS profile); the user must have accepted each dataset's licence there;
+  ``cds``), with the credentials ``CDSAPI_URL`` and ``CDSAPI_KEY`` (the personal access
+  token of the user's CDS profile); the user must have accepted each dataset's licence
+  there;
 * ``s3``: Copernicus Marine's public bucket, its native files read anonymously over
   HTTPS, as Obserwator reads its in situ files;
 * ``zenodo``: the open files of a Zenodo record over HTTPS.
 
-Credentials come from the environment only (Nogat DEV-18.4): they are passed to
-``cdsapi`` explicitly, so it neither reads nor writes ``~/.cdsapirc`` (or the
-datastores client's ``~/.ecmwfdatastoresrc``), and they are never logged or put in an
-error. A missing extra is ``missing_dependency``, missing credentials ``forbidden``
-(``missing_credentials``), both before any request. The HTTPS downloads have a timeout
-and three tries with a growing pause (DEV-13.2); a file shorter than its
+Credentials come from key files only (:mod:`koga._keys`, Nogat DEV-18.4): they are
+passed to ``cdsapi`` explicitly, so it reads neither its variables nor ``~/.cdsapirc``
+(or the datastores client's ``~/.ecmwfdatastoresrc``), and they are never logged or put
+in an error. A missing extra is ``missing_dependency``, missing credentials
+``forbidden`` (``missing_credentials``), both before any request. The HTTPS downloads
+have a timeout and three tries with a growing pause (DEV-13.2); a file shorter than its
 ``Content-Length`` is refused, and a fetched file is checked to be what its name says
 (NetCDF or ZIP) before it is published.
 """
@@ -23,7 +24,6 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
-import os
 import sys
 import time
 import urllib.error
@@ -36,6 +36,7 @@ from typing import Any, Final, Protocol, Self
 from szkarpawa.exceptions import InputDataError, MissingDependencyError, SzkarpawaError
 
 from koga import __version__
+from koga._keys import credential, credential_files, keys_dir
 from koga.fields.planning import Unit
 
 __all__ = [
@@ -53,17 +54,12 @@ __all__ = [
 CREDENTIALS: Final[Mapping[str, tuple[str, ...]]] = {
     "cds": ("CDSAPI_URL", "CDSAPI_KEY"),
 }
-"""The environment variables of each service's credentials (DEV-18.4); the public
-bucket of Copernicus Marine and Zenodo need none."""
+"""The credentials of each service (DEV-18.4), which :func:`koga._keys.credential`
+reads; the public bucket of Copernicus Marine and Zenodo need none."""
 EXTRAS: Final[Mapping[str, tuple[str, str]]] = {"cds": ("cds", "cdsapi")}
 """Each service's extra of Koga and the module it brings; the others need none."""
 _INSTALL: Final = (
     'uv tool install "koga[{extra}] @ git+https://github.com/Daldek/Koga.git"'
-)
-_CDS_HINT: Final = (
-    "Set CDSAPI_URL=https://cds.climate.copernicus.eu/api and CDSAPI_KEY to the "
-    "personal access token of your CDS profile, e.g. through "
-    "systemd-run -p EnvironmentFile=$HOME/.config/koga/cds.env."
 )
 _MAGIC: Final[Mapping[str, tuple[bytes, ...]]] = {
     ".nc": (b"CDF\x01", b"CDF\x02", b"CDF\x05", b"\x89HDF\r\n\x1a\n"),
@@ -119,66 +115,84 @@ def install_command(service: str) -> str:
     return _INSTALL.format(extra=EXTRAS[service][0])
 
 
-def credentials_report(
-    service: str, environ: Mapping[str, str] | None = None
-) -> list[dict[str, Any]]:
-    """Return each credential variable of a service and whether it is set.
+def _cds_hint() -> str:
+    """Return where the credentials of the Climate Data Store belong."""
+    return (
+        "Keep https://cds.climate.copernicus.eu/api in koga-cdsapi-url.key and the "
+        "personal access token of your CDS profile in koga-cdsapi-key.key, both in "
+        f"{keys_dir()} with mode 600, or name other files in CDSAPI_URL_FILE and "
+        "CDSAPI_KEY_FILE."
+    )
+
+
+def credentials_report(service: str) -> list[dict[str, Any]]:
+    """Return each credential of a service, whether it is there and its files.
 
     Parameters
     ----------
     service : str
         ``cds``, ``s3`` or ``zenodo``.
-    environ : Mapping, optional
-        The environment; ``os.environ`` by default.
 
     Returns
     -------
     list of dict
-        ``{"name", "present"}``, never a value; empty for a service without
-        credentials.
+        ``{"name", "present", "files"}``, never a value; ``files`` are the two places
+        it is read from, in order; empty for a service without credentials.
+
+    Raises
+    ------
+    SzkarpawaError
+        A credential in the environment or a key file that cannot be used
+        (:func:`koga._keys.credential`).
     """
-    source = os.environ if environ is None else environ
     return [
-        {"name": name, "present": bool(source.get(name, "").strip())}
+        {
+            "name": name,
+            "present": credential(name) is not None,
+            "files": list(credential_files(name)),
+        }
         for name in CREDENTIALS.get(service, ())
     ]
 
 
-def require_credentials(
-    service: str, environ: Mapping[str, str] | None = None
-) -> dict[str, str]:
-    """Return a service's credentials from the environment.
+def require_credentials(service: str) -> dict[str, str]:
+    """Return a service's credentials from their key files.
 
     Parameters
     ----------
     service : str
         ``cds``, ``s3`` or ``zenodo``.
-    environ : Mapping, optional
-        The environment; ``os.environ`` by default.
 
     Returns
     -------
     dict
-        The value of each variable of :data:`CREDENTIALS`; empty for a service
+        The value of each credential of :data:`CREDENTIALS`; empty for a service
         without credentials.
 
     Raises
     ------
     SzkarpawaError
-        ``forbidden`` (``missing_credentials``) naming the variables not set.
+        ``forbidden`` (``missing_credentials``) naming the credentials without a key
+        file; a credential in the environment or a key file that cannot be used
+        (:func:`koga._keys.credential`).
     """
-    source = os.environ if environ is None else environ
-    report = credentials_report(service, source)
-    missing = [entry["name"] for entry in report if not entry["present"]]
+    found: dict[str, str] = {}
+    missing: list[str] = []
+    for name in CREDENTIALS.get(service, ()):
+        value = credential(name)
+        if value is None:
+            missing.append(name)
+        else:
+            found[name] = value
     if missing:
         raise SzkarpawaError(
-            f"The download needs the credentials {', '.join(missing)}, which are not "
-            "set in the environment",
+            f"The download needs the credentials {', '.join(missing)}, which have no "
+            "key file",
             code="forbidden",
             details={"reason": "missing_credentials", "credentials": missing},
-            hint=_CDS_HINT,
+            hint=_cds_hint(),
         )
-    return {entry["name"]: source[entry["name"]].strip() for entry in report}
+    return found
 
 
 def _installed(package: str) -> bool:
@@ -248,10 +262,11 @@ def require_dependency(service: str) -> ModuleType | None:
 
 
 def cds_client(cdsapi: ModuleType, secrets: Mapping[str, str]) -> Any:
-    """Return a CDS client of the given credentials, reading no credentials file.
+    """Return a CDS client of the given credentials, which looks for no others.
 
-    ``cdsapi`` reads ``~/.cdsapirc`` (or ``CDSAPI_RC``) only when the address or the
-    key is not given, and writes no file; both are always given here.
+    ``cdsapi`` reads ``CDSAPI_URL``, ``CDSAPI_KEY`` and ``~/.cdsapirc`` (or the file
+    ``CDSAPI_RC`` names) only when the address or the key is not given, and writes no
+    file; both are always given here.
 
     Parameters
     ----------
@@ -294,9 +309,10 @@ def _failure(
     reason: str = "request_failed",
 ) -> SzkarpawaError:
     hints = {
-        "invalid_credentials": _CDS_HINT,
+        "invalid_credentials": _cds_hint(),
         "access_refused": (
-            "Accept the dataset's licence in your CDS profile and check CDSAPI_KEY."
+            "Accept the dataset's licence in your CDS profile and check the token in "
+            "the key file of CDSAPI_KEY."
             if unit.source.service == "cds"
             else "The provider refused the file: check its address in the request."
         ),

@@ -22,7 +22,7 @@ Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git"`. E
 - CLI: `koga <group> <verb> --option value --json`, e.g. <!-- koga:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--bbox 14,53.9,15,54.5`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `koga mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; without `--allow-writes` every download is a plan. A tool is named like the `operation_id`, its arguments are the options.
 - REST: `koga server [--host HOST] [--port PORT]`: `GET|POST /api/v1/<group>/<verb>`, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path and does not serve `fields download` or `store init`; give `domain validate` its `config` inline.
-- Settings: `koga config show` prints each setting with its source and whether each credential is set.
+- Settings: `koga config show` prints each setting with its source and whether each credential variable is set; a plan of `fields download` says whether the credentials of its source are there and which files they are read from.
 
 ## Workflow rules
 
@@ -62,7 +62,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 ## Things not to do
 
 - Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte, a CERRA month about 10 GB and a day of the wave hindcast's native files about 210 MB; read `estimated_size_bytes` first.
-- Do not put credentials in options, files or logs, and do not read or write `~/.cdsapirc`: Koga reads the environment only (a run gets it from `systemd-run -p EnvironmentFile=$HOME/.config/koga/cds.env`).
+- Do not put credentials in options, files of a call, logs or the environment (`CDSAPI_URL` or `CDSAPI_KEY` set there stops the command), and do not open the user's key files or `~/.cdsapirc`: Koga reads `~/.config/nogat/keys/koga-cdsapi-url.key` and `koga-cdsapi-key.key` itself.
 - Do not mix water levels on different datums: GTSM-ERA5 refers to the mean sea level of 1986-2005, a tide gauge to its national datum.
 - Do not repeat a call unchanged after `validation_error`, `data_error` or `no_data`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
 

@@ -31,8 +31,11 @@ Phase F0 (ADR-001). User documentation:
   No copyleft library in the code (decided 2026-12-10): no `dfm_tools`, no
   `hydromt_sfincs`, no `copernicusmarine` (EUPL-1.2); Copernicus Marine's native
   files and Zenodo are read over HTTPS with the standard library (ADR-001, erratum 1).
-- Credentials from the environment only (DEV-18.4), never logged or echoed; never
-  read or create a file with keys.
+- The CDS credentials come from key files only (`src/koga/_keys.py`, DEV-13.1,
+  DEV-18.4): `<config>/nogat/keys/koga-cdsapi-url.key` and `koga-cdsapi-key.key`, then
+  the files `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE` name; `CDSAPI_URL` or `CDSAPI_KEY`
+  set in the environment stops the command. Never log or echo a value; never open or
+  create the user's key files (tests write their own under `tmp_path`).
 - No real download in tests (DEV-10.2): the clients are the fakes of `tests/conftest.py`.
 - Documentation is English; Polish only in user output.
 
@@ -64,6 +67,7 @@ src/koga/
 ├── operations/     # one function per command; _common.py
 ├── domain.py       # koga-domain/1: YAML, JSON Schema, rules beyond it
 ├── store.py        # root (DEV-19.2), marker, inspection, staging, versions, sidecars
+├── _keys.py        # credentials from key files (DEV-13.1)
 ├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py
 ├── _render.py      # human output of Koga's documents (pl, en)
 ├── guide.py, _data/agents/        # the guide's texts and templates
@@ -105,5 +109,11 @@ Neither Hydraulik nor Kartograf is a dependency of Koga yet.
   `v0.4.0` has no store hook; removed when Koga pins the Szkarpawa release that closes
   [Szkarpawa#4](https://github.com/Daldek/Szkarpawa/issues/4) (ADR-001, decision 8).
   Until then every `fields download` reports its root and the root's source.
+- DEV-18.6 (temporary): `koga config show` lists `CDSAPI_URL_FILE` and
+  `CDSAPI_KEY_FILE` with `present` (the variable is set), not each credential with
+  `state`, `files`, `source` and `hidden`, because the command and its form are
+  Szkarpawa's; removed when Koga pins the Szkarpawa release that lists a credential's
+  files (then `Tool.credentials` names `CDSAPI_URL` and `CDSAPI_KEY`; ADR-001,
+  erratum 2). Until then the plan of `fields download` gives `present` and `files`.
 - DEV-7.3: the tests have one relaxed mypy override (untyped test functions); `src/` is
   `strict`.

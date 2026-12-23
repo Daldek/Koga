@@ -458,14 +458,16 @@ def fields_download(
     ------
     InvalidParameterError
         ``validation_error``: a bad day, bbox or period, ``bbox`` with
-        ``domain_file`` or ``root`` with ``output_dir`` (``one_of``).
+        ``domain_file`` or ``root`` with ``output_dir`` (``one_of``), a credential's
+        value in the environment (``credential_in_environment``).
     SzkarpawaError
         ``no_data`` outside the source's coverage or grid; ``forbidden``
         (``missing_credentials``, ``invalid_credentials``, a root outside the allowed
         directories); ``missing_dependency``; ``source_unavailable``;
         ``store_unavailable``; ``conflict`` (``nested_store``, ``not_empty``,
         ``output_in_store``, ``output_exists``); ``data_error`` for a domain file, a
-        marker, a sidecar or a fetched file that is not what it should be.
+        marker, a sidecar, a key file or a fetched file that is not what it should be;
+        ``io_error`` for a key file that is unreadable or open to every account.
     """
     exclusive(bbox=bbox, domain_file=domain_file)
     exclusive(root=root, output_dir=output_dir)

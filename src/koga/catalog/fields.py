@@ -181,11 +181,13 @@ COMMANDS: Final = (
         result_schema="koga-fields-download/1",
         rules=(
             "Plan with check first: it needs no network, credentials or extra.",
-            "Credentials come from the environment only, never from options.",
+            "Credentials come from key files only, never from options or environment "
+            "values.",
         ),
         rules_pl=(
             "Najpierw zaplanuj z check: nie wymaga sieci, poświadczeń ani dodatku.",
-            "Poświadczenia pochodzą wyłącznie ze środowiska, nigdy z opcji.",
+            "Poświadczenia pochodzą wyłącznie z plików kluczy, nigdy z opcji ani "
+            "wartości w środowisku.",
         ),
         errors=(
             "validation_error",
