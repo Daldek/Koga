@@ -70,7 +70,7 @@
     },
     {
       "name": "validate_command",
-      "signature": "(command: str, /, **options: Any) -> dict[str, typing.Any]"
+      "signature": "(command: str, /, **options: Any) -> dict[str, Any]"
     }
   ],
   "schema": "koga-library/1"
