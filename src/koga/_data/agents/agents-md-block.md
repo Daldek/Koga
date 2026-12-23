@@ -7,7 +7,7 @@ Rule: discover, check, run, read.
 
 1. Discover: `koga commands list`, then `koga commands schema --command NAME`; do not guess options.
 2. Check: add `--check` to `fields download` and `store init`; the plan is offline and gives each file's request and estimated size.
-3. Run with `--json`: the result is a `koga-result/1` envelope, an error a `koga-error/1` document (decide by `code`). Credentials come from the environment only.
+3. Run with `--json`: the result is a `koga-result/1` envelope, an error a `koga-error/1` document (decide by `code`). Credentials come from the user's key files only.
 4. Read `result` and `notices`; pass the notices on.
 
 <!-- koga:block_commands -->

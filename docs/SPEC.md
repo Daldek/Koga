@@ -39,8 +39,16 @@ and an estimated size: 4 B per value of the Climate Data Store, a native file's
 typical size, a record's file size (unknown for FLOWS2C-EH until it opens).
 
 - `check`: `koga-plan/1`, offline: targets, units (`fetch` or `stored`), the
-  credentials and the extra a run needs (`credentials_missing`, `extra_missing`), a
-  refused root (`root_conflict`: `nested_store`, `not_empty`).
+  credentials (`name`, `present`, `files`) and the extra a run needs
+  (`credentials_missing`, `extra_missing`), a refused root (`root_conflict`:
+  `nested_store`, `not_empty`).
+- Credentials of the Climate Data Store, for a run and a `check` that fetch from it:
+  `CDSAPI_URL` and `CDSAPI_KEY`, each from
+  `<config>/nogat/keys/koga-cdsapi-url.key` or `koga-cdsapi-key.key`, without it from
+  the file `CDSAPI_URL_FILE` or `CDSAPI_KEY_FILE` names. A value in the environment is
+  `validation_error` (`credential_in_environment`); a file that cannot be used is
+  `io_error` (`key_file_unreadable`, `key_file_open`) or `data_error`
+  (`key_file_malformed`).
 - Store mode: the root is inspected before any request; stored units are skipped
   without `force` (`already_stored`); each fetched file is checked (NetCDF or ZIP),
   hashed, given a `koga-meta/1` sidecar and published as a version; status `new` or
@@ -61,8 +69,9 @@ served by the REST server.
 
 ### 2.4 The framework's commands
 
-`config show` (settings, credentials present or missing; `store` null until
-Szkarpawa#4) and `commands list|schema|guide|batch`.
+`config show` (settings, whether the credential variables `CDSAPI_URL_FILE`,
+`CDSAPI_KEY_FILE` and the server's are set; `store` null until Szkarpawa#4) and
+`commands list|schema|guide|batch`.
 
 ## 3. Documents
 
@@ -72,7 +81,7 @@ Szkarpawa#4) and `commands list|schema|guide|batch`.
 
 ## 4. Non-functional
 
-Offline tests; credentials from the environment only; the Climate Data Store through
+Offline tests; provider credentials from key files only; the Climate Data Store through
 cdsapi (60 s timeout, 5 tries, at most 60 s between them), Copernicus Marine's bucket
 and Zenodo over HTTPS with the standard library (60 s timeout, three tries with a
 growing pause; a 404 is `no_data`, a 401 or 403 `forbidden`, another answer below 500

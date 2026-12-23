@@ -52,8 +52,8 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
         "credentials_missing",
         "warning",
-        "The download needs {credentials}, which are not set in the environment: the "
-        "run would be refused",
+        "The download needs the credentials {credentials}, which have no key file: "
+        "the run would be refused",
         ("credentials",),
     ),
     NoticeSpec(

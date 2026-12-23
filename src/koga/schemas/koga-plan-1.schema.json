@@ -303,6 +303,13 @@
           },
           "present": {
             "type": "boolean"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The places the credential is read from, in order: its key file under <config>/nogat and the variable that names another file."
           }
         }
       }

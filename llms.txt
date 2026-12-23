@@ -2,7 +2,7 @@
 
 > A Python library, CLI, MCP server and REST server for a model of a sea on Hydraulik's engines, the Baltic Sea first: the configuration of its domain (koga-domain/1) and the model fields it fetches into its store, ERA5 and CERRA wind and pressure, GTSM-ERA5 water levels and the Baltic reanalyses of Copernicus Marine.
 
-Koga does not serve observations, which Obserwator syncs, nor bathymetry, which Kartograf fetches from EMODnet; the engines (D-Flow FM, SFINCS) are Hydraulik's. Times are UTC, positions longitude and latitude in degrees (EPSG:4326); credentials come from the environment only.
+Koga does not serve observations, which Obserwator syncs, nor bathymetry, which Kartograf fetches from EMODnet; the engines (D-Flow FM, SFINCS) are Hydraulik's. Times are UTC, positions longitude and latitude in degrees (EPSG:4326); credentials come from the user's key files only.
 
 Interfaces: Python (`koga.run_command("fields download", source="era5", domain_file="/srv/data/koga/baltic.yaml", start="2023-10-01", end="2023-10-31", check=true)`), the CLI (`koga <group> <verb> --option value --json`), the MCP server (`koga mcp --allow-dir DIR`; a tool is an `operation_id`) and the REST server (`koga server`, `/api/v1/<group>/<verb>`). Install with `pip install "koga @ git+https://github.com/Daldek/Koga.git"`; the extras are `cds`, `mcp`, `server` and `all`.
 

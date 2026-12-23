@@ -14,9 +14,9 @@ problem, the affected version and, if possible, how to reproduce it.
 
 ## Scope
 
-Koga downloads files with the user's credentials (the Copernicus Climate Data Store,
-Copernicus Marine) and writes a store. Reports about credential handling (they must
-come from the environment only and never be logged), path handling (the store root,
+Koga downloads files with the user's credentials (the Copernicus Climate Data Store)
+and writes a store. Reports about credential handling (they must come from key files
+only and never be logged or shown), path handling (the store root,
 `--output-dir`, the MCP sandbox `--allow-dir`), parsing of domain configurations
 (YAML), files fetched from providers (Copernicus Marine's bucket, Zenodo), or the
 supply chain (Szkarpawa, cdsapi, PyYAML, jsonschema) are in scope.

@@ -16,6 +16,7 @@ from szkarpawa import Tool
 from szkarpawa.tool import CONFIG_GROUP, META_GROUP
 
 from koga import __version__
+from koga._keys import credential_files
 from koga._render import RENDERERS
 from koga.catalog.notices import NOTICES
 from koga.fields.fetchers import CREDENTIALS
@@ -47,13 +48,15 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
-    credentials=CREDENTIALS["cds"],
+    # `config show` of Szkarpawa reports whether a variable is set: here those that
+    # name a key file, since a credential's own variable is refused (DEV-13.1).
+    credentials=tuple(credential_files(name)[1] for name in CREDENTIALS["cds"]),
     guide=GUIDE,
     renderers=RENDERERS,
     mcp_instructions=(
         "Koga fetches the model fields of a sea into its store: ERA5, CERRA and "
-        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials CDSAPI_URL and "
-        "CDSAPI_KEY, from the environment only), the native files of Copernicus "
+        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials from the user's "
+        "key files, never from a call), the native files of Copernicus "
         "Marine's Baltic reanalyses from its public bucket and SMHI's E-HYPE from "
         "Zenodo (no credentials). A domain is a koga-domain/1 YAML file. Plan every "
         "download with check first: it is offline and gives each file's request and "

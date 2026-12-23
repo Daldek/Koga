@@ -44,23 +44,47 @@ FLOWS2C-EH (2000–2024) from 2000. FLOWS2C-EH is under embargo on Zenodo until
 2026-12-31: until then the days to 2019 come from v3.1.8 (notice `record_embargoed`)
 and a period reaching 2020–2024 is refused (`no_data`, reason `embargoed`).
 
-The Climate Data Store needs `CDSAPI_URL` (`https://cds.climate.copernicus.eu/api`)
-and `CDSAPI_KEY` (your personal access token; accept each dataset's licence in your
-CDS profile) in the environment and the extra `cds`; Copernicus Marine's public bucket
-and Zenodo need nothing. Keep the two variables in a file only you can read,
-`~/.config/koga/cds.env` (chmod 600), and run a download as a user unit that
-loads it (DEV-17.6):
+The Climate Data Store needs the extra `cds` and two credentials, its API address and
+your personal access token (accept each dataset's licence in your CDS profile);
+Copernicus Marine's public bucket and Zenodo need nothing. Each credential stands
+alone in a key file:
+
+| Credential | Read first | Without that file |
+|---|---|---|
+| `CDSAPI_URL`: `https://cds.climate.copernicus.eu/api` | `~/.config/nogat/keys/koga-cdsapi-url.key` | the file `CDSAPI_URL_FILE` names |
+| `CDSAPI_KEY`: the token | `~/.config/nogat/keys/koga-cdsapi-key.key` | the file `CDSAPI_KEY_FILE` names |
+
+`~/.config/nogat` is the user configuration directory of Nogat (on macOS
+`~/Library/Application Support/nogat`, on Windows `%LOCALAPPDATA%\nogat\nogat`).
+Create the files; the second command waits for the token, then Enter and Ctrl+D:
 
 ```bash
-systemd-run --user --unit=koga-fields --collect \
-  -p EnvironmentFile=$HOME/.config/koga/cds.env -p MemoryMax=3G \
+install -d -m 700 ~/.config/nogat/keys
+(umask 077; cat > ~/.config/nogat/keys/koga-cdsapi-key.key)
+(umask 077; echo https://cds.climate.copernicus.eu/api > ~/.config/nogat/keys/koga-cdsapi-url.key)
+```
+
+- A fixed file wins over the file a variable names, for each credential apart.
+- The variables `CDSAPI_URL` and `CDSAPI_KEY` are never read: a command that needs the
+  credentials stops while one is set (`validation_error`, reason
+  `credential_in_environment`), so unset them.
+- A key file that is there but cannot be used is an error, never a missing credential:
+  `io_error` when it is unreadable (`key_file_unreadable`) or open to every account
+  (`key_file_open`; mode 600, or 640 for a group), `data_error` when it is empty or
+  holds more than one value (`key_file_malformed`).
+- Koga passes both values to cdsapi, so `~/.cdsapirc` is neither read nor created, and
+  prints neither. `fields download --check` lists each credential with `present` and
+  its `files`; `config show` says only whether `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE`
+  are set.
+
+Run a long download as a user unit (DEV-17.6), which finds the fixed files by itself:
+
+```bash
+systemd-run --user --unit=koga-fields --collect -p MemoryMax=3G \
   -p StandardOutput=file:/srv/data/koga/fields.log -p StandardError=file:/srv/data/koga/fields.err \
   koga fields download --source era5 --domain-file configs/baltic.yaml \
   --start 2023-10-01 --end 2023-10-31
 ```
-
-Koga reads no file with keys and passes both values to cdsapi, so `~/.cdsapirc` is
-neither read nor created.
 
 The store keeps each file under `fields/<source>/<area>/versions/<label>_<sha8>/`
 (`whole` for a source served whole, the record's name for E-HYPE) with its sidecar;
@@ -117,8 +141,9 @@ The shared registry:
 
 | Code | Exit | Typical cause |
 |---|---|---|
-| `validation_error` | 2 | a bad option: day, bbox, period, exclusive options |
-| `data_error` | 7 | an invalid domain file (`details.errors`), marker or fetched file |
+| `validation_error` | 2 | a bad option: day, bbox, period, exclusive options; a credential in the environment |
+| `data_error` | 7 | an invalid domain file (`details.errors`), marker, key file or fetched file |
+| `io_error` | 9 | an output that cannot be written, a key file that is unreadable or open to every account |
 | `forbidden` | 12 | credentials missing or refused, a path outside `--allow-dir` |
 | `missing_dependency` | 6 | the extra `cds` is not installed |
 | `no_data` | 14 | a period or area outside the source |
@@ -131,14 +156,8 @@ Settings come from the option, `KOGA_<KEY>`, `NOGAT_<KEY>`, `nogat.toml`
 version under `versions/<label>_<sha8>/` with a `koga-meta/1` sidecar (request,
 licence and credit, SHA-256), so back a store up with a copy that keeps hard links
 (`rsync -aH`). A source may withdraw old versions (CERRA and the reanalyses are
-re-processed): keep the store. Credentials: `CDSAPI_URL` and `CDSAPI_KEY` (accept each
-dataset's licence in your CDS profile), from the environment only; Koga passes them to
-cdsapi, which then reads no `~/.cdsapirc`, and Koga reads or writes no file with keys.
-Keep them in a file only you can read, such as `~/.config/koga/cds.env`
-(chmod 600), and run downloads as user units that load it:
-`systemd-run --user --unit=koga-fields --collect -p
-EnvironmentFile=$HOME/.config/koga/cds.env koga fields download ...`
-([.env.example](../.env.example)). Copernicus Marine's native files are read from its
+re-processed): keep the store. The credentials of the Climate Data Store come from key
+files only ([Fields](#2-fields)). Copernicus Marine's native files are read from its
 public bucket and E-HYPE from Zenodo, both without an account. C3S data are CC BY
 4.0; Copernicus Marine data are under the Copernicus Marine Service licence; E-HYPE
 (SMHI) is CC BY 4.0, each record cited in its sidecar.

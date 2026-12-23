@@ -1,4 +1,4 @@
-"""The CDS client reads no credentials file: Koga gives it the address and the key."""
+"""The CDS client looks for no credentials: Koga gives it the address and the key."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from koga.fields.fetchers import cds_client
 cdsapi = pytest.importorskip("cdsapi")
 
 
-def test_cds_client_uses_the_given_key_and_reads_no_credentials_file(
+def test_cds_client_uses_the_given_key_and_no_file_or_variable_of_its_own(
     monkeypatch, tmp_path
 ):
     home = tmp_path / "home"
@@ -20,6 +20,9 @@ def test_cds_client_uses_the_given_key_and_reads_no_credentials_file(
         rc.chmod(0)
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("CDSAPI_RC", str(home / ".cdsapirc"))
+    for prefix in ("CDSAPI", "ECMWF_DATASTORES"):
+        monkeypatch.setenv(f"{prefix}_URL", "https://other.example/api")
+        monkeypatch.setenv(f"{prefix}_KEY", "other-key")
     secrets = {
         "CDSAPI_URL": "https://cds.climate.copernicus.eu/api",
         "CDSAPI_KEY": "00000000-0000-0000-0000-000000000000",
@@ -27,7 +30,9 @@ def test_cds_client_uses_the_given_key_and_reads_no_credentials_file(
 
     client = cds_client(cdsapi, secrets)
 
-    assert (client.url, client.key) == (secrets["CDSAPI_URL"], secrets["CDSAPI_KEY"])
+    given = (secrets["CDSAPI_URL"], secrets["CDSAPI_KEY"])
+    assert (client.url, client.key) == given
+    assert (client.client.url, client.client.key) == given
     assert sorted(path.name for path in home.iterdir()) == [
         ".cdsapirc",
         ".ecmwfdatastoresrc",
