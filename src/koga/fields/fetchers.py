@@ -33,7 +33,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Final, Protocol, Self
 
-from szkarpawa.exceptions import InputDataError, MissingDependencyError, SzkarpawaError
+from szkarpawa import InputDataError, MissingDependencyError, SzkarpawaError
 
 from koga import __version__
 from koga._install import install_command as extra_command

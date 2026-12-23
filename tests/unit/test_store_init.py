@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from szkarpawa.exceptions import ConflictError
+from szkarpawa import ConflictError
 
 from koga.store import MARKER
 from koga.tool import TOOL

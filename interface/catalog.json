@@ -412,7 +412,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Returns the `koga-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -474,10 +474,10 @@
         },
         {
           "default": 5,
-          "description": "Number of commands on one page.",
+          "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
             }
           },
           "max": 50,

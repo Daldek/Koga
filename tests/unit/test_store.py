@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 import pytest
-from szkarpawa.exceptions import ConflictError, InputDataError, SzkarpawaError
+from szkarpawa import ConflictError, InputDataError, SzkarpawaError
 
 from koga.store import (
     MARKER,

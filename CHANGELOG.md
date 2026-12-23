@@ -30,9 +30,14 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
+- Szkarpawa's contract suite runs on Koga (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
 
 ### Changed
 
+- Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
+  Szkarpawa after 0.6.0. A page of `commands schema` ends before 20,000 characters.
 - **Breaking:** the credentials of the Climate Data Store come from key files (Nogat
   DEV-13.1, DEV-18.4): `~/.config/nogat/keys/koga-cdsapi-url.key` and
   `koga-cdsapi-key.key`, each without its file from the one `CDSAPI_URL_FILE` or

@@ -45,8 +45,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Literal
 
-from szkarpawa import config_path, resolve_setting
-from szkarpawa.exceptions import ConflictError, InputDataError, SzkarpawaError
+from szkarpawa import (
+    ConflictError,
+    InputDataError,
+    SzkarpawaError,
+    config_path,
+    resolve_setting,
+)
 
 __all__ = [
     "INCOMING",
