@@ -24,7 +24,9 @@ Phase F0 (ADR-001). User documentation:
 - The catalog (`src/koga/catalog/<group>.py`) is the single source of every interface
   (AGI-1.1). A change of a command, option, result schema or error code is a
   public-interface change: plan it (DEV-17.4) and record it as an ADR.
-- Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`.
+- Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`,
+  `interface/` (the snapshot, Nogat AGI-4.5; `tests/contract/test_interface_snapshot.py`
+  fails while it is stale).
 - Engines are Hydraulik's: never bundle, install or pull one (Hydraulik ADR-0003).
   No copyleft library in the code (decided 2026-12-10): no `dfm_tools`, no
   `hydromt_sfincs`, no `copernicusmarine` (EUPL-1.2); Copernicus Marine's native
@@ -46,6 +48,8 @@ uv run koga fields download --source era5 --domain-file configs/baltic.yaml \
 # regenerate the guides after changing the catalog, src/koga/guide.py or the templates:
 uv run koga commands guide --format agents --output AGENTS.md --force
 uv run koga commands guide --format llms --output llms.txt --force
+# the interface snapshot after changing the catalog, the CLI, the server or __all__:
+uv run python -m szkarpawa.testing.interface write --tool koga.tool:TOOL --directory interface
 ```
 
 Python 3.12 or newer. Tests never read the developer's settings or `nogat.toml`
