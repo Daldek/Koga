@@ -7,11 +7,9 @@ import os
 from pathlib import Path
 from typing import Any
 
-import platformdirs
 import pytest
 from szkarpawa import SzkarpawaError
 
-from koga._keys import keys_dir
 from koga.cli import main
 from koga.tool import TOOL
 from tests.conftest import CDS_KEY, CDS_URL, key_file
@@ -232,24 +230,35 @@ def test_the_plan_lists_each_credential_with_its_files_and_no_value(
     assert CDS_KEY not in out
 
 
-def test_config_show_names_the_variables_koga_reads_and_no_value(
-    fake_cds, monkeypatch, tmp_path, capsys
+def test_config_show_names_the_file_of_each_credential_and_no_value(
+    fake_cds, cds_keys, monkeypatch, tmp_path, capsys
 ):
+    (cds_keys / "koga-cdsapi-url.key").unlink()
     _named(monkeypatch, tmp_path)
-    monkeypatch.delenv("CDSAPI_URL_FILE")
 
     assert main(["config", "show", "--json"]) == 0
 
     out = capsys.readouterr().out
     shown = {
-        entry["name"]: entry["present"]
+        entry["name"]: (entry["state"], entry["source"], entry["hidden"])
         for entry in json.loads(out)["result"]["credentials"]
         if entry["name"].startswith("CDSAPI_")
     }
-    assert shown == {"CDSAPI_URL_FILE": False, "CDSAPI_KEY_FILE": True}
+    assert shown == {
+        "CDSAPI_URL": ("present", "CDSAPI_URL_FILE", False),
+        "CDSAPI_KEY": ("present", "keys/koga-cdsapi-key.key", True),
+    }
     assert not [value for value in VALUES if value in out]
 
 
-def test_the_fixed_files_lie_in_the_user_configuration_directory():
-    """``NOGAT_CONFIG``, which every test sets, moves the settings and not the keys."""
-    assert keys_dir() == Path(platformdirs.user_config_path("nogat")) / "keys"
+def test_a_blank_name_of_a_file_is_an_error_beside_good_files(
+    fake_cds, monkeypatch, tmp_path
+):
+    monkeypatch.setenv("CDSAPI_KEY_FILE", "")
+
+    error = _refused(tmp_path)
+
+    assert (error.code, error.details) == (
+        "validation_error",
+        {"reason": "key_file_unnamed", "variable": "CDSAPI_KEY_FILE"},
+    )

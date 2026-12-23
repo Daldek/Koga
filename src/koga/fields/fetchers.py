@@ -10,14 +10,14 @@ Three services (ADR-001, decisions 6, 9 and 10):
   HTTPS, as Obserwator reads its in situ files;
 * ``zenodo``: the open files of a Zenodo record over HTTPS.
 
-Credentials come from key files only (:mod:`koga._keys`, Nogat DEV-18.4): they are
-passed to ``cdsapi`` explicitly, so it reads neither its variables nor ``~/.cdsapirc``
-(or the datastores client's ``~/.ecmwfdatastoresrc``), and they are never logged or put
-in an error. A missing extra is ``missing_dependency``, missing credentials
-``forbidden`` (``missing_credentials``), both before any request. The HTTPS downloads
-have a timeout and three tries with a growing pause (DEV-13.2); a file shorter than its
-``Content-Length`` is refused, and a fetched file is checked to be what its name says
-(NetCDF or ZIP) before it is published.
+Credentials come from key files only (:func:`szkarpawa.credential`, Nogat DEV-18.4):
+they are passed to ``cdsapi`` explicitly, so it reads neither its variables nor
+``~/.cdsapirc`` (or the datastores client's ``~/.ecmwfdatastoresrc``), and they are
+never logged or put in an error. A missing extra is ``missing_dependency``, missing
+credentials ``forbidden`` (``missing_credentials``), both before any request. The HTTPS
+downloads have a timeout and three tries with a growing pause (DEV-13.2); a file shorter
+than its ``Content-Length`` is refused, and a fetched file is checked to be what its
+name says (NetCDF or ZIP) before it is published.
 """
 
 from __future__ import annotations
@@ -33,11 +33,16 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Final, Protocol, Self
 
-from szkarpawa import InputDataError, MissingDependencyError, SzkarpawaError
+from szkarpawa import (
+    InputDataError,
+    MissingDependencyError,
+    SzkarpawaError,
+    config_path,
+    credential,
+)
 
 from koga import __version__
 from koga._install import install_command as extra_command
-from koga._keys import credential, credential_files, keys_dir
 from koga.fields.planning import Unit
 
 __all__ = [
@@ -55,7 +60,7 @@ __all__ = [
 CREDENTIALS: Final[Mapping[str, tuple[str, ...]]] = {
     "cds": ("CDSAPI_URL", "CDSAPI_KEY"),
 }
-"""The credentials of each service (DEV-18.4), which :func:`koga._keys.credential`
+"""The credentials of each service (DEV-18.4), which :func:`szkarpawa.credential`
 reads; the public bucket of Copernicus Marine and Zenodo need none."""
 EXTRAS: Final[Mapping[str, tuple[str, str]]] = {"cds": ("cds", "cdsapi")}
 """Each service's extra of Koga and the module it brings; the others need none."""
@@ -113,12 +118,18 @@ def install_command(service: str) -> str:
     return extra_command(EXTRAS[service][0])
 
 
+def _key_files(name: str) -> list[str]:
+    """Return the two places a credential is read from, in order (DEV-18.6)."""
+    return [f"keys/koga-{name.lower().replace('_', '-')}.key", f"{name}_FILE"]
+
+
 def _cds_hint() -> str:
     """Return where the credentials of the Climate Data Store belong."""
+    keys = config_path({}).parent / "keys"  # NOGAT_CONFIG does not move the keys
     return (
         "Keep https://cds.climate.copernicus.eu/api in koga-cdsapi-url.key and the "
         "personal access token of your CDS profile in koga-cdsapi-key.key, both in "
-        f"{keys_dir()} with mode 600, or name other files in CDSAPI_URL_FILE and "
+        f"{keys} with mode 600, or name other files in CDSAPI_URL_FILE and "
         "CDSAPI_KEY_FILE."
     )
 
@@ -141,13 +152,13 @@ def credentials_report(service: str) -> list[dict[str, Any]]:
     ------
     SzkarpawaError
         A credential in the environment or a key file that cannot be used
-        (:func:`koga._keys.credential`).
+        (:func:`szkarpawa.credential`).
     """
     return [
         {
             "name": name,
-            "present": credential(name) is not None,
-            "files": list(credential_files(name)),
+            "present": credential("koga", name) is not None,
+            "files": _key_files(name),
         }
         for name in CREDENTIALS.get(service, ())
     ]
@@ -172,12 +183,12 @@ def require_credentials(service: str) -> dict[str, str]:
     SzkarpawaError
         ``forbidden`` (``missing_credentials``) naming the credentials without a key
         file; a credential in the environment or a key file that cannot be used
-        (:func:`koga._keys.credential`).
+        (:func:`szkarpawa.credential`).
     """
     found: dict[str, str] = {}
     missing: list[str] = []
     for name in CREDENTIALS.get(service, ()):
-        value = credential(name)
+        value = credential("koga", name)
         if value is None:
             missing.append(name)
         else:

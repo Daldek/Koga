@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from szkarpawa import config_path
 
 NETCDF = b"\x89HDF\r\n\x1a\n" + b"koga test field"
 """The bytes of a fetched NetCDF-4 file: its HDF5 signature and a payload."""
@@ -36,12 +37,11 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
 
     The variables of Koga, Nogat and the CDS credentials are removed,
     ``NOGAT_CONFIG`` names a file that does not exist, the key files are looked for in
-    ``<tmp>/config/nogat/keys`` and the default data directory is the test's, so the
-    default store root is ``<tmp>/data/koga``.
+    the test's own configuration directory and the default data directory is the
+    test's, so the default store root is ``<tmp>/data/koga``.
     """
-    keys = tmp_path / "config" / "nogat" / "keys"
-    monkeypatch.setattr("koga._keys.keys_dir", lambda: keys)
-    monkeypatch.setattr("koga.fields.fetchers.keys_dir", lambda: keys)
+    for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the key files
+        monkeypatch.setenv(name, str(tmp_path / "config"))
     for name in list(os.environ):
         if name.startswith(("KOGA_", "NOGAT_", "CDSAPI_")):
             monkeypatch.delenv(name)
@@ -58,9 +58,9 @@ def key_file(path: Path, text: str) -> Path:
 
 
 @pytest.fixture
-def cds_keys(tmp_path: Path) -> Path:
+def cds_keys() -> Path:
     """Write both fixed key files of the CDS credentials; return their directory."""
-    keys = tmp_path / "config" / "nogat" / "keys"
+    keys = config_path({}).parent / "keys"
     key_file(keys / "koga-cdsapi-url.key", f"{CDS_URL}\n")
     key_file(keys / "koga-cdsapi-key.key", f"{CDS_KEY}\n")
     return keys

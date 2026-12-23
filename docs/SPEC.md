@@ -46,9 +46,9 @@ typical size, a record's file size (unknown for FLOWS2C-EH until it opens).
   `CDSAPI_URL` and `CDSAPI_KEY`, each from
   `<config>/nogat/keys/koga-cdsapi-url.key` or `koga-cdsapi-key.key`, without it from
   the file `CDSAPI_URL_FILE` or `CDSAPI_KEY_FILE` names. A value in the environment is
-  `validation_error` (`credential_in_environment`); a file that cannot be used is
-  `io_error` (`key_file_unreadable`, `key_file_open`) or `data_error`
-  (`key_file_malformed`).
+  `validation_error` (`credential_in_environment`), and so is a `*_FILE` variable that
+  is set and blank (`key_file_unnamed`); a file that cannot be used is `io_error`
+  (`key_file_unreadable`, `key_file_open`) or `data_error` (`key_file_malformed`).
 - Store mode: the root is inspected before any request; stored units are skipped
   without `force` (`already_stored`); each fetched file is checked (NetCDF or ZIP),
   hashed, given a `koga-meta/1` sidecar and published as a version; status `new` or
@@ -69,9 +69,13 @@ served by the REST server.
 
 ### 2.4 The framework's commands
 
-`config show` (settings, whether the credential variables `CDSAPI_URL_FILE`,
-`CDSAPI_KEY_FILE` and the server's are set; `store` null until Szkarpawa#4) and
-`commands list|schema|guide|batch`.
+`config show` (settings; `CDSAPI_URL`, `CDSAPI_KEY` and the server's keys, each with its
+`state`, `files`, `source` and `hidden`, never a value; `store` null until Szkarpawa#4)
+and `commands list|schema|guide|batch`.
+
+The REST server listens on `127.0.0.1` and the setting `port`, 8074 by default; its
+settings (`hosts`, `request_limit`, `request_window`, `job_limit`) and its key files
+(`keys/koga-api.key`, `keys/koga-front.key`) are Szkarpawa's.
 
 ## 3. Documents
 
