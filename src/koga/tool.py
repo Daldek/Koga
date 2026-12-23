@@ -15,7 +15,6 @@ from typing import Final
 from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from koga import __version__
-from koga._keys import credential_files
 from koga._render import RENDERERS
 from koga.catalog.notices import NOTICES
 from koga.fields.fetchers import CREDENTIALS
@@ -47,9 +46,8 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
-    # `config show` of Szkarpawa reports whether a variable is set: here those that
-    # name a key file, since a credential's own variable is refused (DEV-13.1).
-    credentials=tuple(credential_files(name)[1] for name in CREDENTIALS["cds"]),
+    credentials=CREDENTIALS["cds"],
+    port=8074,
     guide=GUIDE,
     renderers=RENDERERS,
     mcp_instructions=(

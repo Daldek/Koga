@@ -144,7 +144,7 @@
         "type": "object"
       },
       "Problem": {
-        "description": "RFC 9457 problem with the fields of koga-error/1 (AGI-6.3); type is the code's entry of https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md.",
+        "description": "RFC 9457 problem with the fields of koga-error/1 (AGI-6.3); type is the code's entry of https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md. A request refused before its route (the client's key, the host, the body's type, the request limit) has no schema, message and exit_code.",
         "properties": {
           "code": {
             "type": "string"
@@ -208,23 +208,29 @@
           "type",
           "title",
           "status",
-          "code",
-          "message"
+          "detail",
+          "instance",
+          "code"
         ],
         "type": "object"
       }
     },
     "securitySchemes": {
       "ApiKey": {
-        "description": "The server's key (KOGA_API_KEY or KOGA_API_KEY_FILE), for the commands whose rest.key is true.",
+        "description": "The server's run key, for the commands whose rest.key is true. Its file: keys/koga-api.key in nogat's configuration directory, else the one KOGA_API_KEY_FILE names.",
         "in": "header",
         "name": "X-API-Key",
         "type": "apiKey"
+      },
+      "ClientKey": {
+        "description": "The key of a client (a front or another tool), on a server with a file of its clients' keys: keys/koga-front.key in nogat's configuration directory, else the one KOGA_FRONT_KEY_FILE names. Such a server asks every request for one and runs nothing that needs ApiKey.",
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
   "info": {
-    "description": "The REST interface of Koga's command catalog: every command with a route is served at /api/v1/<group>/<verb> (GET for options a URL carries, POST with a JSON object of the options otherwise) and answers the koga-result/1 envelope, as `koga <group> <verb> --json` prints it; an error is application/problem+json with the fields of koga-error/1. The server takes no file path: an option with a path_role is refused (forbidden, reason local_option) and its inline form is used instead. A long command (`long` in the catalog) also runs as a job, nogat-job/1, at POST /api/v1/jobs. A command whose rest.key is true needs the server's key in X-API-Key.",
+    "description": "The REST interface of Koga's command catalog: every command with a route is served at /api/v1/<group>/<verb> (GET for options a URL carries, POST with a JSON object of the options otherwise) and answers the koga-result/1 envelope, as `koga <group> <verb> --json` prints it; an error is application/problem+json with the fields of koga-error/1. The server takes no file path: an option with a path_role is refused (forbidden, reason local_option) and its inline form is used instead. A long command (`long` in the catalog) also runs as a job, nogat-job/1, at POST /api/v1/jobs. A command whose rest.key is true needs the server's run key in X-API-Key. A server with a file of its clients' keys asks every request for one of them (Authorization: Bearer) and runs none of those commands. Each client has a limit of requests and of active jobs.",
     "summary": "A model of a sea on Hydraulik's engines, the Baltic first: the configuration of its domain, the fields that force and check it (ERA5, CERRA, GTSM-ERA5, Copernicus Marine, E-HYPE) and its store.",
     "title": "Koga",
     "version": "0.1.0.dev0"
@@ -468,6 +474,16 @@
             },
             "description": "Invalid input: Unknown command or option, wrong type, value out of range or not allowed, missing required option, violated exclusion rule."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -564,6 +580,16 @@
               }
             },
             "description": "Invalid input: Unknown command or option, wrong type, value out of range or not allowed, missing required option, violated exclusion rule."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -662,6 +688,16 @@
             },
             "description": "Invalid input: Unknown command or option, wrong type, value out of range or not allowed, missing required option, violated exclusion rule."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -711,7 +747,7 @@
     },
     "/config/show": {
       "get": {
-        "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRules: Read `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.\n\nExample: koga config show",
+        "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRules: Read `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.\n\nExample: koga config show",
         "operationId": "koga_config_show",
         "responses": {
           "200": {
@@ -772,7 +808,7 @@
                 }
               }
             },
-            "description": "Internal error: Defect in the tool or an unexpected exception."
+            "description": "File system error: Reading or writing files failed: permissions, no space, path missing."
           }
         },
         "security": [
@@ -874,6 +910,16 @@
             },
             "description": "Invalid input: Unknown command or option, wrong type, value out of range or not allowed, missing required option, violated exclusion rule."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -923,7 +969,7 @@
     },
     "/jobs": {
       "post": {
-        "description": "Starts the command as a job (AGI-6.10): the body is {\"command\": \"<group> <verb>\", \"options\": {...}}, the options as the command's route takes them; access as for the command (its key when rest.key is true). Answers 202, Location: jobs/<id> and the job. A command that is not long is refused (validation_error, reason not_a_job); each client has a limit of active jobs (rate_limited, reason job_limit).",
+        "description": "Starts the command as a job (AGI-6.10): the body is {\"command\": \"<group> <verb>\", \"options\": {...}}, the options as the command's route takes them; access as for the command (the run key when rest.key is true). Answers 202, Location: jobs/<id> and the job. A command that is not long is refused (validation_error, reason not_a_job); each client has a limit of active jobs (rate_limited, reason job_limit).",
         "operationId": "koga_jobs_start",
         "requestBody": {
           "content": {
@@ -995,6 +1041,15 @@
             "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {},
+          {
+            "ClientKey": []
+          }
+        ],
         "summary": "Start a job: the run of a long command.",
         "tags": [
           "server"
@@ -1028,6 +1083,26 @@
             },
             "description": "The job, nogat-job/1."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
+          },
           "404": {
             "content": {
               "application/problem+json": {
@@ -1037,6 +1112,16 @@
               }
             },
             "description": "Not found: Referenced file, resource, station, project or identifier does not exist; an ended job a server no longer keeps (details.reason job_expired)."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
         "summary": "The state of a job.",
@@ -1072,6 +1157,26 @@
             },
             "description": "The cancellation was accepted."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
+          },
           "404": {
             "content": {
               "application/problem+json": {
@@ -1081,6 +1186,16 @@
               }
             },
             "description": "Not found: Referenced file, resource, station, project or identifier does not exist; an ended job a server no longer keeps (details.reason job_expired)."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
         "summary": "Cancel a job.",
@@ -1116,6 +1231,26 @@
             },
             "description": "The koga-result/1 envelope."
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
+          },
           "404": {
             "content": {
               "application/problem+json": {
@@ -1135,6 +1270,16 @@
               }
             },
             "description": "State conflict: Operation conflicts with current state: version collision, lock held, identifier taken; a job's result asked before the job ended (details.reason job_running), a command a server runs only as a job (run_as_job), a flow over a service of another version (other_version)."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
         "summary": "The result of an ended job.",
@@ -1157,6 +1302,36 @@
               }
             },
             "description": "The document."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
         "summary": "This OpenAPI document.",
@@ -1179,6 +1354,36 @@
               }
             },
             "description": "The nogat-server/1 document."
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too many requests: REST only: client exceeded a rate limit; Retry-After is set."
           }
         },
         "summary": "What this server serves: nogat-server/1.",
@@ -1188,6 +1393,12 @@
       }
     }
   },
+  "security": [
+    {},
+    {
+      "ClientKey": []
+    }
+  ],
   "servers": [
     {
       "description": "The base of the API, relative to this document.",

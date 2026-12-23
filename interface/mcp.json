@@ -1465,7 +1465,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

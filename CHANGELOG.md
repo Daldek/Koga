@@ -30,6 +30,9 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
+- The settings `port`, `hosts` and `job_limit` of `koga server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/koga-front.key` or the file `KOGA_FRONT_KEY_FILE`
+  names.
 - Szkarpawa's contract suite runs on Koga (`tests/contract/test_tool_contract.py`):
   the error of every command on the command line (Nogat ERR-3), the MCP server and the
   OpenAPI document against the catalog (AGI-5.13, AGI-6.6), and the library (AGI-7.1).
@@ -44,11 +47,25 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   `CDSAPI_KEY_FILE` names. `CDSAPI_URL` or `CDSAPI_KEY` set in the environment stops
   `fields download` and its `--check` (`validation_error`, reason
   `credential_in_environment`): move each value to its file and unset the variable. A
-  key file that is unreadable, open to every account, empty or of several values is an
-  error, never a missing credential ([USAGE](docs/USAGE.md#2-fields)).
+  key file that is unreadable, open to every account or writable by its group, empty or
+  of several values is an error, never a missing credential, and so is a `*_FILE`
+  variable that is set and blank ([USAGE](docs/USAGE.md#2-fields)).
 - The plan of `fields download` gives the `files` each credential is read from;
-  `config show` lists `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE` instead of `CDSAPI_URL`
-  and `CDSAPI_KEY`.
+  `config show` gives each one's `state`, `files`, `source` and `hidden` (Nogat
+  DEV-18.6).
+- **`koga server` listens on `127.0.0.1:8074`**, the port Nogat's registry gives Koga
+  (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address, or keep
+  the old one with `--port`, `KOGA_PORT` or `port` in `[koga]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it
+  to `~/.config/nogat/keys/koga-api.key`, mode `0600`, or to the file
+  `KOGA_API_KEY_FILE` names, and unset `KOGA_API_KEY`, which now stops the server and
+  `config show`; a blank `KOGA_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
 - Install commands are exact (Nogat REL-5.1): the plan and the hint of a missing extra
   give the Git address with the release tag of the running version, or with the installed
   commit of a development version (`uv sync --all-extras` in a checkout); the README, the

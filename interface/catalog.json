@@ -515,8 +515,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 2,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -525,7 +525,8 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error"
+        "validation_error",
+        "io_error"
       ],
       "examples": [
         {
@@ -533,12 +534,10 @@
           "result": {
             "credentials": [
               {
-                "name": "KOGA_API_KEY",
-                "present": false
+                "name": "KOGA_FRONT_KEY"
               },
               {
-                "name": "KOGA_API_KEY_FILE",
-                "present": false
+                "name": "KOGA_API_KEY"
               }
             ],
             "store": null
@@ -551,10 +550,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -573,7 +572,7 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },

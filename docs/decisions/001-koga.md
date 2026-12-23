@@ -156,3 +156,9 @@ and it fetches the model fields that Koga owns.
      lists `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE`; the state, files and source of each
      credential (DEV-18.6) wait for Szkarpawa's form, a temporary deviation in
      CLAUDE.md.
+3. **2026-12-24, Szkarpawa reads and reports the CDS credentials** (Nogat DEV-18.6). It
+   ends the deviation of erratum 2. Koga has no reader of its own any more: the files,
+   their order and the errors of `szkarpawa.credential` are those of erratum 2.
+   `config show` lists `CDSAPI_URL` and `CDSAPI_KEY`, each with `state`, `files`,
+   `source` and `hidden`. New: a `*_FILE` variable that is set and blank is an error
+   (`key_file_unnamed`), and so is a key file its group can write.

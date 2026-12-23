@@ -67,15 +67,16 @@ install -d -m 700 ~/.config/nogat/keys
 - A fixed file wins over the file a variable names, for each credential apart.
 - The variables `CDSAPI_URL` and `CDSAPI_KEY` are never read: a command that needs the
   credentials stops while one is set (`validation_error`, reason
-  `credential_in_environment`), so unset them.
+  `credential_in_environment`), so unset them. A variable `*_FILE` that is set and blank
+  stops it too (`key_file_unnamed`).
 - A key file that is there but cannot be used is an error, never a missing credential:
   `io_error` when it is unreadable (`key_file_unreadable`) or open to every account
   (`key_file_open`; mode 600, or 640 for a group), `data_error` when it is empty or
   holds more than one value (`key_file_malformed`).
 - Koga passes both values to cdsapi, so `~/.cdsapirc` is neither read nor created, and
   prints neither. `fields download --check` lists each credential with `present` and
-  its `files`; `config show` says only whether `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE`
-  are set.
+  its `files`; `config show` says also which file each one comes from (`source`) and
+  whether a fixed file hides a named one (`hidden`).
 
 Run a long download as a user unit (DEV-17.6), which finds the fixed files by itself:
 
@@ -127,6 +128,27 @@ claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek
 
 `--allow-dir DIR` limits file access; without `--allow-writes` every download is a
 plan; `--tools` selects families (`domain`, `fields`, `store`, `config`, `commands`).
+
+## REST server
+
+`koga server` (extra `server`) serves the catalog over HTTP on `127.0.0.1:8074`
+(`--host`, `--port`, or the setting `port`): each command at `/api/v1/<group>/<verb>`,
+`GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. It takes no file
+path and does not serve `fields download` or `store init`; give `domain validate` its
+`config` inline.
+
+`commands batch` and `config show` need the run key in the header `X-API-Key`: the value
+alone in `~/.config/nogat/keys/koga-api.key` (Linux; mode `0600`), else in the file
+`KOGA_API_KEY_FILE` names; without a key they answer `401`. The server answers for
+`localhost`, the loopback addresses and `--host`; name in `hosts` a public name, a
+container's name or the address behind `--host 0.0.0.0`, or it answers `403`. One client
+gets `request_limit` requests in `request_window` seconds and `job_limit` active jobs,
+else `429`. With `keys/koga-front.key` (else the file `KOGA_FRONT_KEY_FILE` names), a
+line `<client> <64 hexadecimal digits>` per key, every request but `/health` needs
+`Authorization: Bearer <key>`, and `commands batch` and `config show` answer `403`. A
+key in a variable, a blank `*_FILE` variable or a file open to others stops the start.
+These rules are Szkarpawa's
+([its guide](https://github.com/Daldek/Szkarpawa/blob/main/docs/USAGE.md#the-server)).
 
 ## Related tools
 

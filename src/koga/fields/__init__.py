@@ -7,5 +7,5 @@ source once (its provider's dataset, variables, grid, licence),
 :mod:`koga.fields.planning` turns a call into units, one file each, with their
 requests and estimated sizes, and :mod:`koga.fields.fetchers` runs a unit's request
 with the provider's client (the extra ``cds``) and the user's credentials from their
-key files (:mod:`koga._keys`, Nogat DEV-18.4), or over HTTPS.
+key files (:func:`szkarpawa.credential`, Nogat DEV-18.4), or over HTTPS.
 """
