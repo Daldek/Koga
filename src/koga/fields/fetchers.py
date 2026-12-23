@@ -36,6 +36,7 @@ from typing import Any, Final, Protocol, Self
 from szkarpawa.exceptions import InputDataError, MissingDependencyError, SzkarpawaError
 
 from koga import __version__
+from koga._install import install_command as extra_command
 from koga._keys import credential, credential_files, keys_dir
 from koga.fields.planning import Unit
 
@@ -58,9 +59,6 @@ CREDENTIALS: Final[Mapping[str, tuple[str, ...]]] = {
 reads; the public bucket of Copernicus Marine and Zenodo need none."""
 EXTRAS: Final[Mapping[str, tuple[str, str]]] = {"cds": ("cds", "cdsapi")}
 """Each service's extra of Koga and the module it brings; the others need none."""
-_INSTALL: Final = (
-    'uv tool install "koga[{extra}] @ git+https://github.com/Daldek/Koga.git"'
-)
 _MAGIC: Final[Mapping[str, tuple[bytes, ...]]] = {
     ".nc": (b"CDF\x01", b"CDF\x02", b"CDF\x05", b"\x89HDF\r\n\x1a\n"),
     ".zip": (b"PK\x03\x04",),
@@ -110,9 +108,9 @@ def install_command(service: str) -> str:
     Returns
     -------
     str
-        A ``uv tool install`` line.
+        A ``uv tool install`` line of the version that runs, ``uv sync`` in a checkout.
     """
-    return _INSTALL.format(extra=EXTRAS[service][0])
+    return extra_command(EXTRAS[service][0])
 
 
 def _cds_hint() -> str:

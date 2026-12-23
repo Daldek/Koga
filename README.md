@@ -13,7 +13,7 @@ its Python library or its MCP and REST servers.
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Koga.git@develop"
+uv tool install "git+https://github.com/Daldek/Koga.git@d34da08cfc5b102cd033558175054d8c9c981707"
 koga --version
 ```
 

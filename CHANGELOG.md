@@ -44,6 +44,11 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - The plan of `fields download` gives the `files` each credential is read from;
   `config show` lists `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE` instead of `CDSAPI_URL`
   and `CDSAPI_KEY`.
+- Install commands are exact (Nogat REL-5.1): the plan and the hint of a missing extra
+  give the Git address with the release tag of the running version, or with the installed
+  commit of a development version (`uv sync --all-extras` in a checkout); the README, the
+  usage guide, `AGENTS.md` and `llms.txt` name a commit instead of the branch `develop`.
+  `tests/contract/test_install_commands.py` reads every install command.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9): the examples name the store
   `/srv/data/koga`.
