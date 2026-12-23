@@ -31,7 +31,7 @@ from typing import Any, Final
 
 import yaml
 from jsonschema import Draft202012Validator
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError
 
 __all__ = [
     "DOMAIN_SCHEMA",

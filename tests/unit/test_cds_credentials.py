@@ -9,7 +9,7 @@ from typing import Any
 
 import platformdirs
 import pytest
-from szkarpawa.exceptions import SzkarpawaError
+from szkarpawa import SzkarpawaError
 
 from koga._keys import keys_dir
 from koga.cli import main

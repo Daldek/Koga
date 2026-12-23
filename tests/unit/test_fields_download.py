@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from szkarpawa.exceptions import SzkarpawaError
+from szkarpawa import SzkarpawaError
 
 from koga.store import MARKER
 from koga.tool import TOOL

@@ -6,8 +6,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from szkarpawa import call_allowed_dirs
-from szkarpawa.exceptions import ForbiddenPathError, InvalidParameterError
+from szkarpawa import ForbiddenPathError, InvalidParameterError, call_allowed_dirs
 
 from koga.store import StoreRoot
 

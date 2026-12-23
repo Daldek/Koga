@@ -1138,7 +1138,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"

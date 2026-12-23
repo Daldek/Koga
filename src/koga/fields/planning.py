@@ -24,7 +24,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
-from szkarpawa.exceptions import InvalidParameterError, SzkarpawaError
+from szkarpawa import InvalidParameterError, SzkarpawaError
 
 from koga.fields.sources import S3_BASE, FieldSource, Part, Record, RecordFile
 

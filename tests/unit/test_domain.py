@@ -7,7 +7,7 @@ import hashlib
 from typing import Any
 
 import pytest
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import InputDataError, InvalidParameterError, NotFoundError
 
 from koga.catalog.domain import EXAMPLE_DOMAIN
 from koga.domain import domain_problems, load_domain, parse_domain

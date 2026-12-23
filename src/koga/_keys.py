@@ -13,8 +13,7 @@ import os
 import stat
 from pathlib import Path
 
-from szkarpawa import config_path
-from szkarpawa.exceptions import InputDataError, InvalidParameterError, SzkarpawaError
+from szkarpawa import InputDataError, InvalidParameterError, SzkarpawaError, config_path
 
 __all__ = ["credential", "credential_files", "keys_dir"]
 
