@@ -157,7 +157,7 @@
     "root_source": {
       "enum": [
         "option",
-        "environment",
+        "env",
         "file",
         "default",
         null

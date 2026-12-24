@@ -39,7 +39,6 @@ import secrets
 import shutil
 import socket
 import time
-import tomllib
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,7 +48,6 @@ from szkarpawa import (
     ConflictError,
     InputDataError,
     SzkarpawaError,
-    config_path,
     resolve_setting,
 )
 
@@ -92,12 +90,8 @@ LAYOUT: Final = ("fields", "domains", "models", "runs", "exports")
 """The top-level directories of Koga's layout (ADR-001, decision 3)."""
 INCOMING: Final = ".incoming"
 """The directory of the staging of a run, inside the root (DEV-19.15)."""
-ROOT_VARIABLE: Final = "KOGA_ROOT"
-"""The environment variable of the store root (DEV-19.2)."""
 _STALE_S: Final = 24 * 3600
 _CHUNK: Final = 1 << 20
-
-RootSource = Literal["option", "environment", "file", "default"]
 
 
 @dataclass(frozen=True)
@@ -108,45 +102,24 @@ class StoreRoot:
     ----------
     path : pathlib.Path
         The absolute path of the root.
-    source : {"option", "environment", "file", "default"}
-        ``option`` for ``--root``, ``environment`` for ``KOGA_ROOT``, ``file`` for
+    source : {"option", "env", "file", "default"}
+        ``option`` for ``--root``, ``env`` for ``KOGA_ROOT``, ``file`` for
         ``[koga] root`` of ``nogat.toml``, ``default`` for ``<data_dir>/koga``.
-    detail : str
+    name : str or None
         The option, the variable or the key that gave the path (``--root``,
-        ``KOGA_ROOT``, ``[koga] root``, ``data_dir``).
+        ``KOGA_ROOT``, ``[koga] root``); ``None`` for the default.
     marker : bool
         The root holds ``koga-store.json``.
     """
 
     path: Path
-    source: RootSource
-    detail: str
+    source: str
+    name: str | None
     marker: bool
-
-    def to_dict(self) -> dict[str, Any]:
-        """Return ``{"path", "source", "detail", "marker"}`` (JSON-native)."""
-        return {
-            "path": str(self.path),
-            "source": self.source,
-            "detail": self.detail,
-            "marker": self.marker,
-        }
 
 
 def _absolute(text: str | os.PathLike[str]) -> Path:
     return Path(os.path.abspath(os.path.expanduser(os.fspath(text))))
-
-
-def _file_root(environ: Mapping[str, str]) -> str | None:
-    """Return ``[koga] root`` of ``nogat.toml``; an unusable file gives none."""
-    try:
-        with config_path(environ).open("rb") as handle:
-            data = tomllib.load(handle)
-    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError):
-        return None
-    table = data.get("koga")
-    value = table.get("root") if isinstance(table, Mapping) else None
-    return value if isinstance(value, str) and value.strip() else None
 
 
 def store_root(
@@ -173,22 +146,19 @@ def store_root(
     Examples
     --------
     >>> found = store_root("/tmp/koga-store-example", environ={})
-    >>> found.source, found.detail, found.path.name
+    >>> found.source, found.name, found.path.name
     ('option', '--root', 'koga-store-example')
     """
-    source_env = os.environ if environ is None else environ
-    source: RootSource
-    if explicit is not None:
-        path, source, detail = _absolute(explicit), "option", "--root"
-    elif source_env.get(ROOT_VARIABLE, "").strip():
-        path = _absolute(source_env[ROOT_VARIABLE].strip())
-        source, detail = "environment", ROOT_VARIABLE
-    elif (value := _file_root(source_env)) is not None:
-        path, source, detail = _absolute(value.strip()), "file", "[koga] root"
-    else:
-        data_dir = resolve_setting("data_dir", tool="koga", environ=source_env).value
-        path, source, detail = _absolute(data_dir) / "koga", "default", "data_dir"
-    return StoreRoot(path, source, detail, (path / MARKER).is_file())
+    from koga.tool import TOOL
+
+    found = resolve_setting(
+        "root",
+        tool=TOOL,
+        explicit=None if explicit is None else os.fspath(explicit),
+        environ=environ,
+    )
+    path = _absolute(found.value)
+    return StoreRoot(path, found.source, found.name, (path / MARKER).is_file())
 
 
 def store_around(directory: str | os.PathLike[str]) -> Path | None:

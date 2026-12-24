@@ -18,8 +18,8 @@ Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@d34d
 
 ## Interfaces
 
-- Python: `koga.run_command("fields download", source="era5", domain_file="/srv/data/koga/baltic.yaml", start="2023-10-01", end="2023-10-31", check=true)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `koga`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `koga.SzkarpawaError` subclasses (`code`, `hint`, `details`).
-- CLI: `koga <group> <verb> --option value --json`, e.g. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--bbox 14,53.9,15,54.5`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- Python: `koga.run_command("fields download", product="era5", domain_file="/srv/data/koga/baltic.yaml", start="2023-10-01", end="2023-10-31", check=true)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `koga`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `koga.SzkarpawaError` subclasses (`code`, `hint`, `details`).
+- CLI: `koga <group> <verb> --option value --json`, e.g. `koga fields download --product era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--bbox 14,53.9,15,54.5`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `koga mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; without `--allow-writes` every download is a plan. A tool is named like the `operation_id`, its arguments are the options.
 - REST: `koga server [--host HOST] [--port PORT]` (127.0.0.1:8074): `GET|POST /api/v1/<group>/<verb>`, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path and does not serve `fields download` or `store init`; give `domain validate` its `config` inline.
 - Settings: `koga config show` prints each setting with its source and which file each credential comes from, never its value; a plan of `fields download` says whether the credentials of its source are there and which files they are read from.
@@ -55,7 +55,7 @@ Errors are `koga-error/1` documents (`schema`, `code`, `title`, `message`, `hint
 |---|---|---|
 | `internal_error` | 1 | bug in Koga: report command, options, version |
 | `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
-| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `not_found` | 3 | a missing input file (`path_missing`) |
 | `conflict` | 4 | a file or the store root is taken: see `details.reason` |
 | `source_unavailable` | 5 | the provider failed: try again later (`details.error`) |
 | `missing_dependency` | 6 | extra cds missing: install it (`hint`) |
@@ -96,10 +96,10 @@ A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's repositor
 1. `koga domain validate --config-file /srv/data/koga/baltic.yaml` - the configuration as read with its `sha256`, or every problem in `details.errors`.
 ### 2. Plan the forcing of a month, then fetch it
 ERA5's wind and pressure over the domain's extent, a file per month; the run, without check, needs the key files of CDSAPI_URL and CDSAPI_KEY and the extra cds.
-1. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check` - each file with its request and estimated size (`units`, `estimated_size_bytes`) and what the run needs (`credentials`, `dependency`).
+1. `koga fields download --product era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check` - each file with its request and estimated size (`units`, `estimated_size_bytes`) and what the run needs (`credentials`, `dependency`).
 ### 3. Plan the boundary levels of GTSM-ERA5
 GTSM-ERA5 is served by whole months at every output location (about 44,734 points worldwide), so a month is large; the baseline and the Skagerrak boundary read it.
-1. `koga fields download --source gtsm --start 2017-01-01 --end 2017-01-31 --check` - the months fetched (`units`) and their size (`estimated_size_bytes`).
+1. `koga fields download --product gtsm --start 2017-01-01 --end 2017-01-31 --check` - the months fetched (`units`) and their size (`estimated_size_bytes`).
 ### 4. Prepare the store
 The store root comes from KOGA_ROOT, `[koga] root` of nogat.toml or `<data_dir>/koga`; a first download creates it, `store init` prepares it ahead.
 1. `koga store init --root /srv/data/koga --check` - the marker to write (`targets`).

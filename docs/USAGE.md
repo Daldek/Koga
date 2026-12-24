@@ -26,7 +26,7 @@ code `'NO'` (YAML reads `NO` as false), dates.
 Plan first; the plan is offline and needs neither credentials nor extras:
 
 ```bash
-koga fields download --source gtsm --start 2017-01-01 --end 2017-01-31 --check
+koga fields download --product gtsm --start 2017-01-01 --end 2017-01-31 --check
 ```
 
 | Source | Unit | About one month |
@@ -83,7 +83,7 @@ Run a long download as a user unit (DEV-17.6), which finds the fixed files by it
 ```bash
 systemd-run --user --unit=koga-fields --collect -p MemoryMax=3G \
   -p StandardOutput=file:/srv/data/koga/fields.log -p StandardError=file:/srv/data/koga/fields.err \
-  koga fields download --source era5 --domain-file configs/baltic.yaml \
+  koga fields download --product era5 --domain-file configs/baltic.yaml \
   --start 2023-10-01 --end 2023-10-31
 ```
 
@@ -97,17 +97,17 @@ plain files instead.
 
 `koga store init [--root DIR]` prepares a root; the first download creates it
 anyway. The root comes from `--root`, `KOGA_ROOT`, `[koga] root` of `nogat.toml` or
-`<data_dir>/koga`; `config show` does not show it yet (Szkarpawa#4), every download
-result does (`root`, `root_source`).
+`<data_dir>/koga`; `config show` reports it (`store`), and so does every download
+result (`root`, `root_source`).
 
 ## Capabilities
 
 | Task | CLI | MCP tool | Source and licence |
 |---|---|---|---|
 | Check a domain | `koga domain validate` | `koga_domain_validate` | – |
-| Fetch ERA5, CERRA, GTSM-ERA5 | `koga fields download --source era5\|cerra\|gtsm` | `koga_fields_download` | C3S, CC BY 4.0 |
-| Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --source cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
-| Fetch E-HYPE river discharge | `koga fields download --source ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
+| Fetch ERA5, CERRA, GTSM-ERA5 | `koga fields download --product era5\|cerra\|gtsm` | `koga_fields_download` | C3S, CC BY 4.0 |
+| Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --product cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
+| Fetch E-HYPE river discharge | `koga fields download --product ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
 | Prepare the store | `koga store init` | `koga_store_init` | – |
 | Settings and credentials | `koga config show` | `koga_config_show` | – |
 

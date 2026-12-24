@@ -60,6 +60,10 @@
       "default": 60,
       "secret": false
     },
+    "root": {
+      "default": "<data_dir>/koga",
+      "secret": false
+    },
     "state_dir": {
       "default": "<state_dir>",
       "secret": false

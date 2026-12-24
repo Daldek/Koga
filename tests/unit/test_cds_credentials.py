@@ -15,7 +15,7 @@ from koga.tool import TOOL
 from tests.conftest import CDS_KEY, CDS_URL, key_file
 
 ERA5: dict[str, Any] = {
-    "source": "era5",
+    "product": "era5",
     "bbox": [14.0, 53.5, 15.0, 54.5],
     "start": "2023-10-01",
     "end": "2023-10-31",
@@ -23,7 +23,7 @@ ERA5: dict[str, Any] = {
 ERA5_LINE = [
     "fields",
     "download",
-    *("--source", "era5", "--bbox", "14,53.5,15,54.5"),
+    *("--product", "era5", "--bbox", "14,53.5,15,54.5"),
     *("--start", "2023-10-01", "--end", "2023-10-31"),
 ]
 OTHER_URL, OTHER_KEY = "https://other.example/api", "other-token-456"

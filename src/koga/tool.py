@@ -12,9 +12,10 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
+from szkarpawa import CONFIG_GROUP, META_GROUP, Store, Tool
 
 from koga import __version__
+from koga._polish import ERROR_TEXTS_PL
 from koga._render import RENDERERS
 from koga.catalog.notices import NOTICES
 from koga.fields.fetchers import CREDENTIALS
@@ -48,6 +49,8 @@ TOOL: Final = Tool(
     notices=NOTICES,
     credentials=CREDENTIALS["cds"],
     port=8074,
+    store=Store(directory="koga", marker="koga-store.json"),
+    error_texts_pl=ERROR_TEXTS_PL,
     guide=GUIDE,
     renderers=RENDERERS,
     mcp_instructions=(

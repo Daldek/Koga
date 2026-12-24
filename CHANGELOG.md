@@ -40,6 +40,20 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Changed
 
+- The command line keeps one convention (Nogat AGI §3). No release carried the old forms,
+  so none is kept:
+
+  | Before | Now |
+  |---|---|
+  | `fields download --source` | `--product`; a result keeps its field `source` |
+  | `root_source` `environment` | `env` |
+  | `details.reason` `required`, `missing` (a domain file) | `missing_option`, `path_missing` |
+
+- `config show` reports the store: `root`, `source`, `name`, `exists`, `size_bytes`
+  (Nogat DEV-18.6).
+- `start` and `end` declare the format `date`. Progress names each file as its download
+  begins. A person reads the notices and errors in Polish or English (`--lang`); they go
+  to stderr.
 - Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
   Szkarpawa after 0.6.0. A page of `commands schema` ends before 20,000 characters.
 - **Breaking:** the credentials of the Climate Data Store come from key files (Nogat

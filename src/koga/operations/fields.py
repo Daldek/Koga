@@ -35,7 +35,7 @@ from koga.fields.fetchers import (
 )
 from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
 from koga.fields.sources import SOURCES, FieldSource
-from koga.operations._common import allowed_root, exclusive, plan_document
+from koga.operations._common import allowed_root, plan_document
 from koga.store import (
     Published,
     StoreRoot,
@@ -281,6 +281,7 @@ def _store(
         ensure_store(found.path, version=__version__)
         with staging(found.path) as directory:
             for done, unit in enumerate(pending, start=1):
+                report_progress(done, len(pending), unit.name)
                 target = directory / unit.name
                 fetch(unit, target, secrets)
                 verify_container(target, Path(unit.name).suffix)
@@ -294,7 +295,6 @@ def _store(
                     sidecar=_sidecar(call, unit, digest, size),
                 )
                 target.unlink()
-                report_progress(done, len(pending))
     units = []
     for unit in plan.units:
         entry = {
@@ -384,13 +384,13 @@ def _plain(
     try:
         with staging_directory(directory, "koga") as stage:
             for done, unit in enumerate(plan.units, start=1):
+                report_progress(done, len(plan.units), unit.name)
                 staged = stage / unit.name
                 fetch(unit, staged, secrets)
                 verify_container(staged, Path(unit.name).suffix)
                 target = directory / unit.name
                 os.replace(staged, target)
                 written.append(target)
-                report_progress(done, len(plan.units))
     except OSError as exc:
         raise _io_error(exc, directory) from exc
     document = {
@@ -415,7 +415,7 @@ def _io_error(exc: OSError, directory: Path) -> OutputError:
 
 def fields_download(
     *,
-    source: str,
+    product: str,
     start: str | None = None,
     end: str | None = None,
     bbox: list[float] | None = None,
@@ -429,8 +429,8 @@ def fields_download(
 
     Parameters
     ----------
-    source : str
-        A source of :data:`koga.fields.sources.SOURCES`.
+    product : str
+        A field of :data:`koga.fields.sources.SOURCES`.
     start, end : str, optional
         The first and last day, ``YYYY-MM-DD``; none for ``cmems-mdt``.
     bbox : list of float, optional
@@ -470,9 +470,7 @@ def fields_download(
         marker, a sidecar, a key file or a fetched file that is not what it should be;
         ``io_error`` for a key file that is unreadable or open to every account.
     """
-    exclusive(bbox=bbox, domain_file=domain_file)
-    exclusive(root=root, output_dir=output_dir)
-    call = _prepare(source, start, end, bbox, domain_file)
+    call = _prepare(product, start, end, bbox, domain_file)
     if output_dir is not None:
         return _plain(call, output_dir, force=force, check=check)
     return _store(call, root, force=force, check=check)

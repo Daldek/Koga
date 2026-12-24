@@ -20,13 +20,13 @@ from koga.tool import TOOL
 from tests.conftest import BALTIC, CDS_KEY, NETCDF, ZIP, http_error
 
 ERA5: dict[str, Any] = {
-    "source": "era5",
+    "product": "era5",
     "bbox": [14.0, 53.5, 15.0, 54.5],
     "start": "2023-10-01",
     "end": "2023-10-31",
 }
 PHY: dict[str, Any] = {
-    "source": "cmems-phy",
+    "product": "cmems-phy",
     "start": "2017-01-01",
     "end": "2017-01-02",
 }
@@ -104,7 +104,7 @@ def test_download_with_new_bytes_makes_a_new_current_version(fake_cds, tmp_path)
 
 def test_download_takes_the_area_of_a_domain_file(fake_cds, tmp_path):
     result = _run(
-        source="era5",
+        product="era5",
         domain_file=str(BALTIC),
         start="2023-10-01",
         end="2023-10-02",
@@ -123,7 +123,7 @@ def test_download_of_gtsm_keeps_the_zip_it_is_served_in(fake_cds, tmp_path):
     fake_cds.payload = ZIP
 
     envelope = _run(
-        source="gtsm",
+        product="gtsm",
         start="2017-01-01",
         end="2017-01-31",
         bbox=[14.0, 53.5, 15.0, 54.5],
@@ -166,7 +166,7 @@ def test_download_of_copernicus_marine_needs_no_credentials_in_the_plan(tmp_path
 
 def test_download_of_e_hype_fetches_the_open_record_before_2000(fake_http, tmp_path):
     envelope = _run(
-        source="ehype", start="1990-01-01", end="1990-12-31", root=str(tmp_path / "s")
+        product="ehype", start="1990-01-01", end="1990-12-31", root=str(tmp_path / "s")
     )
 
     urls = [call["url"] for call in fake_http.calls]
@@ -187,7 +187,7 @@ def test_download_of_e_hype_falls_back_while_flows2c_is_embargoed(
     on("2026-12-10")
 
     envelope = _run(
-        source="ehype", start="2017-01-01", end="2017-12-31", root=str(tmp_path / "s")
+        product="ehype", start="2017-01-01", end="2017-12-31", root=str(tmp_path / "s")
     )
 
     codes = [notice["code"] for notice in envelope["notices"]]
@@ -198,7 +198,7 @@ def test_download_of_e_hype_falls_back_while_flows2c_is_embargoed(
 def test_download_of_e_hype_after_2019_waits_for_the_embargo(fake_http, on, tmp_path):
     on("2026-12-31")
 
-    error = _error(source="ehype", start="2022-01-01", end="2022-12-31", check=True)
+    error = _error(product="ehype", start="2022-01-01", end="2022-12-31", check=True)
 
     assert (error.code, error.details["reason"], error.details["available_from"]) == (
         "no_data",
@@ -212,7 +212,7 @@ def test_download_of_e_hype_takes_flows2c_once_it_opens(fake_http, on, tmp_path)
     on("2027-01-01")
 
     result = _run(
-        source="ehype", start="2022-01-01", end="2022-12-31", root=str(tmp_path / "s")
+        product="ehype", start="2022-01-01", end="2022-12-31", root=str(tmp_path / "s")
     )["result"]
 
     assert [call["url"] for call in fake_http.calls] == [

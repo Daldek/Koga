@@ -19,7 +19,7 @@ __all__ = ["GUIDE"]
 _BALTIC: Final = "/srv/data/koga/baltic.yaml"
 """The Baltic's domain, ``configs/baltic.yaml`` of the repository."""
 _ERA5: Final[Mapping[str, object]] = {
-    "source": "era5",
+    "product": "era5",
     "domain_file": _BALTIC,
     "start": "2023-10-01",
     "end": "2023-10-31",
@@ -61,7 +61,7 @@ GUIDE: Final = Guide(
     ),
     error_advice={
         "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
-        "not_found": "unknown command (`details.suggestions`) or input file",
+        "not_found": "a missing input file (`path_missing`)",
         "conflict": "a file or the store root is taken: see `details.reason`",
         "source_unavailable": "the provider failed: try again later (`details.error`)",
         "missing_dependency": "extra cds missing: install it (`hint`)",
@@ -123,7 +123,7 @@ GUIDE: Final = Guide(
                     "(`estimated_size_bytes`).",
                     "fields download",
                     {
-                        "source": "gtsm",
+                        "product": "gtsm",
                         "start": "2017-01-01",
                         "end": "2017-01-31",
                         "check": True,

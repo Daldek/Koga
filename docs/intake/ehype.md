@@ -18,6 +18,6 @@ are refused (`no_data`, reason `embargoed`).
 | Zenodo [10.5281/zenodo.10185658](https://doi.org/10.5281/zenodo.10185658), E-HYPE v3.1.8 runoff and nutrient loads 1961–2019, North Sea and Baltic, on the NEMO-Nordic grid (Ruvalcaba Baroni, SMHI, 2024) | CC BY 4.0 | open: `zip_eypeDecVar.zip` (902,198,171 B), `area_NEMO-Nordic.nc` (2,590,772 B) | `ehype`, before 2000 (and to 2019 under the embargo) |
 
 Not fetched on 2026-12-10: the archive is 902 MB, above the download limit of that
-check; `koga fields download --source ehype --start 1961-01-01 --end
+check; `koga fields download --product ehype --start 1961-01-01 --end
 1999-12-31 --check` plans it. Nogat standard 1.8 (2026-12-12) has the lines EH and EP
 of E-HYPE (DEV-20.16, ECO-112) and the registry source `ehype` (ECO-111).
