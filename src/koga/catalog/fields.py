@@ -30,7 +30,7 @@ _MEANINGS: Final = {
     "cmems-phy": "Baltic physics reanalysis: daily native files (sla), whole Baltic",
     "cmems-wav": "Baltic wave hindcast: daily native files of hourly waves",
     "cmems-mdt": "Baltic physics reanalysis: mean dynamic topography (static)",
-    "ehype": "E-HYPE river discharge (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+    "ehype": "E-HYPE river discharge (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
 }
 _MEANINGS_PL: Final = {
     "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
@@ -39,7 +39,7 @@ _MEANINGS_PL: Final = {
     "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
     "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
     "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
-    "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+    "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
 }
 
 COMMANDS: Final = (

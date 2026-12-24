@@ -817,7 +817,7 @@
               "value": "cmems-mdt"
             },
             {
-              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
               "value": "ehype"
             }
           ],
@@ -834,7 +834,7 @@
                 "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
                 "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
                 "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
-                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
                 "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
                 "gtsm": "GTSM-ERA5: poziom całkowity i spiętrzenie co 10 min, całymi miesiącami"
               }

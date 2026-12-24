@@ -23,7 +23,7 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - `fields download`: ERA5, CERRA and GTSM-ERA5 from the Climate Data Store (extra
   `cds`), the daily native files of the Baltic physics and wave reanalyses and the MDT
   from Copernicus Marine's public bucket, and SMHI's E-HYPE river discharge from Zenodo
-  (v3.1.8 for 1961–2019, FLOWS2C-EH for 2000–2024 once its embargo ends on
+  (v3.1.8 for 1960–2018, FLOWS2C-EH for 2000–2024 once its embargo ends on
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
   no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
