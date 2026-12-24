@@ -1,0 +1,31 @@
+{
+  "spec": "cmems_mdt_static",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://s3.waw3-1.cloudferro.com/mdl-native-11/native/BALTICSEA_MULTIYEAR_PHY_003_011/cmems_mod_bal_phy_my_static_202303/BAL-MFC_003_011_mdt.nc",
+    "retrieved": "2026-12-11",
+    "sha256": "c3e0f5196fc5e81f0eb59f09f0dc4af76086c6d64ba9f35333f265798d65acb1",
+    "piece": "mdt at 54.208 N, 14.597 E and at 53.008 N, 9.042 E, on land"
+  },
+  "arguments": {
+    "family": "cmems-mdt",
+    "values": [
+      0.010267065837979317,
+      -999.0
+    ]
+  },
+  "expected": [
+    {
+      "day": null,
+      "start": null,
+      "end": null,
+      "value": 0.010267065837979317
+    },
+    {
+      "day": null,
+      "start": null,
+      "end": null,
+      "value": null
+    }
+  ]
+}

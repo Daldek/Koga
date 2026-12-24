@@ -1,0 +1,38 @@
+{
+  "spec": "ehype_daily",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://zenodo.org/api/records/10185658/files/zip_eypeDecVar.zip/content",
+    "retrieved": "2026-12-24",
+    "piece": "EHYPE_y2010.nc in the archive: sorunoff of the first three days in the cell y 106, x 148, where nrivers is 2; time is 0 for each"
+  },
+  "arguments": {
+    "family": "ehype",
+    "values": [
+      0.23656050860881805,
+      0.25216150283813477,
+      0.27058088779449463
+    ],
+    "first_day": "2010-01-01"
+  },
+  "expected": [
+    {
+      "day": "2010-01-01",
+      "start": null,
+      "end": null,
+      "value": 0.23656050860881805
+    },
+    {
+      "day": "2010-01-02",
+      "start": null,
+      "end": null,
+      "value": 0.25216150283813477
+    },
+    {
+      "day": "2010-01-03",
+      "start": null,
+      "end": null,
+      "value": 0.27058088779449463
+    }
+  ]
+}

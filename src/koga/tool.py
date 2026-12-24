@@ -47,6 +47,7 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
+    formula_modules=("koga.fields.conventions",),
     attribution=Attribution.from_lines,
     credentials=CREDENTIALS["cds"],
     port=8074,

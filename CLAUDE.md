@@ -25,6 +25,7 @@ Phase F0 (ADR-001). User documentation:
   (AGI-1.1). A change of a command, option, result schema or error code is a
   public-interface change: plan it (DEV-17.4) and record it as an ADR.
 - Generated files are never edited by hand (DEV-10.4): `AGENTS.md`, `llms.txt`,
+  `docs/FORMULAS.md` (`uv run scripts/generate_formulas.py`),
   `interface/` (the snapshot, Nogat AGI-4.5; `tests/contract/test_interface_snapshot.py`
   fails while it is stale).
 - Engines are Hydraulik's: never bundle, install or pull one (Hydraulik ADR-0003).
@@ -69,7 +70,8 @@ src/koga/
 ├── domain.py       # koga-domain/1: YAML, JSON Schema, rules beyond it
 ├── store.py        # root (DEV-19.2), marker, inspection, staging, versions, sidecars
 ├── _install.py     # the exact install command of an extra (hints)
-├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py
+├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py,
+│                   # conventions.py (what a value in a provider's file stands for: TIER_B)
 ├── _render.py      # human output of Koga's documents (pl, en)
 ├── guide.py, _data/agents/        # the guide's texts and templates
 └── schemas/        # JSON Schemas of the documents
@@ -83,6 +85,7 @@ configs/baltic.yaml  tests/{unit,contract}  scripts/  docs/intake/
 | What each command does | [docs/SPEC.md](docs/SPEC.md) |
 | Using it | [docs/USAGE.md](docs/USAGE.md), [README.md](README.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md) |
+| What a value in a provider's file stands for | [docs/FORMULAS.md](docs/FORMULAS.md) |
 | E-HYPE | [docs/intake/ehype.md](docs/intake/ehype.md) |
 | Changes for users | [CHANGELOG.md](CHANGELOG.md) |
 

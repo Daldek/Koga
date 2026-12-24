@@ -40,6 +40,49 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ("Plik {path} nie jest poprawnym YAML", "Popraw plik"),
     ),
     "too_large": (("Plik {path} jest za duży: {size_bytes} B", ""),),
+    "outside_coverage": (
+        (
+            "{source} nie ma danych za cały okres: obejmuje dni od {first} do {last}",
+            "Podaj okres, który produkt obejmuje",
+        ),
+        (
+            "{source} nie ma danych za cały okres: obejmuje dni od {first}",
+            "Podaj okres, który produkt obejmuje",
+        ),
+    ),
+    "embargoed": (
+        (
+            "Rekord {record} jest objęty embargiem w Zenodo; pliki będą dostępne "
+            "{available_from}",
+            "Podaj wcześniejszy okres albo poczekaj do tego dnia",
+        ),
+    ),
+    "invalid_credentials": (
+        (
+            "Dostawca odrzucił poświadczenia",
+            "Sprawdź pliki kluczy; ich miejsca podaje koga config show",
+        ),
+    ),
+    "access_refused": (
+        (
+            "Dostawca odmówił dostępu",
+            "Sprawdź, czy konto przyjęło warunki tego zbioru",
+        ),
+    ),
+    "missing_file": (("Dostawca nie dał pliku", "Spróbuj ponownie później"),),
+    "empty_file": (("Pobrany plik {path} jest pusty", "Uruchom pobieranie ponownie"),),
+    "truncated": (
+        (
+            "Pobrany plik {path} urywa się po {size_bytes} z {expected_bytes} B",
+            "Uruchom pobieranie ponownie",
+        ),
+    ),
+    "unexpected_format": (
+        (
+            "Pobrany plik {path} nie jest w formacie {expected}",
+            "Dostawca zmienił to, co wydaje: zgłoś to razem z poleceniem",
+        ),
+    ),
     "nested_store": (
         (
             "Katalog magazynu {paths} leżałby w magazynie {store} albo wokół niego",
