@@ -185,7 +185,7 @@ def test_load_domain_reports_a_missing_file_as_not_found(tmp_path):
     assert caught.value.details == {
         "option": "domain_file",
         "path": str(tmp_path / "missing.yaml"),
-        "reason": "missing",
+        "reason": "path_missing",
     }
 
 

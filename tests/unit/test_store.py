@@ -34,7 +34,7 @@ def test_store_root_takes_the_option_first(tmp_path):
 
     found = store_root(tmp_path / "option", environ=environ)
 
-    assert (found.path, found.source, found.detail) == (
+    assert (found.path, found.source, found.name) == (
         tmp_path / "option",
         "option",
         "--root",
@@ -49,7 +49,7 @@ def test_store_root_takes_the_environment_before_the_file(tmp_path):
 
     found = store_root(environ=environ)
 
-    assert (found.path, found.source) == (tmp_path / "env", "environment")
+    assert (found.path, found.source) == (tmp_path / "env", "env")
 
 
 def test_store_root_takes_the_file_before_the_data_directory(tmp_path):
@@ -61,7 +61,7 @@ def test_store_root_takes_the_file_before_the_data_directory(tmp_path):
 
     found = store_root(environ=environ)
 
-    assert (found.path, found.source, found.detail) == (
+    assert (found.path, found.source, found.name) == (
         tmp_path / "file",
         "file",
         "[koga] root",

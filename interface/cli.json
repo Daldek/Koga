@@ -12,13 +12,15 @@
             },
             {
               "name": "--check",
+              "negative": "--no-check",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--force",
+              "negative": "--no-force",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--input-file",
@@ -27,6 +29,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -42,22 +45,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -67,13 +77,15 @@
           "options": [
             {
               "name": "--check",
+              "negative": "--no-check",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--force",
+              "negative": "--no-force",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--format",
@@ -87,6 +99,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -102,22 +115,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -132,6 +152,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -147,22 +168,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -182,6 +210,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -197,22 +226,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -222,6 +258,7 @@
           "options": [
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -232,22 +269,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -267,6 +311,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -277,22 +322,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -308,8 +360,9 @@
             },
             {
               "name": "--check",
+              "negative": "--no-check",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--domain-file",
@@ -323,11 +376,13 @@
             },
             {
               "name": "--force",
+              "negative": "--no-force",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -339,11 +394,19 @@
             {
               "name": "--output-dir",
               "required": false,
+              "short": "-o",
+              "type": "string"
+            },
+            {
+              "name": "--product",
+              "required": false,
               "type": "string"
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
@@ -353,13 +416,9 @@
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
-            },
-            {
-              "name": "--source",
-              "required": false,
-              "type": "string"
             },
             {
               "name": "--start",
@@ -368,12 +427,16 @@
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -383,6 +446,7 @@
           "options": [
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -393,22 +457,29 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -423,11 +494,13 @@
             },
             {
               "name": "--allow-writes",
+              "negative": "--no-allow-writes",
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -438,11 +511,14 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -453,12 +529,16 @@
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -474,6 +554,7 @@
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -483,29 +564,36 @@
               "type": "string"
             },
             {
-              "default": 8074,
+              "default": "8074",
               "name": "--port",
               "required": false,
               "type": "string"
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]
@@ -515,11 +603,13 @@
           "options": [
             {
               "name": "--check",
+              "negative": "--no-check",
               "required": false,
-              "type": "string"
+              "type": "boolean"
             },
             {
               "name": "--json",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
@@ -530,7 +620,9 @@
             },
             {
               "name": "--quiet",
+              "negative": null,
               "required": false,
+              "short": "-q",
               "type": "boolean"
             },
             {
@@ -540,17 +632,22 @@
             },
             {
               "name": "--schema",
+              "negative": null,
               "required": false,
               "type": "boolean"
             },
             {
               "name": "--verbose",
+              "negative": null,
               "required": false,
+              "short": "-v",
               "type": "boolean"
             },
             {
               "name": "--version",
+              "negative": null,
               "required": false,
+              "short": "-V",
               "type": "boolean"
             }
           ]

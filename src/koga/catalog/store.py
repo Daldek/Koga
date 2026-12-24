@@ -41,7 +41,7 @@ COMMANDS: Final = (
                 "<data_dir>/koga.",
                 "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, "
                 "potem <data_dir>/koga.",
-                path_role="output",
+                path_role="root",
             ),
             Option(
                 "check",

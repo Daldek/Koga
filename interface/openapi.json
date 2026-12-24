@@ -708,16 +708,6 @@
             },
             "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
-          "404": {
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            },
-            "description": "Not found: Referenced file, resource, station, project or identifier does not exist; an ended job a server no longer keeps (details.reason job_expired)."
-          },
           "429": {
             "content": {
               "application/problem+json": {
@@ -747,7 +737,7 @@
     },
     "/config/show": {
       "get": {
-        "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRules: Read `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.\n\nExample: koga config show",
+        "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.\n\nRules: Read `settings[].source` to see why a value applies. `store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value.\n\nExample: koga config show",
         "operationId": "koga_config_show",
         "responses": {
           "200": {

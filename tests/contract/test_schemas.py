@@ -77,7 +77,7 @@ def test_the_examples_results_follow_their_schemas(
 def test_a_download_its_sidecar_and_the_marker_follow_their_schemas(fake_cds, tmp_path):
     root = tmp_path / "store"
     options = {
-        "source": "era5",
+        "product": "era5",
         "domain_file": str(BALTIC),
         "start": "2023-10-30",
         "end": "2023-11-01",
@@ -98,7 +98,7 @@ def test_plain_files_and_store_init_follow_their_schemas(fake_cds, tmp_path):
     plain = TOOL.run_command(
         "fields download",
         {
-            "source": "era5",
+            "product": "era5",
             "bbox": [14.0, 53.5, 15.0, 54.5],
             "start": "2023-10-01",
             "end": "2023-10-01",

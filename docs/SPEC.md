@@ -25,7 +25,7 @@ given twice, values JSON can hold. Result `koga-domain-validate/1`: `id`, `title
 
 ### 2.2 `fields download`
 
-Input: `source`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
+Input: `product`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
 `domain_file` (at most one; required for ERA5, the one source cut to an area); `root`
 or `output_dir` (at most one); `force`; `check`. The period becomes units: a calendar
 month of the Climate Data Store (CERRA two: analyses and forecasts; GTSM-ERA5 widened
@@ -70,7 +70,8 @@ served by the REST server.
 ### 2.4 The framework's commands
 
 `config show` (settings; `CDSAPI_URL`, `CDSAPI_KEY` and the server's keys, each with its
-`state`, `files`, `source` and `hidden`, never a value; `store` null until Szkarpawa#4)
+`state`, `files`, `source` and `hidden`, never a value; `store`: the root, where
+it comes from, whether it exists and its size)
 and `commands list|schema|guide|batch`.
 
 The REST server listens on `127.0.0.1` and the setting `port`, 8074 by default; its

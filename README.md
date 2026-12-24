@@ -31,7 +31,7 @@ koga --version
 4. Plan a month of ERA5 wind and pressure, offline and without credentials:
 
    ```sh
-   koga fields download --source era5 --domain-file koga-source/configs/baltic.yaml \
+   koga fields download --product era5 --domain-file koga-source/configs/baltic.yaml \
      --start 2023-10-01 --end 2023-10-31 --check
    ```
 

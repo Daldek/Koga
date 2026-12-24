@@ -153,7 +153,7 @@ def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
     Examples
     --------
     >>> import koga
-    >>> koga.validate_command("fields download", source="gtsm")["check"]
+    >>> koga.validate_command("fields download", product="gtsm")["check"]
     False
     """
     from koga.tool import TOOL
@@ -248,8 +248,8 @@ def format_command(
     Examples
     --------
     >>> import koga
-    >>> koga.format_command("fields download", {"source": "gtsm", "check": True})
-    'koga fields download --source gtsm --check'
+    >>> koga.format_command("fields download", {"product": "gtsm", "check": True})
+    'koga fields download --product gtsm --check'
     """
     from koga.tool import TOOL
 
@@ -272,7 +272,7 @@ def parse_command(line: str) -> ParsedCommand:
     Examples
     --------
     >>> import koga
-    >>> koga.parse_command("koga fields download --source gtsm --check").command
+    >>> koga.parse_command("koga fields download --product gtsm --check").command
     'fields download'
     """
     from koga.tool import TOOL

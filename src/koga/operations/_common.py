@@ -1,4 +1,4 @@
-"""Helpers shared by the operations: exclusive options, the allowed root, plans."""
+"""Helpers shared by the operations: the allowed root, plans."""
 
 from __future__ import annotations
 
@@ -6,36 +6,14 @@ import os
 from pathlib import Path
 from typing import Any
 
-from szkarpawa import ForbiddenPathError, InvalidParameterError, call_allowed_dirs
+from szkarpawa import ForbiddenPathError, call_allowed_dirs
 
 from koga.store import StoreRoot
 
-__all__ = ["PLAN_SCHEMA", "allowed_root", "exclusive", "plan_document"]
+__all__ = ["PLAN_SCHEMA", "allowed_root", "plan_document"]
 
 PLAN_SCHEMA = "koga-plan/1"
 """The schema of the plan of a ``check`` run (Szkarpawa's ``<tool>-plan/1``)."""
-
-
-def exclusive(**given: object) -> None:
-    """Refuse two options of which at most one may be given.
-
-    Parameters
-    ----------
-    **given : object
-        The options by name; ``None`` is "not given".
-
-    Raises
-    ------
-    InvalidParameterError
-        ``validation_error`` (``one_of``) naming the options given together.
-    """
-    named = [name for name, value in given.items() if value is not None]
-    if len(named) > 1:
-        raise InvalidParameterError(
-            f"Give at most one of {', '.join(given)}; got {', '.join(named)}",
-            details={"option": named[-1], "reason": "one_of", "given": named},
-            hint=f"Leave out all but one of {', '.join(named)}.",
-        )
 
 
 def allowed_root(found: StoreRoot, *, given: bool) -> None:
@@ -65,8 +43,8 @@ def allowed_root(found: StoreRoot, *, given: bool) -> None:
     path = Path(os.path.realpath(found.path))
     if not any(path.is_relative_to(root) for root in roots):
         raise ForbiddenPathError(
-            f"The store root {found.path} ({found.detail}) lies outside the allowed "
-            "directories",
+            f"The store root {found.path} ({found.name or 'the default'}) lies outside "
+            "the allowed directories",
             details={
                 "option": "root",
                 "path": str(found.path),

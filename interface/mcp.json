@@ -1465,7 +1465,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.\n\nRead `settings[].source` to see why a value applies. `store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2176,7 +2176,7 @@
         "readOnlyHint": true,
         "title": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
       },
-      "description": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)\n\nFetches `source` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.\n\nPlan with check first: it needs no network, credentials or extra. Credentials come from key files only, never from options or environment values.",
+      "description": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)\n\nFetches `product` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.\n\nPlan with check first: it needs no network, credentials or extra. Credentials come from key files only, never from options or environment values.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2185,31 +2185,31 @@
             "check": true,
             "domain_file": "configs/baltic.yaml",
             "end": "2023-10-31",
-            "source": "era5",
+            "product": "era5",
             "start": "2023-10-01"
           },
           {
             "check": true,
             "end": "2023-10-31",
-            "source": "gtsm",
+            "product": "gtsm",
             "start": "2023-10-01"
           },
           {
             "check": true,
             "end": "2017-01-03",
-            "source": "cmems-phy",
+            "product": "cmems-phy",
             "start": "2017-01-01"
           },
           {
             "check": true,
             "end": "1990-12-31",
-            "source": "ehype",
+            "product": "ehype",
             "start": "1990-01-01"
           }
         ],
         "properties": {
           "bbox": {
-            "description": "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); the other sources are served whole. Not with domain_file.",
+            "description": "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); the other products are served whole. Not with domain_file.",
             "items": {
               "type": "number"
             },
@@ -2229,6 +2229,7 @@
           },
           "end": {
             "description": "The last day, YYYY-MM-DD (UTC), included.",
+            "format": "date",
             "minLength": 1,
             "type": "string"
           },
@@ -2244,14 +2245,7 @@
             "x-koga-type": "path",
             "x-koga-writes": true
           },
-          "root": {
-            "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga. Not with output_dir. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
-            "minLength": 1,
-            "type": "string",
-            "x-koga-type": "path",
-            "x-koga-writes": true
-          },
-          "source": {
+          "product": {
             "description": "The field to fetch.",
             "enum": [
               "era5",
@@ -2264,14 +2258,22 @@
             ],
             "type": "string"
           },
+          "root": {
+            "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga. Not with output_dir. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "minLength": 1,
+            "type": "string",
+            "x-koga-type": "path",
+            "x-koga-writes": true
+          },
           "start": {
             "description": "The first day, YYYY-MM-DD (UTC); none for cmems-mdt.",
+            "format": "date",
             "minLength": 1,
             "type": "string"
           }
         },
         "required": [
-          "source"
+          "product"
         ],
         "type": "object"
       },
