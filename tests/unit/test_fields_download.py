@@ -227,7 +227,8 @@ def test_download_as_plain_files_writes_no_sidecar(fake_cds, tmp_path):
     envelope = _run(**ERA5, output_dir=str(out))
 
     assert sorted(path.name for path in out.iterdir()) == [
-        "koga_era5_w14_s53.5_e15_n54.5_2023-10.nc"
+        "PROVENANCE.json",
+        "koga_era5_w14_s53.5_e15_n54.5_2023-10.nc",
     ]
     assert envelope["result"]["files"][0]["status"] == "written"
 

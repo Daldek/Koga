@@ -121,10 +121,10 @@ COMMANDS: Final = (
             Option(
                 "output_dir",
                 "path",
-                "Write plain files into this directory, without sidecars, instead of "
-                "the store.",
-                "Zapisz zwykłe pliki do tego katalogu, bez plików metadanych, zamiast "
-                "do magazynu.",
+                "Write plain files into this directory instead of the store; "
+                "PROVENANCE.json beside them says where each comes from.",
+                "Zapisz zwykłe pliki do tego katalogu zamiast do magazynu; "
+                "PROVENANCE.json obok mówi, skąd pochodzi każdy z nich.",
                 path_role="output",
             ),
             Option(

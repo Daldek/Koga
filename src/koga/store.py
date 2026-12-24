@@ -82,6 +82,7 @@ __all__ = [
     "link_state",
     "link_version",
     "meta_document",
+    "moment_text",
     "publish",
     "read_root",
     "sha256_file",
@@ -391,8 +392,24 @@ def read_root(root: Path) -> bool:
     return (root / REPLICA).is_file()
 
 
-def _moment(value: dt.datetime) -> str:
-    """Return a moment as Nogat writes it (DAT-3.1): RFC 3339 in UTC with ``Z``."""
+def moment_text(value: dt.datetime) -> str:
+    """Return a moment as Nogat writes it (DAT-3.1): RFC 3339 in UTC with ``Z``.
+
+    Parameters
+    ----------
+    value : datetime.datetime
+        An aware moment.
+
+    Returns
+    -------
+    str
+        The text.
+
+    Examples
+    --------
+    >>> moment_text(dt.datetime.fromisoformat("2026-12-24T11:15:00+01:00"))
+    '2026-12-24T10:15:00Z'
+    """
     return value.astimezone(dt.UTC).isoformat().removesuffix("+00:00") + "Z"
 
 
@@ -435,7 +452,7 @@ def write_marker(root: Path, *, version: str) -> Path:
         {
             "schema": STORE_SCHEMA,
             "tool": "koga",
-            "created_at": _moment(dt.datetime.now(dt.UTC)),
+            "created_at": moment_text(dt.datetime.now(dt.UTC)),
             "producer_version": version,
             "layout": list(LAYOUT),
         },
@@ -591,7 +608,7 @@ def meta_document(
         "provider": provider,
         "size_bytes": size_bytes,
         "sha256": sha256,
-        "downloaded_at": _moment(downloaded_at),
+        "downloaded_at": moment_text(downloaded_at),
         "license": dict(license),
         "attribution": list(attribution),
         "request": dict(request),

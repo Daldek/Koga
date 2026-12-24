@@ -15,7 +15,8 @@ from szkarpawa.schemas import vocabulary
 from koga import __version__
 from koga.fields import fetchers
 from koga.fields.sources import SOURCES, credit_lines
-from koga.store import MARKER, REPLICA
+from koga.provenance import PROVENANCE_FILE
+from koga.store import MARKER, REPLICA, sha256_file
 from koga.tool import TOOL
 from tests.conftest import NETCDF, http_error
 
@@ -133,6 +134,62 @@ class TestTheLines:
         envelope = TOOL.run_command("fields download", options).to_dict()
 
         assert envelope["attribution"] == [CMEMS]
+
+
+class TestPlainFiles:
+    @staticmethod
+    def _plain(out: Path, **options: Any) -> dict[str, Any]:
+        call = {"output_dir": str(out), **options}
+        return TOOL.run_command("fields download", call).to_dict()
+
+    def test_each_has_its_origin_beside_it(self, fake_http, tmp_path):
+        out = tmp_path / "out"
+
+        envelope = self._plain(out, **PHY)
+
+        document = json.loads((out / PROVENANCE_FILE).read_text("utf-8"))
+        names = [unit["file"] for unit in envelope["result"]["units"]]
+        assert document["schema"] == "nogat-provenance/1"
+        assert sorted(document["files"]) == sorted(names)
+        block = document["files"][names[0]]
+        [origin] = block["inputs"]
+        assert block["producer"] == {"tool": "koga", "version": __version__}
+        assert block["attribution"] == [CMEMS]
+        assert (origin["provider"], origin["dataset"]) == (
+            "CMEMS",
+            "eu.cmems.bal_phy_reanalysis_daily",
+        )
+        assert origin["sha256"] == sha256_file(out / names[0])[0]
+        assert origin["downloaded_at"].endswith("Z")
+        written = [Path(item["path"]).name for item in envelope["result"]["files"]]
+        assert written == [*names, PROVENANCE_FILE]
+
+    def test_the_entries_of_other_files_stay(self, fake_http, fake_cds, tmp_path):
+        out = tmp_path / "out"
+        out.mkdir()
+        block = {"producer": {"tool": "oceanolog", "version": "0.5.0"}, "inputs": []}
+        document = {"schema": "nogat-provenance/1", "files": {"msl.csv": block}}
+        (out / PROVENANCE_FILE).write_text(json.dumps(document), encoding="utf-8")
+
+        self._plain(out, **ERA5)
+        self._plain(out, **PHY)
+
+        files = json.loads((out / PROVENANCE_FILE).read_text("utf-8"))["files"]
+        assert files["msl.csv"] == block
+        assert len(files) == 4
+
+    def test_a_file_of_another_kind_is_a_conflict_before_any_request(
+        self, fake_http, tmp_path
+    ):
+        (tmp_path / PROVENANCE_FILE).write_text("[]", encoding="utf-8")
+        call = {**PHY, "output_dir": str(tmp_path)}
+
+        error = _refused("fields download", **call)
+        plan = TOOL.check_command("fields download", call).to_dict()["result"]
+
+        assert (error.code, error.details["reason"]) == ("conflict", "output_exists")
+        assert plan["targets"][-1]["action"] == "conflict"
+        assert fake_http.calls == []
 
 
 class TestTheCurrentVersion:
