@@ -26,14 +26,52 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   (v3.1.8 for 1961–2019, FLOWS2C-EH for 2000–2024 once its embargo ends on
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
-  credentials from the environment only, no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
+  no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
+- The settings `port`, `hosts` and `job_limit` of `koga server`, and the keys of its
+  clients (Nogat AGI-6.13): `keys/koga-front.key` or the file `KOGA_FRONT_KEY_FILE`
+  names.
+- Szkarpawa's contract suite runs on Koga (`tests/contract/test_tool_contract.py`):
+  the error of every command on the command line (Nogat ERR-3), the MCP server and the
+  OpenAPI document against the catalog (AGI-5.13, AGI-6.6), the library (AGI-7.1)
+  and the server against Tuga's conformance suite (AGI-6.13).
 
 ### Changed
 
+- Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
+  Szkarpawa after 0.6.0. A page of `commands schema` ends before 20,000 characters.
+- **Breaking:** the credentials of the Climate Data Store come from key files (Nogat
+  DEV-13.1, DEV-18.4): `~/.config/nogat/keys/koga-cdsapi-url.key` and
+  `koga-cdsapi-key.key`, each without its file from the one `CDSAPI_URL_FILE` or
+  `CDSAPI_KEY_FILE` names. `CDSAPI_URL` or `CDSAPI_KEY` set in the environment stops
+  `fields download` and its `--check` (`validation_error`, reason
+  `credential_in_environment`): move each value to its file and unset the variable. A
+  key file that is unreadable, open to every account or writable by its group, empty or
+  of several values is an error, never a missing credential, and so is a `*_FILE`
+  variable that is set and blank ([USAGE](docs/USAGE.md#2-fields)).
+- The plan of `fields download` gives the `files` each credential is read from;
+  `config show` gives each one's `state`, `files`, `source` and `hidden` (Nogat
+  DEV-18.6).
+- **`koga server` listens on `127.0.0.1:8074`**, the port Nogat's registry gives Koga
+  (HUB-2.10), instead of 8070, which is Hydrolog's. To do: open the new address, or keep
+  the old one with `--port`, `KOGA_PORT` or `port` in `[koga]`.
+- **The run key of the server comes from a file only** (Nogat DEV-13.1). To do: move it
+  to `~/.config/nogat/keys/koga-api.key`, mode `0600`, or to the file
+  `KOGA_API_KEY_FILE` names, and unset `KOGA_API_KEY`, which now stops the server and
+  `config show`; a blank `KOGA_API_KEY_FILE` stops them too.
+- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+  change: it answers `403` for a host that is not `localhost`, a loopback address,
+  `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
+  `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
+  or the address behind `--host 0.0.0.0` in `hosts`; raise `request_limit` for a client
+  that sends more.
+- Install commands are exact (Nogat REL-5.1): the plan and the hint of a missing extra
+  give the Git address with the release tag of the running version, or with the installed
+  commit of a development version (`uv sync --all-extras` in a checkout); the README, the
+  usage guide, `AGENTS.md` and `llms.txt` name a commit instead of the branch `develop`.
+  `tests/contract/test_install_commands.py` reads every install command.
 - The working documents (progress note, plans) are kept outside the repository and the
   documentation is neutral (Nogat ECO-116, DOC-1.9): the examples name the store
-  `/srv/data/koga` and the credentials file `~/.config/koga/cds.env`, as does the hint of
-  a missing CDS credential.
+  `/srv/data/koga`.

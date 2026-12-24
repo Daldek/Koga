@@ -51,8 +51,8 @@ TEXTS: Final[Mapping[str, tuple[str, str]]] = {
     ),
     "needs": ("pobranie wymaga", "a run needs"),
     "credentials": (
-        "zmiennych środowiska {names}",
-        "the environment variables {names}",
+        "plików z poświadczeniami {names}",
+        "the credential files {names}",
     ),
     "extra": ("dodatku {extra}: {install}", "the extra {extra}: {install}"),
     "root_refused": ("katalog magazynu odrzucony", "store root refused"),
@@ -204,7 +204,7 @@ def _plan(result: Mapping[str, Any], lang: str) -> list[str]:
         size = human_size(int(result.get("estimated_size_bytes", 0)), lang)
         lines.append(f"  {text('total', lang, count=len(fetched), size=size)}")
         missing = [
-            entry["name"]
+            f"{entry['name']} ({', '.join(entry['files'])})"
             for entry in result.get("credentials", [])
             if not entry["present"]
         ]

@@ -31,8 +31,11 @@ Phase F0 (ADR-001). User documentation:
   No copyleft library in the code (decided 2026-12-10): no `dfm_tools`, no
   `hydromt_sfincs`, no `copernicusmarine` (EUPL-1.2); Copernicus Marine's native
   files and Zenodo are read over HTTPS with the standard library (ADR-001, erratum 1).
-- Credentials from the environment only (DEV-18.4), never logged or echoed; never
-  read or create a file with keys.
+- The CDS credentials come from key files only (`szkarpawa.credential`, DEV-13.1,
+  DEV-18.4): `<config>/nogat/keys/koga-cdsapi-url.key` and `koga-cdsapi-key.key`, then
+  the files `CDSAPI_URL_FILE` and `CDSAPI_KEY_FILE` name; `CDSAPI_URL` or `CDSAPI_KEY`
+  set in the environment stops the command. Never log or echo a value; never open or
+  create the user's key files (tests write their own under `tmp_path`).
 - No real download in tests (DEV-10.2): the clients are the fakes of `tests/conftest.py`.
 - Documentation is English; Polish only in user output.
 
@@ -43,6 +46,7 @@ uv venv --python 3.12 && uv sync --locked --all-extras   # .venv (DEV-6.2, DEV-6
 scripts/gate.sh                      # ruff format, ruff check, mypy, pytest + coverage, commits
 uv run pytest tests/unit -q          # a part of the tests
 uv run koga --help                   # the CLI
+uv run koga server                   # the REST server /api/v1 on 127.0.0.1:8074 (extra [server])
 uv run koga fields download --source era5 --domain-file configs/baltic.yaml \
   --start 2023-10-01 --end 2023-10-31 --check     # a plan, offline
 # regenerate the guides after changing the catalog, src/koga/guide.py or the templates:
@@ -64,6 +68,7 @@ src/koga/
 ├── operations/     # one function per command; _common.py
 ├── domain.py       # koga-domain/1: YAML, JSON Schema, rules beyond it
 ├── store.py        # root (DEV-19.2), marker, inspection, staging, versions, sidecars
+├── _install.py     # the exact install command of an extra (hints)
 ├── fields/         # sources.py (seven sources), planning.py (units, sizes), fetchers.py
 ├── _render.py      # human output of Koga's documents (pl, en)
 ├── guide.py, _data/agents/        # the guide's texts and templates

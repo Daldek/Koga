@@ -1,19 +1,43 @@
 {
   "keys": {
     "CDSAPI_KEY": {
+      "files": [
+        "keys/koga-cdsapi-key.key",
+        "CDSAPI_KEY_FILE"
+      ],
       "secret": true
     },
     "CDSAPI_URL": {
+      "files": [
+        "keys/koga-cdsapi-url.key",
+        "CDSAPI_URL_FILE"
+      ],
       "secret": true
     },
     "KOGA_API_KEY": {
+      "files": [
+        "keys/koga-api.key",
+        "KOGA_API_KEY_FILE"
+      ],
       "secret": true
     },
-    "KOGA_API_KEY_FILE": {
+    "KOGA_FRONT_KEY": {
+      "files": [
+        "keys/koga-front.key",
+        "KOGA_FRONT_KEY_FILE"
+      ],
       "secret": true
     },
     "data_dir": {
       "default": "<data_dir>",
+      "secret": false
+    },
+    "hosts": {
+      "default": "",
+      "secret": false
+    },
+    "job_limit": {
+      "default": 2,
       "secret": false
     },
     "lang": {
@@ -24,12 +48,16 @@
       "default": "warning",
       "secret": false
     },
+    "port": {
+      "default": 8074,
+      "secret": false
+    },
     "request_limit": {
-      "default": "300",
+      "default": 300,
       "secret": false
     },
     "request_window": {
-      "default": "60",
+      "default": 60,
       "secret": false
     },
     "state_dir": {

@@ -14,15 +14,15 @@ Use it to check a domain and to plan and fetch the fields of a period. Times are
 
 ## Install
 
-Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
+Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@d34da08cfc5b102cd033558175054d8c9c981707"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
 
 ## Interfaces
 
 - Python: `koga.run_command("fields download", source="era5", domain_file="/srv/data/koga/baltic.yaml", start="2023-10-01", end="2023-10-31", check=true)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema`, `format_command` and `parse_command` of `koga`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `koga.SzkarpawaError` subclasses (`code`, `hint`, `details`).
 - CLI: `koga <group> <verb> --option value --json`, e.g. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--bbox 14,53.9,15,54.5`), objects JSON text. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `koga mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]`. `--allow-dir` can be repeated; without `--allow-writes` every download is a plan. A tool is named like the `operation_id`, its arguments are the options.
-- REST: `koga server [--host HOST] [--port PORT]`: `GET|POST /api/v1/<group>/<verb>`, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path and does not serve `fields download` or `store init`; give `domain validate` its `config` inline.
-- Settings: `koga config show` prints each setting with its source and whether each credential is set.
+- REST: `koga server [--host HOST] [--port PORT]` (127.0.0.1:8074): `GET|POST /api/v1/<group>/<verb>`, `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json`. The server takes no file path and does not serve `fields download` or `store init`; give `domain validate` its `config` inline.
+- Settings: `koga config show` prints each setting with its source and which file each credential comes from, never its value; a plan of `fields download` says whether the credentials of its source are there and which files they are read from.
 
 ## Workflow rules
 
@@ -32,7 +32,7 @@ Rules:
 
 1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
 2. **Plan before you fetch:** `fields download` with `check` is offline and lists each file, its request and estimated size, and the credentials and extra the run still needs; a month of GTSM-ERA5 is over a gigabyte, a day of the wave hindcast's native files about 210 MB.
-3. **Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for the Climate Data Store; Copernicus Marine's public files and E-HYPE on Zenodo need none. Never put a key in options or files of a call.
+3. **Credentials from key files only:** the Climate Data Store needs the user's koga-cdsapi-url.key and koga-cdsapi-key.key (`credentials[].files` of a plan); Copernicus Marine's public files and E-HYPE on Zenodo need none. Never put a key in options, files of a call or the environment, and never open a key file.
 4. **Conventions:** times are UTC; positions are longitude and latitude in degrees (EPSG:4326); a level names its datum and epoch.
 5. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the call as `hint` says and call again; never present an error as a result.
 6. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and a default store root outside them.
@@ -61,7 +61,7 @@ Errors are `koga-error/1` documents (`schema`, `code`, `title`, `message`, `hint
 | `missing_dependency` | 6 | extra cds missing: install it (`hint`) |
 | `data_error` | 7 | malformed file: see `details.path`, `details.errors` |
 | `store_unavailable` | 8 | a root without its marker: `koga store init` (`hint`) |
-| `io_error` | 9 | output cannot be written: check `details.path` |
+| `io_error` | 9 | output not written or key file unusable: check `details.path` |
 | `forbidden` | 12 | credentials missing or refused, or a path outside allowed dirs |
 | `calculation_error` | 13 | valid input, no result: change the data |
 | `no_data` | 14 | period or area outside the source: see `details.reason` |
@@ -95,7 +95,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's repository): its extent, open boundaries, meshes, datum and output points.
 1. `koga domain validate --config-file /srv/data/koga/baltic.yaml` - the configuration as read with its `sha256`, or every problem in `details.errors`.
 ### 2. Plan the forcing of a month, then fetch it
-ERA5's wind and pressure over the domain's extent, a file per month; the run, without check, needs CDSAPI_URL, CDSAPI_KEY and the extra cds.
+ERA5's wind and pressure over the domain's extent, a file per month; the run, without check, needs the key files of CDSAPI_URL and CDSAPI_KEY and the extra cds.
 1. `koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file /srv/data/koga/baltic.yaml --check` - each file with its request and estimated size (`units`, `estimated_size_bytes`) and what the run needs (`credentials`, `dependency`).
 ### 3. Plan the boundary levels of GTSM-ERA5
 GTSM-ERA5 is served by whole months at every output location (about 44,734 points worldwide), so a month is large; the baseline and the Skagerrak boundary read it.
@@ -107,7 +107,7 @@ The store root comes from KOGA_ROOT, `[koga] root` of nogat.toml or `<data_dir>/
 ## Things not to do
 
 - Do not fetch without planning: a month of GTSM-ERA5 at 10 minutes is over a gigabyte, a CERRA month about 10 GB and a day of the wave hindcast's native files about 210 MB; read `estimated_size_bytes` first.
-- Do not put credentials in options, files or logs, and do not read or write `~/.cdsapirc`: Koga reads the environment only (a run gets it from `systemd-run -p EnvironmentFile=$HOME/.config/koga/cds.env`).
+- Do not put credentials in options, files of a call, logs or the environment (`CDSAPI_URL` or `CDSAPI_KEY` set there stops the command), and do not open the user's key files or `~/.cdsapirc`: Koga reads `~/.config/nogat/keys/koga-cdsapi-url.key` and `koga-cdsapi-key.key` itself.
 - Do not mix water levels on different datums: GTSM-ERA5 refers to the mean sea level of 1986-2005, a tide gauge to its national datum.
 - Do not repeat a call unchanged after `validation_error`, `data_error` or `no_data`, and do not parse `message` or `hint`: decide by `code`, `details.option`, `details.reason` or the exit code.
 

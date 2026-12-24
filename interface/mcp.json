@@ -1138,7 +1138,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
@@ -1465,7 +1465,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2176,7 +2176,7 @@
         "readOnlyHint": true,
         "title": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
       },
-      "description": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)\n\nFetches `source` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.\n\nPlan with check first: it needs no network, credentials or extra. Credentials come from the environment only, never from options.",
+      "description": "Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)\n\nFetches `source` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.\n\nPlan with check first: it needs no network, credentials or extra. Credentials come from key files only, never from options or environment values.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

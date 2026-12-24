@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import Tool
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP, Tool
 
 from koga import __version__
 from koga._render import RENDERERS
@@ -48,12 +47,13 @@ TOOL: Final = Tool(
     ),
     notices=NOTICES,
     credentials=CREDENTIALS["cds"],
+    port=8074,
     guide=GUIDE,
     renderers=RENDERERS,
     mcp_instructions=(
         "Koga fetches the model fields of a sea into its store: ERA5, CERRA and "
-        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials CDSAPI_URL and "
-        "CDSAPI_KEY, from the environment only), the native files of Copernicus "
+        "GTSM-ERA5 from the Copernicus Climate Data Store (credentials from the user's "
+        "key files, never from a call), the native files of Copernicus "
         "Marine's Baltic reanalyses from its public bucket and SMHI's E-HYPE from "
         "Zenodo (no credentials). A domain is a koga-domain/1 YAML file. Plan every "
         "download with check first: it is offline and gives each file's request and "

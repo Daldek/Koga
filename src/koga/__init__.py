@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from szkarpawa.exceptions import (
+from szkarpawa import (
     ERROR_CODES,
     CalculationError,
     ConflictError,

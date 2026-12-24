@@ -44,9 +44,11 @@ GUIDE: Final = Guide(
         "offline and lists each file, its request and estimated size, and the "
         "credentials and extra the run still needs; a month of GTSM-ERA5 is over a "
         "gigabyte, a day of the wave hindcast's native files about 210 MB.",
-        "**Credentials from the environment only:** CDSAPI_URL and CDSAPI_KEY for "
-        "the Climate Data Store; Copernicus Marine's public files and E-HYPE on "
-        "Zenodo need none. Never put a key in options or files of a call.",
+        "**Credentials from key files only:** the Climate Data Store needs the user's "
+        "koga-cdsapi-url.key and koga-cdsapi-key.key (`credentials[].files` of a "
+        "plan); Copernicus Marine's public files and E-HYPE on Zenodo need none. "
+        "Never put a key in options, files of a call or the environment, and never "
+        "open a key file.",
         "**Conventions:** times are UTC; positions are longitude and latitude in "
         "degrees (EPSG:4326); a level names its datum and epoch.",
         "**Errors by code:** decide by `code`, `details.option` and `details.reason` "
@@ -65,7 +67,7 @@ GUIDE: Final = Guide(
         "missing_dependency": "extra cds missing: install it (`hint`)",
         "data_error": "malformed file: see `details.path`, `details.errors`",
         "store_unavailable": "a root without its marker: `koga store init` (`hint`)",
-        "io_error": "output cannot be written: check `details.path`",
+        "io_error": "output not written or key file unusable: check `details.path`",
         "forbidden": "credentials missing or refused, or a path outside allowed dirs",
         "calculation_error": "valid input, no result: change the data",
         "no_data": "period or area outside the source: see `details.reason`",
@@ -98,7 +100,8 @@ GUIDE: Final = Guide(
         Flow(
             "Plan the forcing of a month, then fetch it",
             "ERA5's wind and pressure over the domain's extent, a file per month; "
-            "the run, without check, needs CDSAPI_URL, CDSAPI_KEY and the extra cds.",
+            "the run, without check, needs the key files of CDSAPI_URL and CDSAPI_KEY "
+            "and the extra cds.",
             (
                 Step(
                     "each file with its request and estimated size (`units`, "

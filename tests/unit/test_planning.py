@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 
 import pytest
-from szkarpawa.exceptions import InvalidParameterError, SzkarpawaError
+from szkarpawa import InvalidParameterError, SzkarpawaError
 
 from koga.fields.planning import Area, parse_day, plan_units
 from koga.fields.sources import SOURCES
