@@ -3,7 +3,7 @@
 Koga is the model of a sea on Hydraulik's engines, the Baltic first: the configuration
 of a domain, the model fields it fetches into its own store and, later, its models,
 runs, reports and boundary exports. Profile `tool` (DEV-1.1), on the framework
-Szkarpawa (pinned by its tag `v0.4.0`): Koga declares `koga.tool.TOOL` and Szkarpawa
+Szkarpawa (pinned by its tag `v0.6.0`): Koga declares `koga.tool.TOOL` and Szkarpawa
 makes its Python API, CLI (`koga`), MCP server and REST server and the agent guides.
 Phase F0 (ADR-001). User documentation:
 [README.md](README.md). Nogat standard 1.8:

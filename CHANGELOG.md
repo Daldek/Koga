@@ -10,7 +10,7 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
 
-- Koga on Szkarpawa `v0.5.0`: the CLI `koga`, the Python API (`run_command` and the
+- Koga on Szkarpawa `v0.6.0`: the CLI `koga`, the Python API (`run_command` and the
   others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
 - `interface/`, the snapshot of Koga's public interfaces (Nogat AGI-4.5): its catalog,
   command line, MCP tools, OpenAPI and routes, library, configuration defaults and
