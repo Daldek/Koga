@@ -54,8 +54,11 @@ typical size, a record's file size (unknown for FLOWS2C-EH until it opens).
   current version is `data_error` (`broken_version`), which `force` mends; each fetched file is checked (NetCDF or ZIP),
   hashed, given a `koga-meta/1` sidecar and published as a version; status `new` or
   `unchanged`. Result `koga-fields-download/1`.
-- Plain mode: files flat in `output_dir`, no sidecars; `output_exists` without `force`,
-  `output_in_store` for a directory in any store, both before any request.
+- Plain mode: files flat in `output_dir`, with `PROVENANCE.json` (`nogat-provenance/1`,
+  Nogat DAT-7.1) in place of sidecars: of each file its producer, dataset, request,
+  moment of download, SHA-256 and the provider's lines. The entries of other files in it
+  are kept. `output_exists` without `force`, `output_in_store` for a directory in any
+  store, both before any request.
 
 Errors: `validation_error`, `not_found`, `conflict`, `forbidden`
 (`missing_credentials`, `invalid_credentials`, `access_refused`, a default root outside

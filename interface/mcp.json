@@ -2237,7 +2237,7 @@
             "type": "boolean"
           },
           "output_dir": {
-            "description": "Write plain files into this directory, without sidecars, instead of the store. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "description": "Write plain files into this directory instead of the store; PROVENANCE.json beside them says where each comes from. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
             "minLength": 1,
             "type": "string",
             "x-koga-type": "path",

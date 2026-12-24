@@ -19,6 +19,7 @@ from szkarpawa import (
     cite,
     conflict_error,
     plan_directory,
+    plan_outputs,
     report_progress,
     staging_directory,
 )
@@ -38,6 +39,7 @@ from koga.fields.fetchers import (
 from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
 from koga.fields.sources import SOURCES, FieldSource, Record, credit_lines
 from koga.operations._common import allowed_root, plan_document
+from koga.provenance import PROVENANCE_FILE, add_entry, entries
 from koga.store import (
     Published,
     StoreRoot,
@@ -48,6 +50,7 @@ from koga.store import (
     link_state,
     link_version,
     meta_document,
+    moment_text,
     publish,
     sha256_file,
     staging,
@@ -224,6 +227,25 @@ def _cite(call: _Call, days: Mapping[Unit, dt.date]) -> None:
         cite(credit_lines(owner.credits, downloaded))
 
 
+def _block(call: _Call, unit: Unit, path: Path, now: dt.datetime) -> dict[str, Any]:
+    """Return what ``PROVENANCE.json`` says of a plain file (Nogat DAT-7.1)."""
+    record = unit.record
+    owner = call.source if record is None else record
+    return {
+        "producer": {"tool": "koga", "version": __version__},
+        "inputs": [
+            {
+                "provider": call.source.provider,
+                "dataset": owner.dataset,
+                "downloaded_at": moment_text(now),
+                "sha256": sha256_file(path)[0],
+                "request": unit.request,
+            }
+        ],
+        "attribution": credit_lines(owner.credits, [now.date()]),
+    }
+
+
 def _store(
     call: _Call, root: str | None, *, force: bool, check: bool
 ) -> OperationOutput:
@@ -351,10 +373,18 @@ def _store(
 
 
 def _plain_plan(directory: Path, names: list[str], *, force: bool) -> OutputPlan:
-    """Plan the plain files; a directory in any store refuses them all (DEV-19.11)."""
+    """Plan the plain files; a directory in any store refuses them all (DEV-19.11).
+
+    The ``PROVENANCE.json`` beside them comes last. One that holds the entries of other
+    files is added to; only a file of another kind needs ``force``.
+    """
     planned = plan_directory("output_dir", directory, names, force=force)
     if store_around(directory) is None:
-        return planned
+        beside = directory / PROVENANCE_FILE
+        joined = plan_outputs(
+            {"output_dir": beside}, force=force or entries(beside) is not None
+        )
+        return OutputPlan((*planned.targets, *joined.targets))
     return OutputPlan(
         tuple(
             type(item)(item.option, item.path, "conflict", "output_in_store")
@@ -413,6 +443,8 @@ def _plain(
     require_dependency(spec.service)
     secrets = require_credentials(spec.service)
     written: list[Path] = []
+    days: dict[Unit, dt.date] = {}
+    beside = directory / PROVENANCE_FILE
     try:
         with staging_directory(directory, "koga") as stage:
             for done, unit in enumerate(plan.units, start=1):
@@ -420,9 +452,13 @@ def _plain(
                 staged = stage / unit.name
                 fetch(unit, staged, secrets)
                 verify_container(staged, Path(unit.name).suffix)
+                now = dt.datetime.now(dt.UTC)
+                block = _block(call, unit, staged, now)
                 target = directory / unit.name
                 os.replace(staged, target)
+                add_entry(beside, unit.name, block)
                 written.append(target)
+                days[unit] = now.date()
     except OSError as exc:
         raise _io_error(exc, directory) from exc
     document = {
@@ -433,9 +469,12 @@ def _plain(
         ],
         "estimated_size_bytes": plan.estimated_size_bytes,
     }
-    _cite(call, dict.fromkeys(plan.units, dt.datetime.now(dt.UTC).date()))
+    _cite(call, days)
     return OperationOutput(
-        document, call.notices, files=written, replaced=list(planned.replaced)
+        document,
+        call.notices,
+        files=[*written, beside],
+        replaced=list(planned.replaced),
     )
 
 
