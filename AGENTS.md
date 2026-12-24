@@ -79,6 +79,7 @@ One line per command: name, `operation_id`, summary.
 - `fields download` (`koga_fields_download`): Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)
 ### store: Koga's store
 - `store init` (`koga_store_init`): Make a directory Koga's store: check it and write koga-store.json
+- `store versions` (`koga_store_versions`): Name the current version of every file in Koga's store
 ### config: Effective settings
 - `config show` (`koga_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide

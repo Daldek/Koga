@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
@@ -54,6 +54,7 @@ __all__ = [
     "Part",
     "Record",
     "RecordFile",
+    "credit_lines",
 ]
 
 S3_BASE: Final = "https://s3.waw3-1.cloudferro.com"
@@ -68,6 +69,58 @@ _CC_BY: Final = "https://creativecommons.org/licenses/by/4.0/"
 _CMEMS_TERMS: Final = (
     "https://marine.copernicus.eu/user-corner/service-commitments-and-licence"
 )
+
+
+_MONTHS: Final = (
+    *("JAN", "FEB", "MAR", "APR", "MAY", "JUN"),
+    *("JUL", "AUG", "SEP", "OCT", "NOV", "DEC"),
+)
+_CREDIT_CMEMS: Final = (
+    "Generated using E.U. Copernicus Marine Service Information; https://doi.org/{doi}"
+)
+_CREDIT_C3S: Final = (
+    "Contains modified Copernicus Climate Change Service information {{years}}. "
+    "Neither the European Commission nor ECMWF is responsible for any use that may be "
+    "made of the Copernicus information or data it contains"
+)
+_CREDIT_CDS: Final = (
+    "Źródło danych: {citation} (Accessed on {{accessed}}), licencja CC BY 4.0 "
+    f"({_CC_BY})"
+)
+_CREDIT_SMHI: Final = (
+    "Źródło danych: {citation}, Sveriges meteorologiska och hydrologiska institut "
+    f"(SMHI), licencja CC BY 4.0 ({_CC_BY})"
+)
+
+
+def credit_lines(credits: tuple[str, ...], days: Collection[dt.date]) -> list[str]:
+    """Return the lines a provider requires with files downloaded on ``days``.
+
+    Parameters
+    ----------
+    credits : tuple of str
+        The lines of a source or a record (:attr:`FieldSource.credits`), with
+        ``{years}`` and ``{accessed}`` for the days of the download.
+    days : collection of datetime.date
+        The days in UTC, at least one.
+
+    Returns
+    -------
+    list of str
+        The lines OM, CS and CD, or EH, of Nogat DEV §20.
+
+    Examples
+    --------
+    >>> days = [dt.date(2026, 12, 10), dt.date(2027, 1, 2)]
+    >>> credit_lines(("{years}", "{accessed}"), days)
+    ['2026–2027', '10-DEC-2026 – 02-JAN-2027']
+    """
+    ends = sorted({min(days), max(days)})
+    years = "–".join(str(year) for year in sorted({day.year for day in ends}))
+    accessed = " – ".join(
+        f"{day.day:02d}-{_MONTHS[day.month - 1]}-{day.year}" for day in ends
+    )
+    return [line.format(years=years, accessed=accessed) for line in credits]
 
 
 @dataclass(frozen=True)
@@ -246,6 +299,8 @@ class Record:
         open record.
     citation : str
         The citation its licence asks for.
+    credits : tuple of str
+        The line a product with its data carries (EH of Nogat DEV §20).
     files : tuple of RecordFile
         The files Koga fetches.
     """
@@ -259,6 +314,7 @@ class Record:
     last_day: dt.date
     available_from: dt.date | None
     citation: str
+    credits: tuple[str, ...]
     files: tuple[RecordFile, ...]
 
     @property
@@ -301,6 +357,9 @@ class FieldSource:
         The DOI of the dataset or product.
     licence : Licence
         Its licence (a record's own for a source served by records).
+    credits : tuple of str
+        The lines a product with its data carries (Nogat DEV §20), for
+        :func:`credit_lines`; a record's own for a source served by records.
     variables : tuple of str
         The variables Koga uses, in the provider's names.
     parts : tuple of Part
@@ -336,6 +395,7 @@ class FieldSource:
     provider_title: str
     doi: str
     licence: Licence
+    credits: tuple[str, ...]
     variables: tuple[str, ...]
     parts: tuple[Part, ...]
     first_day: dt.date | None
@@ -379,8 +439,17 @@ def _cmems(doi: str) -> Licence:
     )
 
 
+def _c3s_credits(citation: str) -> tuple[str, ...]:
+    return (_CREDIT_C3S.format(), _CREDIT_CDS.format(citation=citation))
+
+
+def _cmems_credits(doi: str) -> tuple[str, ...]:
+    return (_CREDIT_CMEMS.format(doi=doi),)
+
+
 _HOURS: Final = tuple(f"{hour:02d}:00" for hour in range(24))
 _CYCLES: Final = tuple(f"{hour:02d}:00" for hour in range(0, 24, 3))
+_CDS: Final = "Copernicus Climate Change Service (C3S) Climate Data Store (CDS)"
 _ERA5_TITLE: Final = "ERA5 hourly data on single levels from 1940 to present"
 _CERRA_TITLE: Final = (
     "CERRA sub-daily regional reanalysis data for Europe on single levels from 1984 to "
@@ -412,6 +481,16 @@ _V318: Final = Record(
         "1961 to 2019 and adapted to NEMO-SCOBI (Version 0.1) [Data set]. Zenodo. "
         "https://doi.org/10.5281/zenodo.10185658"
     ),
+    credits=(
+        _CREDIT_SMHI.format(
+            citation=(
+                "Ruvalcaba Baroni, I. (2024): Daily runoff and nutrient loads for the "
+                "North Sea and the Baltic Sea based on modelling and observations for "
+                "the period 1961 to 2019 and adapted to NEMO-SCOBI (0.1). Zenodo, "
+                "DOI: 10.5281/zenodo.10185658"
+            )
+        ),
+    ),
     files=(
         RecordFile("runoff-loads", "zip_eypeDecVar.zip", ".zip", 902_198_171),
         RecordFile("nemo-nordic-grid", "area_NEMO-Nordic.nc", ".nc", 2_590_772),
@@ -435,6 +514,16 @@ _FLOWS2C: Final = Record(
         "flows and water temperature at Europe's coastal outlets (Version 4.3.2) "
         "[Data set]. Zenodo. https://doi.org/10.5281/zenodo.21874531"
     ),
+    credits=(
+        _CREDIT_SMHI.format(
+            citation=(
+                "Terskii, P., Bartosova, A., Du, Y., Pechlivanidis, I. (2026): "
+                "FLOWS2C-EH: E-HYPE (v4.3.2) dataset 2000-2024 - daily river water, "
+                "nutrient, sediment flows and water temperature at Europe's coastal "
+                "outlets (4.3.2). Zenodo, DOI: 10.5281/zenodo.21874531"
+            )
+        ),
+    ),
     files=(RecordFile("all-files", None, ".zip", None),),
 )
 
@@ -452,6 +541,12 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title=_ERA5_TITLE,
             doi="10.24381/cds.adbb2d47",
             licence=_c3s(_ERA5_TITLE, "10.24381/cds.adbb2d47"),
+            credits=_c3s_credits(
+                "Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., "
+                "Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., "
+                "Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J-N. (2023): "
+                f"{_ERA5_TITLE}. {_CDS}, DOI: 10.24381/cds.adbb2d47"
+            ),
             variables=(
                 "10m_u_component_of_wind",
                 "10m_v_component_of_wind",
@@ -476,6 +571,13 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title=_CERRA_TITLE,
             doi="10.24381/cds.622a565a",
             licence=_c3s(_CERRA_TITLE, "10.24381/cds.622a565a"),
+            credits=_c3s_credits(
+                "Schimanke S., Ridal M., Le Moigne P., Berggren L., Undén P., "
+                "Randriamampianina R., Andrea U., Bazile E., Bertelsen A., Brousseau "
+                "P., Dahlgren P., Edvinsson L., El Said A., Glinton M., Hopsch S., "
+                "Isaksson L., Mladek R., Olsson E., Verrelle A., Wang Z.Q., (2021): "
+                f"{_CERRA_TITLE}. {_CDS}, DOI: 10.24381/cds.622a565a"
+            ),
             variables=(
                 "10m_wind_speed",
                 "10m_wind_direction",
@@ -515,6 +617,12 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title=_GTSM_TITLE,
             doi="10.24381/cds.a6d42d60",
             licence=_c3s(_GTSM_TITLE, "10.24381/cds.a6d42d60"),
+            credits=_c3s_credits(
+                "Sanne Muis, Maialen Irazoqui Apecechea, José Antonio Álvarez, Martin "
+                "Verlaan, Kun Yan, Job Dullaart, Jeroen Aerts, Trang Duong, Rosh "
+                "Ranasinghe, Dewi le Bars, Rein Haarsma, Malcolm Roberts, (2022): "
+                f"{_GTSM_TITLE}. {_CDS}. DOI: 10.24381/cds.a6d42d60"
+            ),
             variables=("total_water_level", "storm_surge_residual"),
             parts=(Part(None, 144),),
             first_day=dt.date(1950, 1, 1),
@@ -538,6 +646,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title="Baltic Sea Physics Reanalysis",
             doi="10.48670/moi-00013",
             licence=_cmems("10.48670/moi-00013"),
+            credits=_cmems_credits("10.48670/moi-00013"),
             variables=("sla",),
             parts=(Part(None, 1),),
             first_day=dt.date(1993, 1, 1),
@@ -565,6 +674,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title="Baltic Sea Wave Hindcast",
             doi="10.48670/moi-00014",
             licence=_cmems("10.48670/moi-00014"),
+            credits=_cmems_credits("10.48670/moi-00014"),
             variables=("VHM0", "VTPK", "VTM10", "VMDR"),
             parts=(Part(None, 24),),
             first_day=dt.date(1980, 1, 1),
@@ -588,6 +698,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title="Baltic Sea Physics Reanalysis",
             doi="10.48670/moi-00013",
             licence=_cmems("10.48670/moi-00013"),
+            credits=_cmems_credits("10.48670/moi-00013"),
             variables=("mdt",),
             parts=(Part(None, 1),),
             first_day=None,
@@ -614,6 +725,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             provider_title="E-HYPE (SMHI)",
             doi="10.5281/zenodo.21874531",
             licence=_FLOWS2C.licence,
+            credits=_FLOWS2C.credits,
             variables=("runoff",),
             parts=(Part(None, 1),),
             first_day=dt.date(1961, 1, 1),

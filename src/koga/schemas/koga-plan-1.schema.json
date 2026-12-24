@@ -185,7 +185,8 @@
         "reason": {
           "enum": [
             "nested_store",
-            "not_empty"
+            "not_empty",
+            "replica"
           ]
         },
         "store": {

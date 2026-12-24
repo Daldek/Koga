@@ -52,6 +52,18 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Wybierz pusty albo nowy katalog: --root",
         ),
     ),
+    "replica": (
+        (
+            "Katalog {paths} jest kopią magazynu tylko do odczytu",
+            "Zapisuj w magazynie na hoście, który go trzyma, albo podaj inny --root",
+        ),
+    ),
+    "broken_version": (
+        (
+            "Bieżąca wersja pliku jest uszkodzona: {path}",
+            "Pobierz ją ponownie z --force albo odtwórz plik z kopii zapasowej",
+        ),
+    ),
     "no_marker": (
         (
             "Katalog {path} ma układ Kogi, ale nie ma znacznika magazynu",

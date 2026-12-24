@@ -16,6 +16,7 @@
     "sha256",
     "downloaded_at",
     "license",
+    "attribution",
     "request",
     "extra"
   ],
@@ -77,11 +78,39 @@
         }
       }
     },
+    "attribution": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The lines of the data's provider, verbatim (Nogat DEV-20, DAT-7.2)."
+    },
     "request": {
       "type": "object"
     },
     "extra": {
-      "type": "object"
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "type": "object",
+          "required": [
+            "label",
+            "label_source"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "label_source": {
+              "const": "request"
+            }
+          },
+          "description": "The label of the version, which its directory <label>_<sha8> starts with: the month, day or record the request asks for."
+        }
+      }
     }
   }
 }

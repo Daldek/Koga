@@ -14,6 +14,7 @@ import types
 import urllib.error
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from email.message import Message
 from pathlib import Path
 from typing import Any
 
@@ -106,9 +107,12 @@ class _Response(io.BytesIO):
         self.headers = {} if length is None else {"Content-Length": str(length)}
 
 
-def http_error(code: int) -> urllib.error.HTTPError:
+def http_error(code: int, retry_after: str | None = None) -> urllib.error.HTTPError:
     """Return the HTTP error of a status code."""
-    return urllib.error.HTTPError("https://example/x", code, "error", {}, None)  # type: ignore[arg-type]
+    headers = Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError("https://example/x", code, "error", headers, None)
 
 
 @pytest.fixture

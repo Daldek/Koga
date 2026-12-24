@@ -297,9 +297,12 @@ def test_download_reports_refused_credentials_without_the_key(fake_cds, tmp_path
         (http_error(404), "no_data", "missing_file", 1),
         (http_error(403), "forbidden", "access_refused", 1),
         (http_error(503), "source_unavailable", "request_failed", 3),
+        (http_error(429), "source_unavailable", "request_failed", 3),
+        (http_error(429, "3600"), "source_unavailable", "request_failed", 1),
+        (http_error(400), "source_unavailable", "request_failed", 1),
         (urllib.error.URLError("timed out"), "source_unavailable", "request_failed", 3),
     ],
-    ids=["404", "403", "503", "timeout"],
+    ids=["404", "403", "503", "429", "429-an-hour", "400", "timeout"],
 )
 def test_download_from_a_bucket_maps_its_failures(
     fake_http, tmp_path, failure, code, reason, tries

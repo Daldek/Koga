@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import importlib.metadata
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from szkarpawa import (
     OperationOutput,
     OutputError,
     OutputPlan,
+    cite,
     conflict_error,
     plan_directory,
     report_progress,
@@ -34,14 +36,17 @@ from koga.fields.fetchers import (
     verify_container,
 )
 from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
-from koga.fields.sources import SOURCES, FieldSource
+from koga.fields.sources import SOURCES, FieldSource, Record, credit_lines
 from koga.operations._common import allowed_root, plan_document
 from koga.store import (
     Published,
     StoreRoot,
+    Version,
     ensure_store,
     find_version,
     inspect_root,
+    link_state,
+    link_version,
     meta_document,
     publish,
     sha256_file,
@@ -174,6 +179,7 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
     if call.domain is not None:
         domain = {"id": call.domain.id, "sha256": call.domain.sha256}
     record = unit.record
+    owner = spec if record is None else record
     return meta_document(
         version=__version__,
         dataset=spec.dataset if record is None else record.dataset,
@@ -182,7 +188,8 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
         size_bytes=size,
         sha256=sha256,
         downloaded_at=now,
-        license=(spec.licence if record is None else record.licence).to_dict(now.year),
+        license=owner.licence.to_dict(now.year),
+        attribution=credit_lines(owner.credits, [now.date()]),
         request=unit.request,
         extra={
             "source": spec.id,
@@ -191,7 +198,7 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
             "provider_title": spec.provider_title,
             "doi": spec.doi if record is None else record.doi,
             "url": unit.url,
-            "label": unit.label,
+            "version": {"label": unit.label, "label_source": "request"},
             "part": unit.part.name,
             "start": None if unit.start is None else unit.start.isoformat(),
             "end": None if unit.end is None else unit.end.isoformat(),
@@ -203,6 +210,20 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
     )
 
 
+def _cite(call: _Call, days: Mapping[Unit, dt.date]) -> None:
+    """Give the result the lines of its files' provider (Nogat DEV §20).
+
+    The lines are made anew of the days of the download, one of each kind for all files
+    of a source or a record.
+    """
+    found: dict[Record | None, list[dt.date]] = {}
+    for unit, day in days.items():
+        found.setdefault(unit.record, []).append(day)
+    for record, downloaded in found.items():
+        owner = call.source if record is None else record
+        cite(credit_lines(owner.credits, downloaded))
+
+
 def _store(
     call: _Call, root: str | None, *, force: bool, check: bool
 ) -> OperationOutput:
@@ -210,13 +231,13 @@ def _store(
     found: StoreRoot = store_root(root)
     allowed_root(found, given=root is not None)
     state = inspect_root(found.path)
-    stored: dict[Unit, Path] = {}
-    if state.state == "store":
+    stored: dict[Unit, Version] = {}
+    if not force and state.state == "store":
         for unit in plan.units:
             version = find_version(found.path / unit.directory, unit.name, unit.request)
             if version is not None:
                 stored[unit] = version
-    pending = [unit for unit in plan.units if force or unit not in stored]
+    pending = [unit for unit in plan.units if unit not in stored]
     notices = list(call.notices)
     if len(pending) < len(plan.units):
         notices.append(
@@ -274,6 +295,9 @@ def _store(
         return OperationOutput(document, [*notices, *missing], check=True)
     if state.state == "conflict":
         raise state.error(found.path)
+    for version in stored.values():
+        if link_state(version) != "ok":
+            link_version(version.path)
     published: dict[Unit, Published] = {}
     if pending:
         require_dependency(spec.service)
@@ -307,7 +331,7 @@ def _store(
                 "path": str(published[unit].path),
             }
         else:
-            entry |= {"status": "stored", "path": str(stored[unit])}
+            entry |= {"status": "stored", "path": str(stored[unit].path)}
         units.append(entry)
     document = {
         **described,
@@ -315,6 +339,14 @@ def _store(
         "estimated_size_bytes": sum(unit.estimated_size_bytes or 0 for unit in pending),
         "files": [item.to_dict() for item in published.values()],
     }
+    today = dt.datetime.now(dt.UTC).date()
+    days = {
+        unit: stored[unit].downloaded_at.astimezone(dt.UTC).date()
+        if unit in stored
+        else today
+        for unit in plan.units
+    }
+    _cite(call, days)
     return OperationOutput(document, notices)
 
 
@@ -401,6 +433,7 @@ def _plain(
         ],
         "estimated_size_bytes": plan.estimated_size_bytes,
     }
+    _cite(call, dict.fromkeys(plan.units, dt.datetime.now(dt.UTC).date()))
     return OperationOutput(
         document, call.notices, files=written, replaced=list(planned.replaced)
     )
@@ -466,8 +499,9 @@ def fields_download(
         (``missing_credentials``, ``invalid_credentials``, a root outside the allowed
         directories); ``missing_dependency``; ``source_unavailable``;
         ``store_unavailable``; ``conflict`` (``nested_store``, ``not_empty``,
-        ``output_in_store``, ``output_exists``); ``data_error`` for a domain file, a
-        marker, a sidecar, a key file or a fetched file that is not what it should be;
+        ``replica``, ``output_in_store``, ``output_exists``); ``data_error`` for a
+        domain file, a marker, a sidecar, a stored version, a key file or a fetched
+        file that is not what it should be;
         ``io_error`` for a key file that is unreadable or open to every account.
     """
     call = _prepare(product, start, end, bbox, domain_file)

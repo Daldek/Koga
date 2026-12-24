@@ -180,6 +180,19 @@
             "PUT"
           ],
           "name": "endpoint",
+          "path": "/api/v1/store/versions"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
           "path": "/api/v1/{rest:path}"
         },
         {
