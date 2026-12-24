@@ -167,8 +167,8 @@ and it fetches the model fields that Koga owns.
    resolves the root and reports it; `root_source` is `env` where it was
    `environment`. The option `source` of `fields download` is `product` (Nogat AGI-3.15); a
    result keeps the field `source`. No release carried the old names.
-5. **2026-12-25, the names and the readers of Nogat's data model** (DAT-5.2, DAT-6.1).
+5. **2026-12-25, the names of Nogat's data model** (DAT-5.2).
    In decision 4 `datum` (`name`, `epoch`) is now `vertical_crs`, a key such as
    `BSCD2000` or `EPSG:9651`, and `vertical_epoch`, which `MSL` needs. A file with
    `datum` is read as before, and `domain validate` returns it in the new names. An
-   unknown key is passed over with the notice `unknown_field`; it was refused.
+   unknown key is refused, as decided.

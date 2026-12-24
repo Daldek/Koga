@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
+from szkarpawa import InvalidParameterError
 from szkarpawa.schemas import vocabulary
 
 from koga.catalog.domain import EXAMPLE_DOMAIN
@@ -76,22 +77,14 @@ def test_the_schema_knows_every_system_of_heights_of_the_vocabulary():
         assert not any(declared.is_valid(old) for old in system["old"])
 
 
-def test_an_unknown_key_is_passed_over_and_named_with_its_place():
-    document = _domain(**SYSTEM, engine="dflowfm")
+def test_an_unknown_key_is_refused_with_its_place():
+    """A misspelt ``refinements`` would give a coarser mesh, not an unread field."""
+    document = _domain(**SYSTEM)
     document["meshes"]["coarse"]["refinemnts"] = []
-    document["open_boundaries"][0]["depth"] = 20
 
-    result = TOOL.run_command("domain validate", {"config": document})
+    with pytest.raises(InvalidParameterError) as caught:
+        TOOL.run_command("domain validate", {"config": document})
 
-    assert [(n.code, n.details) for n in result.notices] == [
-        (
-            "unknown_field",
-            {
-                "fields": [
-                    "engine",
-                    "meshes.coarse.refinemnts",
-                    "open_boundaries[0].depth",
-                ]
-            },
-        )
-    ]
+    (problem,) = caught.value.details["errors"]
+    assert problem["location"] == "meshes.coarse"
+    assert "refinemnts" in problem["message"]

@@ -35,16 +35,18 @@ def test_domain_problems_accepts_the_inline_example():
     assert domain_problems(_example()) == []
 
 
-def test_domain_problems_names_every_missing_key_at_once():
+def test_domain_problems_names_every_missing_and_unknown_key_at_once():
     document = _example()
     del document["vertical_crs"]
     del document["meshes"]
+    document["engine"] = "dflowfm"
 
     messages = [problem.message for problem in domain_problems(document)]
 
-    assert len(messages) == 2
+    assert len(messages) == 3
     assert any("'vertical_crs'" in message for message in messages)
     assert any("'meshes'" in message for message in messages)
+    assert any("'engine'" in message for message in messages)
 
 
 @pytest.mark.parametrize(

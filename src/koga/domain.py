@@ -8,7 +8,7 @@ names no path: the data live in Koga's store.
 
 A configuration with the old ``datum`` (``name``, ``epoch``) is read for good and
 returned with ``vertical_crs`` and ``vertical_epoch`` (Nogat DAT-1.2, DAT-5.2). A key
-the schema does not name is passed over, with the notice ``unknown_field``.
+the schema does not name is a problem: a misspelt one would change the model.
 
 :func:`load_domain` reads a file with PyYAML's safe loader, refusing a key given twice,
 and :func:`parse_domain` checks a document, first against the package's JSON Schema
@@ -39,8 +39,6 @@ from szkarpawa import (
     InputDataError,
     InvalidParameterError,
     NotFoundError,
-    UnknownField,
-    notify,
     vertical_crs,
 )
 
@@ -147,36 +145,12 @@ def _mapping(loader: _Loader, node: yaml.MappingNode) -> dict[Any, Any]:
 _Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
 
 
-def _closed(schema: Any) -> Any:
-    """Return a schema whose objects refuse the keys they do not name."""
-    if isinstance(schema, list):
-        return [_closed(item) for item in schema]
-    if not isinstance(schema, dict):
-        return schema
-    closed = {key: _closed(value) for key, value in schema.items()}
-    if schema.get("type") == "object" and "properties" in schema:
-        closed.setdefault("additionalProperties", False)
-    return closed
-
-
 @functools.cache
-def _validator(*, closed: bool = False) -> Draft202012Validator:
+def _validator() -> Draft202012Validator:
     text = (
         resources.files("koga") / "schemas" / "koga-domain-1.schema.json"
     ).read_text(encoding="utf-8")
-    schema = json.loads(text)
-    return Draft202012Validator(_closed(schema) if closed else schema)
-
-
-def _unknown_keys(document: Mapping[str, Any]) -> list[str]:
-    """Return the location of every key of a valid document its schema does not name."""
-    return sorted(
-        _location([*error.absolute_path, key])
-        for error in _validator(closed=True).iter_errors(document)
-        if error.validator == "additionalProperties"
-        for key in error.instance
-        if key not in error.schema["properties"]
-    )
+    return Draft202012Validator(json.loads(text))
 
 
 def _in_present_names(document: Mapping[str, Any]) -> dict[str, Any]:
@@ -341,8 +315,6 @@ def parse_domain(
 ) -> Domain:
     """Check a configuration and return it, in the present names of its fields.
 
-    A key the schema does not name is passed over, with the notice ``unknown_field``.
-
     Parameters
     ----------
     document : object
@@ -394,8 +366,6 @@ def parse_domain(
         )
     if not isinstance(document, dict):
         raise TypeError("a valid configuration is a mapping")
-    if unknown := _unknown_keys(document):
-        notify(UnknownField(fields=unknown))
     return Domain(_in_present_names(document), path, sha256)
 
 
