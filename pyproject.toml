@@ -100,6 +100,9 @@ dev = [
     "types-pyyaml>=6.0",
     # The whole OpenAPI document (Szkarpawa's contract suite, Nogat AGI-6.6).
     "openapi-spec-validator>=0.7",
+    # Tuga's conformance suite of a server, which Szkarpawa's contract suite runs
+    # (Nogat AGI-6.13), asks with it.
+    "httpx>=0.27",
 ]
 
 [tool.uv]
