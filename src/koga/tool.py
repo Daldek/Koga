@@ -47,6 +47,7 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
+    formula_modules=("koga.fields.conventions",),
     credentials=CREDENTIALS["cds"],
     port=8074,
     store=Store(directory="koga", marker="koga-store.json"),
