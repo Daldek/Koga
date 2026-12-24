@@ -172,7 +172,12 @@ and it fetches the model fields that Koga owns.
    `BSCD2000` or `EPSG:9651`, and `vertical_epoch`, which `MSL` needs. A file with
    `datum` is read as before, and `domain validate` returns it in the new names. An
    unknown key is refused, as decided.
-6. **2026-12-24, the store and the requests by Nogat's data model** (DAT-8.1, DAT-8.2,
+6. **2026-12-24, the years of E-HYPE v3.1.8 are 1960 to 2018.** Its archive on Zenodo has a file
+   for each of these years and none for 2019, though the title and the description say
+   1961 to 2019. Erratum 1 took the description. Under the embargo of FLOWS2C-EH the days
+   to 2018 come from v3.1.8, and a period reaching 2019–2024 is `no_data` (reason
+   `embargoed`, `available_from` 2027-01-01).
+7. **2026-12-24, the store and the requests by Nogat's data model** (DAT-8.1, DAT-8.2,
    DAT-9.3). It refines decision 3.
    - The current version of a file is the one downloaded last, by its sidecar, and `store
      versions` names it. The path `fields/<source>/<area>/<file>` is a link that Koga
