@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -176,7 +177,7 @@ def test_a_file_open_to_every_account_is_an_error_and_one_open_to_a_group_is_not
 
 
 @pytest.mark.skipif(
-    os.name != "posix" or os.geteuid() == 0, reason="needs POSIX modes that bind"
+    sys.platform == "win32" or os.geteuid() == 0, reason="needs POSIX modes that bind"
 )
 def test_a_directory_that_refuses_is_no_missing_credential(
     fake_cds, cds_keys, tmp_path
