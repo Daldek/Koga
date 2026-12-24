@@ -50,9 +50,8 @@ meshes:
         polygon: [[9.50, 54.95], [10.10, 54.95], [10.10, 55.65], [9.50, 55.65]]
 tide:
   potential: true
-datum:
-  name: BSCD2000
-  epoch: 2000.0
+vertical_crs: BSCD2000
+vertical_epoch: 2000.0
 output:
   interval_min: 10
   curtain:

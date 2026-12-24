@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-domain-validate-1.schema.json",
   "title": "koga-domain-validate/1",
-  "description": "The result of `domain validate`: a valid domain configuration as read, with the file's path and SHA-256 (null for one given inline). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "description": "The result of `domain validate`: a valid domain configuration in the present names of its fields, with the file's path and SHA-256 (null for one given inline). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
   "type": "object",
   "required": [
     "schema",

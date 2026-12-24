@@ -30,7 +30,8 @@ EXAMPLE_DOMAIN: Final[Mapping[str, Any]] = {
         }
     ],
     "meshes": {"coarse": {"cell_size_m": 2000}},
-    "datum": {"name": "BSCD2000(PL-EVRF2007-NH)", "epoch": 2000.0},
+    "vertical_crs": "BSCD2000",
+    "vertical_epoch": 2000.0,
 }
 """A small valid configuration, the inline example of ``domain validate``."""
 

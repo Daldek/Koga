@@ -35,18 +35,16 @@ def test_domain_problems_accepts_the_inline_example():
     assert domain_problems(_example()) == []
 
 
-def test_domain_problems_names_every_missing_and_unknown_key_at_once():
+def test_domain_problems_names_every_missing_key_at_once():
     document = _example()
-    del document["datum"]
+    del document["vertical_crs"]
     del document["meshes"]
-    document["engine"] = "dflowfm"
 
     messages = [problem.message for problem in domain_problems(document)]
 
-    assert len(messages) == 3
-    assert any("'datum'" in message for message in messages)
+    assert len(messages) == 2
+    assert any("'vertical_crs'" in message for message in messages)
     assert any("'meshes'" in message for message in messages)
-    assert any("'engine'" in message for message in messages)
 
 
 @pytest.mark.parametrize(
@@ -101,6 +99,11 @@ def test_domain_problems_names_every_missing_and_unknown_key_at_once():
             ),
             "output.curtain.isobath_m",
         ),
+        (
+            lambda d: (d.update(vertical_crs="MSL"), d.pop("vertical_epoch")),
+            "vertical_epoch",
+        ),
+        (lambda d: d.update(vertical_crs="PL-EVRF2007-NH"), "vertical_crs"),
     ],
     ids=[
         "empty-extent",
@@ -111,6 +114,8 @@ def test_domain_problems_names_every_missing_and_unknown_key_at_once():
         "polygon-two-vertices",
         "output-point-outside",
         "curtain-band-empty",
+        "mean-sea-level-without-years",
+        "old-spelling-of-a-system",
     ],
 )
 def test_domain_problems_locate_a_broken_rule(change, location):
@@ -132,7 +137,7 @@ def test_domain_problems_refuse_a_value_json_cannot_hold():
 def test_parse_domain_inline_is_a_validation_error_with_every_problem():
     document = _example()
     document["extent"]["north"] = 54.0
-    document["datum"]["epoch"] = 1500
+    document["vertical_epoch"] = 1500
 
     with pytest.raises(InvalidParameterError) as caught:
         parse_domain(document, option="config")
@@ -141,7 +146,7 @@ def test_parse_domain_inline_is_a_validation_error_with_every_problem():
     assert caught.value.details["option"] == "config"
     assert caught.value.details["reason"] == "invalid_domain"
     assert {entry["location"] for entry in caught.value.details["errors"]} == {
-        "datum.epoch"
+        "vertical_epoch"
     }
 
 

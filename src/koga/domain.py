@@ -3,8 +3,12 @@
 A domain is a YAML (or JSON) file that says where Koga's model of a sea lies (ADR-001,
 decision 4): its extent, its open boundaries with the quantity imposed on each and
 the field that gives it, its meshes by name, independent of the engine, the tide's
-potential, the vertical datum of its levels with its epoch and its output points. It
+potential, the system of its water levels with its epoch and its output points. It
 names no path: the data live in Koga's store.
+
+A configuration with the old ``datum`` (``name``, ``epoch``) is read for good and
+returned with ``vertical_crs`` and ``vertical_epoch`` (Nogat DAT-1.2, DAT-5.2). A key
+the schema does not name is passed over, with the notice ``unknown_field``.
 
 :func:`load_domain` reads a file with PyYAML's safe loader, refusing a key given twice,
 and :func:`parse_domain` checks a document, first against the package's JSON Schema
@@ -31,7 +35,14 @@ from typing import Any, Final
 
 import yaml
 from jsonschema import Draft202012Validator
-from szkarpawa import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    NotFoundError,
+    UnknownField,
+    notify,
+    vertical_crs,
+)
 
 __all__ = [
     "DOMAIN_SCHEMA",
@@ -78,7 +89,7 @@ class Domain:
     Attributes
     ----------
     document : dict
-        The configuration as read, JSON-native.
+        The configuration as read, JSON-native, in the present names.
     path : pathlib.Path or None
         The file it was read from; ``None`` for a document given inline.
     sha256 : str or None
@@ -136,12 +147,46 @@ def _mapping(loader: _Loader, node: yaml.MappingNode) -> dict[Any, Any]:
 _Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
 
 
+def _closed(schema: Any) -> Any:
+    """Return a schema whose objects refuse the keys they do not name."""
+    if isinstance(schema, list):
+        return [_closed(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    closed = {key: _closed(value) for key, value in schema.items()}
+    if schema.get("type") == "object" and "properties" in schema:
+        closed.setdefault("additionalProperties", False)
+    return closed
+
+
 @functools.cache
-def _validator() -> Draft202012Validator:
+def _validator(*, closed: bool = False) -> Draft202012Validator:
     text = (
         resources.files("koga") / "schemas" / "koga-domain-1.schema.json"
     ).read_text(encoding="utf-8")
-    return Draft202012Validator(json.loads(text))
+    schema = json.loads(text)
+    return Draft202012Validator(_closed(schema) if closed else schema)
+
+
+def _unknown_keys(document: Mapping[str, Any]) -> list[str]:
+    """Return the location of every key of a valid document its schema does not name."""
+    return sorted(
+        _location([*error.absolute_path, key])
+        for error in _validator(closed=True).iter_errors(document)
+        if error.validator == "additionalProperties"
+        for key in error.instance
+        if key not in error.schema["properties"]
+    )
+
+
+def _in_present_names(document: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a valid document with ``vertical_crs`` in place of the old ``datum``."""
+    present = {key: value for key, value in document.items() if key != "datum"}
+    if "vertical_crs" not in present:
+        datum = document["datum"]
+        present["vertical_crs"] = vertical_crs(datum["name"])
+        present["vertical_epoch"] = datum["epoch"]
+    return present
 
 
 def _location(parts: Iterator[object] | list[object]) -> str:
@@ -201,6 +246,8 @@ def _rules(document: Mapping[str, Any]) -> Iterator[Problem]:
     if not (extent["west"] < extent["east"] and extent["south"] < extent["north"]):
         yield Problem("extent", "the extent is empty: west < east and south < north")
         return
+    if document.get("vertical_crs") == "MSL" and "vertical_epoch" not in document:
+        yield Problem("vertical_epoch", "MSL needs its years, such as 1986-2005")
     outside = "lies outside the extent"
     boundaries = document["open_boundaries"]
     yield from _twice([item["id"] for item in boundaries], "open_boundaries")
@@ -272,7 +319,12 @@ def domain_problems(document: object) -> list[Problem]:
         key=lambda error: (_location(list(error.absolute_path)), error.message),
     )
     problems = [
-        Problem(_location(list(error.absolute_path)), _short(error.message))
+        Problem(
+            _location(list(error.absolute_path)),
+            "'vertical_crs' is a required property"
+            if error.validator == "anyOf"
+            else _short(error.message),
+        )
         for error in found
     ]
     if not problems and isinstance(document, Mapping):
@@ -287,7 +339,9 @@ def parse_domain(
     sha256: str | None = None,
     option: str = "config",
 ) -> Domain:
-    """Check a configuration and return it.
+    """Check a configuration and return it, in the present names of its fields.
+
+    A key the schema does not name is passed over, with the notice ``unknown_field``.
 
     Parameters
     ----------
@@ -340,7 +394,9 @@ def parse_domain(
         )
     if not isinstance(document, dict):
         raise TypeError("a valid configuration is a mapping")
-    return Domain(document, path, sha256)
+    if unknown := _unknown_keys(document):
+        notify(UnknownField(fields=unknown))
+    return Domain(_in_present_names(document), path, sha256)
 
 
 def load_domain(path: str | os.PathLike[str], *, option: str = "config_file") -> Domain:

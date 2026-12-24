@@ -25,7 +25,7 @@ def domain_validate(
     -------
     dict
         ``id``, ``title``, ``path`` and ``sha256`` of the file (``None`` inline) and
-        the configuration as read (``domain``).
+        the configuration in the present names of its fields (``domain``).
 
     Raises
     ------
