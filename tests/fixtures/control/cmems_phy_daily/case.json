@@ -1,0 +1,28 @@
+{
+  "spec": "cmems_phy_daily",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://s3.waw3-1.cloudferro.com/mdl-native-11/native/BALTICSEA_MULTIYEAR_PHY_003_011/cmems_mod_bal_phy_my_P1D-m_202303/2023/10/BAL-MYP-NEMO_PHY-DailyMeans-20231020.nc",
+    "retrieved": "2026-12-11",
+    "sha256": "37d1b5f8bedf59c51ebaf14bcc5363b2f8a0da7cafac2a496766d99351527462",
+    "piece": "sla at 54.208 N, 14.597 E"
+  },
+  "arguments": {
+    "family": "cmems-phy",
+    "values": [
+      0.7575205564498901
+    ],
+    "times": [
+      45217.5
+    ],
+    "units": "days since 1900-01-01 00:00:00"
+  },
+  "expected": [
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T00:00:00Z",
+      "end": "2023-10-21T00:00:00Z",
+      "value": 0.7575205564498901
+    }
+  ]
+}
