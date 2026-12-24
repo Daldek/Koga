@@ -16,6 +16,12 @@ resolution-markers = [
     "python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
+[manifest]
+build-constraints = [
+    { name = "hatchling", specifier = "==1.33.0" },
+    { name = "setuptools", specifier = "==84.2.1" },
+]
+
 [[package]]
 name = "annotated-types"
 version = "0.8.0"
@@ -714,10 +720,10 @@ requires-dist = [
     { name = "cdsapi", marker = "extra == 'cds'", specifier = ">=0.7.7" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=v0.6.0" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.6.0" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.6.0" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=v0.6.0" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
 ]
 provides-extras = ["cds", "mcp", "server", "all"]
 
@@ -1712,10 +1718,11 @@ wheels = [
 [[package]]
 name = "szkarpawa"
 version = "0.6.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=v0.6.0#15139cbcf1652df40d0bd10ae85031b0d9d0c571" }
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059#783857e0d5419bad8da8d17c48b12d6de1e98059" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
+    { name = "tuga" },
 ]
 
 [package.optional-dependencies]
@@ -1747,6 +1754,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
 ]
+
+[[package]]
+name = "tuga"
+version = "0.1.0.dev0"
+source = { git = "https://github.com/Daldek/Tuga.git?rev=285d93f3077059b1f0ae81e812105654d8a7106b#285d93f3077059b1f0ae81e812105654d8a7106b" }
 
 [[package]]
 name = "types-pyyaml"
