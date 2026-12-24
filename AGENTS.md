@@ -33,7 +33,7 @@ Rules:
 1. **Discover, do not guess:** `commands list` lists the commands, `commands schema` (option `command`) gives options, units, bounds and examples; in MCP use `tools/list`.
 2. **Plan before you fetch:** `fields download` with `check` is offline and lists each file, its request and estimated size, and the credentials and extra the run still needs; a month of GTSM-ERA5 is over a gigabyte, a day of the wave hindcast's native files about 210 MB.
 3. **Credentials from key files only:** the Climate Data Store needs the user's koga-cdsapi-url.key and koga-cdsapi-key.key (`credentials[].files` of a plan); Copernicus Marine's public files and E-HYPE on Zenodo need none. Never put a key in options, files of a call or the environment, and never open a key file.
-4. **Conventions:** times are UTC; positions are longitude and latitude in degrees (EPSG:4326); a level names its datum and epoch.
+4. **Conventions:** times are UTC; positions are longitude and latitude in degrees (EPSG:4326); a level names its system (`vertical_crs`) and epoch.
 5. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the call as `hint` says and call again; never present an error as a result.
 6. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and a default store root outside them.
 7. **Read `notices`:** a period widened to whole months, an area not applied, a record served whole or under embargo, files already stored; pass them on.
@@ -92,7 +92,7 @@ One line per command: name, `operation_id`, summary.
 CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/srv/data/` are examples: give your own (absolute, inside an allowed directory).
 
 ### 1. Check the configuration of a domain
-A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's repository): its extent, open boundaries, meshes, datum and output points.
+A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's repository): its extent, open boundaries, meshes, system of heights and output points.
 1. `koga domain validate --config-file /srv/data/koga/baltic.yaml` - the configuration as read with its `sha256`, or every problem in `details.errors`.
 ### 2. Plan the forcing of a month, then fetch it
 ERA5's wind and pressure over the domain's extent, a file per month; the run, without check, needs the key files of CDSAPI_URL and CDSAPI_KEY and the extra cds.

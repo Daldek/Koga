@@ -601,7 +601,7 @@
           }
         },
         {
-          "call": "koga domain validate --config '{\"schema\":\"koga-domain/1\",\"id\":\"gdansk-bay\",\"title\":\"The Gulf of Gdańsk, open to the north\",\"model_crs\":\"EPSG:4326\",\"extent\":{\"west\":18.4,\"south\":54.3,\"east\":19.7,\"north\":54.9},\"open_boundaries\":[{\"id\":\"north\",\"points\":[[18.4,54.9],[19.7,54.9]],\"quantity\":\"water_level\",\"source\":\"gtsm\"}],\"meshes\":{\"coarse\":{\"cell_size_m\":2000}},\"datum\":{\"name\":\"BSCD2000(PL-EVRF2007-NH)\",\"epoch\":2000.0}}'",
+          "call": "koga domain validate --config '{\"schema\":\"koga-domain/1\",\"id\":\"gdansk-bay\",\"title\":\"The Gulf of Gdańsk, open to the north\",\"model_crs\":\"EPSG:4326\",\"extent\":{\"west\":18.4,\"south\":54.3,\"east\":19.7,\"north\":54.9},\"open_boundaries\":[{\"id\":\"north\",\"points\":[[18.4,54.9],[19.7,54.9]],\"quantity\":\"water_level\",\"source\":\"gtsm\"}],\"meshes\":{\"coarse\":{\"cell_size_m\":2000}},\"vertical_crs\":\"BSCD2000\",\"vertical_epoch\":2000.0}'",
           "result": {
             "id": "gdansk-bay",
             "path": null,
@@ -654,10 +654,6 @@
           "description": "The configuration inline, a JSON object; instead of config_file.",
           "examples": [
             {
-              "datum": {
-                "epoch": 2000.0,
-                "name": "BSCD2000(PL-EVRF2007-NH)"
-              },
               "extent": {
                 "east": 19.7,
                 "north": 54.9,
@@ -689,7 +685,9 @@
                 }
               ],
               "schema": "koga-domain/1",
-              "title": "The Gulf of Gdańsk, open to the north"
+              "title": "The Gulf of Gdańsk, open to the north",
+              "vertical_crs": "BSCD2000",
+              "vertical_epoch": 2000.0
             }
           ],
           "i18n": {

@@ -1804,10 +1804,6 @@
           },
           {
             "config": {
-              "datum": {
-                "epoch": 2000.0,
-                "name": "BSCD2000(PL-EVRF2007-NH)"
-              },
               "extent": {
                 "east": 19.7,
                 "north": 54.9,
@@ -1839,7 +1835,9 @@
                 }
               ],
               "schema": "koga-domain/1",
-              "title": "The Gulf of Gdańsk, open to the north"
+              "title": "The Gulf of Gdańsk, open to the north",
+              "vertical_crs": "BSCD2000",
+              "vertical_epoch": 2000.0
             }
           }
         ],
