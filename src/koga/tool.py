@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa import CONFIG_GROUP, META_GROUP, Store, Tool
+from szkarpawa import CONFIG_GROUP, META_GROUP, Attribution, Store, Tool
 
 from koga import __version__
 from koga._polish import ERROR_TEXTS_PL
@@ -47,6 +47,7 @@ TOOL: Final = Tool(
         META_GROUP,
     ),
     notices=NOTICES,
+    attribution=Attribution.from_lines,
     credentials=CREDENTIALS["cds"],
     port=8074,
     store=Store(directory="koga", marker="koga-store.json"),

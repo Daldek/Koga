@@ -12,7 +12,7 @@ from typing import Final
 
 from szkarpawa import Command, Option
 
-__all__ = ["COMMANDS"]
+__all__ = ["COMMANDS", "PRODUCT"]
 
 _SOURCES: Final = (
     "era5",
@@ -42,6 +42,18 @@ _MEANINGS_PL: Final = {
     "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
 }
 
+PRODUCT: Final = Option(
+    "product",
+    "choice",
+    "The field to fetch.",
+    "Pole do pobrania.",
+    required=True,
+    choices=_SOURCES,
+    meanings=_MEANINGS,
+    meanings_pl=_MEANINGS_PL,
+)
+"""The field of a command."""
+
 COMMANDS: Final = (
     Command(
         name="fields download",
@@ -64,16 +76,7 @@ COMMANDS: Final = (
         ),
         function="koga.operations.fields.fields_download",
         options=(
-            Option(
-                "product",
-                "choice",
-                "The field to fetch.",
-                "Pole do pobrania.",
-                required=True,
-                choices=_SOURCES,
-                meanings=_MEANINGS,
-                meanings_pl=_MEANINGS_PL,
-            ),
+            PRODUCT,
             Option(
                 "start",
                 "string",

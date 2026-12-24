@@ -10,6 +10,13 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
 
+- `store versions`: the current version of every stored file and whether the link at its
+  standard path holds it; a broken current version is an error (Nogat DAT-8.2).
+- `koga-replica.json` makes a store a read-only copy (DAT-8.1).
+- The lines of the providers in the envelope of `fields download` and in the sidecars
+  (`attribution`); the label of a version in `extra.version`.
+- A request that a provider answers with 429 is sent again, by Nogat's `nogat_http.py`,
+  and every request names Koga's address (DAT-9.3).
 - Koga on Szkarpawa `v0.6.0`: the CLI `koga`, the Python API (`run_command` and the
   others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
 - `interface/`, the snapshot of Koga's public interfaces (Nogat AGI-4.5): its catalog,

@@ -1060,6 +1060,133 @@
         "Plan with check first."
       ],
       "summary": "Make a directory Koga's store: check it and write koga-store.json"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Lists each stored file with its current version, the one downloaded last: the directory below the root, the dataset, the SHA-256 and the moment of download. The path without a version is only a link; `link` says whether it holds the current version. Works on a read-only copy of a store too. A broken current version is `data_error`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "store_unavailable",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "koga store versions --product era5 --root /srv/data/koga",
+          "result": {
+            "versions": [
+              {
+                "dataset": "global.c3s.era5_single_levels",
+                "link": "ok",
+                "provider": "C3S"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "store"
+      ],
+      "function": "koga.operations.store.store_versions",
+      "i18n": {
+        "pl": {
+          "description": "Podaje każdy plik magazynu z jego bieżącą wersją, czyli pobraną ostatnio: katalog poniżej katalogu magazynu, zbiór danych, SHA-256 i chwilę pobrania. Ścieżka bez wersji jest tylko dowiązaniem; `link` mówi, czy wskazuje bieżącą wersję. Działa także na kopii magazynu tylko do odczytu. Uszkodzona bieżąca wersja to `data_error`.",
+          "rules": [
+            "Czytaj plik z `version`, nie dowiązanie ze `slot`."
+          ],
+          "summary": "Podaj bieżącą wersję każdego pliku w magazynie Kogi"
+        }
+      },
+      "name": "store versions",
+      "operation_id": "koga_store_versions",
+      "options": [
+        {
+          "description": "Only the files of this field.",
+          "enum": [
+            {
+              "meaning": "ERA5: hourly 10 m wind (u, v) and mean sea level pressure, 0.25 deg",
+              "value": "era5"
+            },
+            {
+              "meaning": "CERRA: hourly 10 m wind speed and direction and pressure, 5.5 km grid",
+              "value": "cerra"
+            },
+            {
+              "meaning": "GTSM-ERA5: total water level and surge residual every 10 min, by months",
+              "value": "gtsm"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: daily native files (sla), whole Baltic",
+              "value": "cmems-phy"
+            },
+            {
+              "meaning": "Baltic wave hindcast: daily native files of hourly waves",
+              "value": "cmems-wav"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: mean dynamic topography (static)",
+              "value": "cmems-mdt"
+            },
+            {
+              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+              "value": "ehype"
+            }
+          ],
+          "examples": [
+            "era5"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko pliki tego pola.",
+              "enum": {
+                "cerra": "CERRA: godzinowa prędkość i kierunek wiatru na 10 m i ciśnienie, 5,5 km",
+                "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
+                "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
+                "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
+                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+                "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
+                "gtsm": "GTSM-ERA5: poziom całkowity i spiętrzenie co 10 min, całymi miesiącami"
+              }
+            }
+          },
+          "name": "product",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga.",
+          "examples": [
+            "/srv/data/koga"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, potem <data_dir>/koga."
+            }
+          },
+          "name": "root",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": null,
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-store-versions/1"
+      },
+      "rules": [
+        "Read the file under `version`, not the link under `slot`."
+      ],
+      "summary": "Name the current version of every file in Koga's store"
     }
   ],
   "schema": "koga-commands/1",

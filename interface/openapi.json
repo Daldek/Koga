@@ -26,6 +26,9 @@
             },
             "type": "array"
           },
+          "provenance": {
+            "type": "object"
+          },
           "result": {},
           "schema": {
             "const": "koga-result/1"

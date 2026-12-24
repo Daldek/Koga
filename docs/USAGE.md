@@ -89,7 +89,8 @@ systemd-run --user --unit=koga-fields --collect -p MemoryMax=3G \
 
 The store keeps each file under `fields/<source>/<area>/versions/<label>_<sha8>/`
 (`whole` for a source served whole, the record's name for E-HYPE) with its sidecar;
-`fields/<source>/<area>/<file>` is the current version. A second run skips what is
+`fields/<source>/<area>/<file>` is a link to the current version; `koga store versions`
+names that version. A second run skips what is
 stored; `--force` fetches again and keeps the old version. `--output-dir DIR` writes
 plain files instead.
 
@@ -100,6 +101,14 @@ anyway. The root comes from `--root`, `KOGA_ROOT`, `[koga] root` of `nogat.toml`
 `<data_dir>/koga`; `config show` reports it (`store`), and so does every download
 result (`root`, `root_source`).
 
+`koga store versions [--product era5] [--json]` names the current version of every
+stored file, the one downloaded last. Read the file under `version`: the path without a
+version is a link, and `link` says whether it is up to date. A broken current version is
+an error; `koga fields download ... --force` fetches it again.
+
+To copy a store to another host, put an empty `koga-replica.json` in the root of the copy.
+Koga reads it and never writes it.
+
 ## Capabilities
 
 | Task | CLI | MCP tool | Source and licence |
@@ -109,6 +118,7 @@ result (`root`, `root_source`).
 | Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --product cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
 | Fetch E-HYPE river discharge | `koga fields download --product ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
 | Prepare the store | `koga store init` | `koga_store_init` | – |
+| Name the current versions | `koga store versions` | `koga_store_versions` | – |
 | Settings and credentials | `koga config show` | `koga_config_show` | – |
 
 ## For AI agents

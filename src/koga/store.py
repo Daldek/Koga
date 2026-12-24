@@ -7,7 +7,8 @@ resolves it and reads no store. The root holds the marker ``koga-store.json``
 
     <root>/
     ├── koga-store.json
-    ├── fields/<source>/<area>/<file>           the current version: a hard link
+    ├── koga-replica.json                       only in a copy, which nothing writes
+    ├── fields/<source>/<area>/<file>           a link to the current version
     │   └── versions/<label>_<sha8>/<file>      every version, beside <file>.meta.json
     ├── domains/  models/  runs/  exports/      (later steps)
     └── .incoming/<host>_<pid>_<token>/         the staging of a run
@@ -16,14 +17,22 @@ A file enters the store through ``.incoming/``, on the file system of the root: 
 sidecar ``<file>.meta.json`` (``koga-meta/1``, DEV-19.16) is written beside it, both
 are linked into ``versions/<label>_<sha8>/`` with :func:`os.link`, the sidecar last
 (DEV-19.15), and the standard path ``<area>/<file>`` then becomes a link to that
-version. A version is never overwritten: a fetched file whose bytes a version already
-holds is ``unchanged``.
+version. The bytes of a version are never replaced by others: a fetched file whose
+bytes a version already holds is ``unchanged``.
+
+The current version of a file is the one downloaded last (:func:`current_version`,
+Nogat DAT-8.2), and nothing else says so: the link at the standard path is a cache,
+checked against that answer (:func:`link_state`). When the current version is broken,
+the answer is ``data_error``, never the version before it.
+
+A copy of a store on another host holds ``koga-replica.json`` (DAT-8.1): it is read
+like the store, and every command that writes refuses it.
 
 Before the first byte, :func:`inspect_root` decides what a root is: Koga's store, a
 new store (a missing or empty directory, whose marker the first write creates,
 DEV-19.13), or a conflict: ``nested_store`` (a marker of any tool above it, at it or,
 for a directory that is not yet Koga's store, below it, DEV-19.14) and ``not_empty``
-(other files). A directory with Koga's layout but no marker is
+(other files) and ``replica``. A directory with Koga's layout but no marker is
 ``store_unavailable``, to be repaired by ``koga store init``.
 """
 
@@ -39,7 +48,7 @@ import secrets
 import shutil
 import socket
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Literal
@@ -47,6 +56,7 @@ from typing import Any, Final, Literal
 from szkarpawa import (
     ConflictError,
     InputDataError,
+    NotFoundError,
     SzkarpawaError,
     resolve_setting,
 )
@@ -57,15 +67,23 @@ __all__ = [
     "LAYOUT",
     "MARKER",
     "META_SCHEMA",
+    "META_SUFFIX",
+    "REPLICA",
     "STORE_SCHEMA",
     "Published",
     "RootCheck",
     "StoreRoot",
+    "Version",
+    "current_version",
+    "current_versions",
     "ensure_store",
     "find_version",
     "inspect_root",
+    "link_state",
+    "link_version",
     "meta_document",
     "publish",
+    "read_root",
     "sha256_file",
     "staging",
     "store_around",
@@ -75,10 +93,14 @@ __all__ = [
 
 MARKER: Final = "koga-store.json"
 """The marker of a store root (DEV-19.12)."""
+REPLICA: Final = "koga-replica.json"
+"""The mark of a copy of a store, which is only read (DAT-8.1)."""
 STORE_SCHEMA: Final = "koga-store/1"
 """The schema of the marker."""
 META_SCHEMA: Final = "koga-meta/1"
 """The schema of a sidecar ``<file>.meta.json`` (DEV-19.16)."""
+META_SUFFIX: Final = ".meta.json"
+"""What a sidecar adds to the name of its file."""
 KNOWN_MARKERS: Final = (
     MARKER,
     "kartograf-store.json",
@@ -201,13 +223,14 @@ class RootCheck:
         write makes a store; ``layout``: a directory with Koga's layout but no marker,
         which only ``store init`` accepts; ``conflict``: a root Koga refuses.
     reason : str or None
-        For a conflict: ``nested_store`` or ``not_empty`` (DEV-19.20).
+        For a conflict: ``nested_store``, ``not_empty`` (DEV-19.20) or ``replica``
+        (DAT-8.1).
     store : pathlib.Path or None
         For ``nested_store``: the directory whose marker was found.
     """
 
     state: Literal["store", "new", "layout", "conflict"]
-    reason: Literal["nested_store", "not_empty"] | None = None
+    reason: Literal["nested_store", "not_empty", "replica"] | None = None
     store: Path | None = None
 
     def error(self, root: Path) -> ConflictError:
@@ -233,6 +256,12 @@ class RootCheck:
                     "store": str(self.store),
                 },
                 hint="Give a --root outside every other store and with none inside it.",
+            )
+        if self.reason == "replica":
+            return ConflictError(
+                f"The store root {root} is a read-only copy of a store ({REPLICA})",
+                details={"reason": "replica", "paths": [str(root)]},
+                hint="Write the store on the host that keeps it, or name another root.",
             )
         return ConflictError(
             f"The store root {root} holds other files and is no store of Koga",
@@ -296,6 +325,8 @@ def inspect_root(root: Path, *, init: bool = False) -> RootCheck:
         return RootCheck("conflict", "not_empty")
     if not root.exists():
         return RootCheck("new")
+    if (root / REPLICA).is_file():
+        return RootCheck("conflict", "replica")
     if any((root / marker).is_file() for marker in KNOWN_MARKERS if marker != MARKER):
         return RootCheck("conflict", "nested_store", root)
     if (root / MARKER).is_file():
@@ -320,6 +351,49 @@ def inspect_root(root: Path, *, init: bool = False) -> RootCheck:
             hint=f"Check it and run: koga store init --root {root}",
         )
     return RootCheck("conflict", "not_empty")
+
+
+def read_root(root: Path) -> bool:
+    """Check that ``root`` is Koga's store or a copy of it, for a command that reads.
+
+    Parameters
+    ----------
+    root : pathlib.Path
+        The absolute store root.
+
+    Returns
+    -------
+    bool
+        ``True`` for a copy (``koga-replica.json``, DAT-8.1).
+
+    Raises
+    ------
+    InputDataError
+        ``data_error`` (``invalid_marker``) when the marker is unreadable.
+    SzkarpawaError
+        ``not_found`` for a missing directory, ``store_unavailable`` (``no_marker``) for
+        one that is no store.
+    """
+    if not root.is_dir():
+        raise NotFoundError(
+            f"The store root does not exist: {root}",
+            details={"path": str(root)},
+            hint="Give Koga's store with --root, or fetch a field: it creates one.",
+        )
+    if not (root / MARKER).is_file():
+        raise SzkarpawaError(
+            f"The directory {root} is not Koga's store: it has no {MARKER}",
+            code="store_unavailable",
+            details={"reason": "no_marker", "path": str(root)},
+            hint="Give Koga's store with --root, or run koga store init to repair one.",
+        )
+    _read_marker(root)
+    return (root / REPLICA).is_file()
+
+
+def _moment(value: dt.datetime) -> str:
+    """Return a moment as Nogat writes it (DAT-3.1): RFC 3339 in UTC with ``Z``."""
+    return value.astimezone(dt.UTC).isoformat().removesuffix("+00:00") + "Z"
 
 
 def _atomic_json(path: Path, document: Mapping[str, Any]) -> None:
@@ -361,7 +435,7 @@ def write_marker(root: Path, *, version: str) -> Path:
         {
             "schema": STORE_SCHEMA,
             "tool": "koga",
-            "created_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+            "created_at": _moment(dt.datetime.now(dt.UTC)),
             "producer_version": version,
             "layout": list(LAYOUT),
         },
@@ -471,6 +545,7 @@ def meta_document(
     sha256: str,
     downloaded_at: dt.datetime,
     license: Mapping[str, Any],
+    attribution: Sequence[str],
     request: Mapping[str, Any],
     extra: Mapping[str, Any],
 ) -> dict[str, Any]:
@@ -494,6 +569,8 @@ def meta_document(
         When the file was downloaded, aware, written in UTC.
     license : Mapping
         ``{id, attribution, url}``.
+    attribution : sequence of str
+        The provider's lines (Nogat DAT-7.2).
     request : Mapping
         The request that produced the file, in Koga's keys.
     extra : Mapping
@@ -514,8 +591,9 @@ def meta_document(
         "provider": provider,
         "size_bytes": size_bytes,
         "sha256": sha256,
-        "downloaded_at": downloaded_at.astimezone(dt.UTC).isoformat(timespec="seconds"),
+        "downloaded_at": _moment(downloaded_at),
         "license": dict(license),
+        "attribution": list(attribution),
         "request": dict(request),
         "extra": dict(extra),
     }
@@ -525,8 +603,156 @@ def _canonical(document: Mapping[str, Any]) -> str:
     return json.dumps(document, sort_keys=True, ensure_ascii=False)
 
 
-def find_version(unit: Path, name: str, request: Mapping[str, Any]) -> Path | None:
-    """Return a stored version of ``name`` that the same request produced.
+@dataclass(frozen=True)
+class Version:
+    """A stored version of a file.
+
+    Attributes
+    ----------
+    path : pathlib.Path
+        The file, ``<unit>/versions/<label>_<sha8>/<file>``.
+    sidecar : Mapping
+        Its ``koga-meta/1`` document.
+    downloaded_at : datetime.datetime
+        When it was downloaded, aware.
+    """
+
+    path: Path
+    sidecar: Mapping[str, Any]
+    downloaded_at: dt.datetime
+
+    @property
+    def link(self) -> Path:
+        """pathlib.Path: the standard path ``<unit>/<file>`` of the file."""
+        return self.path.parents[2] / self.path.name
+
+
+def _read_version(sidecar: Path) -> Version:
+    try:
+        document = json.loads(sidecar.read_text(encoding="utf-8"))
+        downloaded_at = dt.datetime.fromisoformat(document["downloaded_at"])
+        if downloaded_at.tzinfo is None:
+            raise ValueError("downloaded_at has no zone")
+        int(document["size_bytes"])
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise InputDataError(
+            f"A sidecar of the store cannot be read: {sidecar}: {exc}",
+            details={"reason": "invalid_sidecar", "path": str(sidecar)},
+            hint="Nobody can tell the current version: restore the sidecar, or delete "
+            "its version directory.",
+        ) from exc
+    return Version(
+        sidecar.with_name(sidecar.name.removesuffix(META_SUFFIX)),
+        document,
+        downloaded_at,
+    )
+
+
+def current_version(unit: Path, name: str) -> Version | None:
+    """Return the current version of a file: the one downloaded last (DAT-8.2).
+
+    Two versions of one moment are told apart by their directories. The file's size is
+    checked against its sidecar, its SHA-256 is not: a field has hundreds of megabytes.
+
+    Parameters
+    ----------
+    unit : pathlib.Path
+        The directory of the unit (``<root>/fields/<source>/<area>``).
+    name : str
+        The file name.
+
+    Returns
+    -------
+    Version or None
+        ``None`` when no version of the file is stored.
+
+    Raises
+    ------
+    InputDataError
+        ``data_error``: a sidecar of the file cannot be read (``invalid_sidecar``), or
+        the current version has no file or one of another size (``broken_version``).
+    """
+    found = [
+        _read_version(sidecar)
+        for sidecar in (unit / "versions").glob(f"*/{name}{META_SUFFIX}")
+    ]
+    if not found:
+        return None
+    current = max(found, key=lambda item: (item.downloaded_at, item.path.as_posix()))
+    expected = int(current.sidecar["size_bytes"])
+    size = current.path.stat().st_size if current.path.is_file() else None
+    if size != expected:
+        raise InputDataError(
+            f"The current version of {name} is broken: {current.path}",
+            details={
+                "reason": "broken_version",
+                "path": str(current.path),
+                "size_bytes": size,
+                "expected_bytes": expected,
+            },
+            hint="Fetch it again with --force, or restore the file from a backup.",
+        )
+    return current
+
+
+def current_versions(root: Path, source: str | None = None) -> list[Version]:
+    """Return the current version of every file of a store, by path.
+
+    Parameters
+    ----------
+    root : pathlib.Path
+        The store root.
+    source : str, optional
+        Only the files of this source of :data:`koga.fields.sources.SOURCES`.
+
+    Returns
+    -------
+    list of Version
+        One per file.
+
+    Raises
+    ------
+    InputDataError
+        As :func:`current_version`, for the first file it concerns.
+    """
+    files = {
+        (sidecar.parents[2], sidecar.name.removesuffix(META_SUFFIX))
+        for sidecar in (root / "fields").glob(
+            f"{source or '*'}/*/versions/*/*{META_SUFFIX}"
+        )
+    }
+    found = (current_version(unit, name) for unit, name in sorted(files))
+    return [version for version in found if version is not None]
+
+
+def link_state(version: Version) -> Literal["ok", "stale", "missing"]:
+    """Compare the link at the standard path with the current version (DAT-8.2).
+
+    Parameters
+    ----------
+    version : Version
+        The current version of its file.
+
+    Returns
+    -------
+    {"ok", "stale", "missing"}
+        ``ok``: the standard path holds this version, as a link or, in a copy made
+        without hard links, as a file with the same sidecar and size; ``stale``: it
+        holds another one; ``missing``: it or its sidecar does not exist.
+    """
+    link, meta = version.link, version.link.with_name(version.path.name + META_SUFFIX)
+    if not link.is_file() or not meta.is_file():
+        return "missing"
+    same = (
+        meta.read_bytes()
+        == version.path.with_name(version.path.name + META_SUFFIX).read_bytes()
+    )
+    size = link.stat().st_size
+    return "ok" if same and size == version.sidecar["size_bytes"] else "stale"
+
+
+def find_version(unit: Path, name: str, request: Mapping[str, Any]) -> Version | None:
+    """Return the current version of ``name`` when the same request produced it.
 
     Parameters
     ----------
@@ -539,33 +765,19 @@ def find_version(unit: Path, name: str, request: Mapping[str, Any]) -> Path | No
 
     Returns
     -------
-    pathlib.Path or None
-        The newest such version (by its sidecar's ``downloaded_at``); ``None`` when
-        no version has that request.
+    Version or None
+        ``None`` when there is no version or the current one has another request.
 
     Raises
     ------
     InputDataError
-        ``data_error`` (``invalid_sidecar``) when a sidecar cannot be read.
+        As :func:`current_version`.
     """
-    wanted = _canonical(request)
-    found: list[tuple[str, Path]] = []
-    for sidecar in sorted((unit / "versions").glob(f"*/{name}.meta.json")):
-        try:
-            document = json.loads(sidecar.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise InputDataError(
-                f"A sidecar of the store cannot be read: {sidecar}: {exc}",
-                details={"reason": "invalid_sidecar", "path": str(sidecar)},
-            ) from exc
-        data = sidecar.with_name(name)
-        if (
-            isinstance(document, dict)
-            and data.is_file()
-            and _canonical(document.get("request") or {}) == wanted
-        ):
-            found.append((str(document.get("downloaded_at", "")), data))
-    return max(found)[1] if found else None
+    current = current_version(unit, name)
+    if current is None:
+        return None
+    same = _canonical(current.sidecar.get("request") or {}) == _canonical(request)
+    return current if same else None
 
 
 @dataclass(frozen=True)
@@ -603,15 +815,43 @@ class Published:
         }
 
 
-def _link_current(source: Path, current: Path) -> None:
-    """Point the standard path ``current`` at ``source``, replacing it atomically."""
-    temporary = current.with_name(f".{current.name}.{secrets.token_hex(4)}.tmp")
+def _replace_link(source: Path, target: Path) -> None:
+    """Make ``target`` a hard link to ``source``, replacing it atomically."""
+    temporary = target.with_name(f".{target.name}.{secrets.token_hex(4)}.tmp")
     try:
         os.link(source, temporary)
-        os.replace(temporary, current)
+        os.replace(temporary, target)
     finally:
         with contextlib.suppress(FileNotFoundError):
             temporary.unlink()
+
+
+def link_version(version: Path) -> Path:
+    """Point the standard path of a file, and of its sidecar, at one version.
+
+    Parameters
+    ----------
+    version : pathlib.Path
+        The file in ``versions/<label>_<sha8>/``.
+
+    Returns
+    -------
+    pathlib.Path
+        The standard path ``<unit>/<file>``.
+    """
+    unit = version.parents[2]
+    for name in (version.name, version.name + META_SUFFIX):
+        _replace_link(version.with_name(name), unit / name)
+    return unit / version.name
+
+
+def _is_current(target: Path) -> bool:
+    """Whether a version is readable, whole by its size and the current one."""
+    try:
+        current = current_version(target.parents[2], target.name)
+    except InputDataError:
+        return False
+    return current is not None and current.path == target
 
 
 def publish(
@@ -624,6 +864,10 @@ def publish(
     sidecar: Mapping[str, Any],
 ) -> Published:
     """Publish a staged file as a version of its unit and make it the current one.
+
+    A version that already holds the same bytes stays. It takes the new sidecar when it
+    was not the current one, since it is the version downloaded last now; a broken file
+    or sidecar of it is replaced.
 
     Parameters
     ----------
@@ -651,23 +895,19 @@ def publish(
         If a link cannot be made (the store needs hard links, DEV-19.15).
     """
     name = staged.name
-    version = unit / "versions" / f"{label}_{sha256[:8]}"
-    target = version / name
-    target_meta = version / f"{name}.meta.json"
-    status: Literal["new", "unchanged"] = "unchanged"
-    if not (target.is_file() and target_meta.is_file()):
-        status = "new"
-        staged_meta = staged.with_name(f"{name}.meta.json")
+    target = unit / "versions" / f"{label}_{sha256[:8]}" / name
+    held = target.is_file() and sha256_file(target)[0] == sha256
+    if not held:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _replace_link(staged, target)
+    if not held or not _is_current(target):
+        staged_meta = staged.with_name(name + META_SUFFIX)
         staged_meta.write_text(
             json.dumps(dict(sidecar), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
-        version.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
-            os.link(staged, target)
-        if not target_meta.exists():
-            os.link(staged_meta, target_meta)
-    current = unit / name
-    _link_current(target, current)
-    _link_current(target_meta, unit / f"{name}.meta.json")
-    return Published(target, current, sha256, size_bytes, status)
+        _replace_link(staged_meta, target.with_name(name + META_SUFFIX))
+    current = link_version(target)
+    return Published(
+        target, current, sha256, size_bytes, "unchanged" if held else "new"
+    )
