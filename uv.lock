@@ -749,10 +749,10 @@ requires-dist = [
     { name = "cdsapi", marker = "extra == 'cds'", specifier = ">=0.7.7" },
     { name = "jsonschema", specifier = ">=4.18" },
     { name = "pyyaml", specifier = ">=6.0" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
-    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
-    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
-    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=bd5552bba8dbd21abbf0c119f75377147864fb91" },
+    { name = "szkarpawa", extras = ["mcp"], marker = "extra == 'mcp'", git = "https://github.com/Daldek/Szkarpawa?rev=bd5552bba8dbd21abbf0c119f75377147864fb91" },
+    { name = "szkarpawa", extras = ["mcp", "server"], marker = "extra == 'all'", git = "https://github.com/Daldek/Szkarpawa?rev=bd5552bba8dbd21abbf0c119f75377147864fb91" },
+    { name = "szkarpawa", extras = ["server"], marker = "extra == 'server'", git = "https://github.com/Daldek/Szkarpawa?rev=bd5552bba8dbd21abbf0c119f75377147864fb91" },
 ]
 provides-extras = ["cds", "mcp", "server", "all"]
 
@@ -1748,7 +1748,7 @@ wheels = [
 [[package]]
 name = "szkarpawa"
 version = "0.6.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=783857e0d5419bad8da8d17c48b12d6de1e98059#783857e0d5419bad8da8d17c48b12d6de1e98059" }
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=bd5552bba8dbd21abbf0c119f75377147864fb91#bd5552bba8dbd21abbf0c119f75377147864fb91" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -1788,7 +1788,7 @@ wheels = [
 [[package]]
 name = "tuga"
 version = "0.1.0.dev0"
-source = { git = "https://github.com/Daldek/Tuga.git?rev=285d93f3077059b1f0ae81e812105654d8a7106b#285d93f3077059b1f0ae81e812105654d8a7106b" }
+source = { git = "https://github.com/Daldek/Tuga.git?rev=a79cb409e767606b1e65252dd1103fbc8c8a3433#a79cb409e767606b1e65252dd1103fbc8c8a3433" }
 
 [[package]]
 name = "types-pyyaml"
