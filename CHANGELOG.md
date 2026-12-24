@@ -10,7 +10,7 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
 
-- Koga on Szkarpawa `v0.6.0`: the CLI `koga`, the Python API (`run_command` and the
+- Koga on Szkarpawa `v0.7.0`: the CLI `koga`, the Python API (`run_command` and the
   others), the MCP and REST servers, `config show` and `commands list|schema|guide|batch`.
 - `interface/`, the snapshot of Koga's public interfaces (Nogat AGI-4.5): its catalog,
   command line, MCP tools, OpenAPI and routes, library, configuration defaults and
@@ -57,8 +57,8 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - `start` and `end` declare the format `date`. Progress names each file as its download
   begins. A person reads the notices and errors in Polish or English (`--lang`); they go
   to stderr.
-- Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs the release of
-  Szkarpawa after 0.6.0. A page of `commands schema` ends before 20,000 characters.
+- Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs
+  Szkarpawa 0.7.0. A page of `commands schema` ends before 20,000 characters.
 - **Breaking:** the credentials of the Climate Data Store come from key files (Nogat
   DEV-13.1, DEV-18.4): `~/.config/nogat/keys/koga-cdsapi-url.key` and
   `koga-cdsapi-key.key`, each without its file from the one `CDSAPI_URL_FILE` or
@@ -78,7 +78,7 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   to `~/.config/nogat/keys/koga-api.key`, mode `0600`, or to the file
   `KOGA_API_KEY_FILE` names, and unset `KOGA_API_KEY`, which now stops the server and
   `config show`; a blank `KOGA_API_KEY_FILE` stops them too.
-- The server is that of Szkarpawa's release after 0.6.0, whose CHANGELOG lists each
+- The server is that of Szkarpawa 0.7.0, whose CHANGELOG lists each
   change: it answers `403` for a host that is not `localhost`, a loopback address,
   `--host` or in `hosts`, `429` above 300 requests of a client in 60 s, and `api` of
   `nogat-server/1` is relative (`../v1`). To do: name a public name, a container's name
