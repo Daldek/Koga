@@ -7,7 +7,8 @@ potential, the system of its water levels with its epoch and its output points. 
 names no path: the data live in Koga's store.
 
 A configuration with the old ``datum`` (``name``, ``epoch``) is read for good and
-returned with ``vertical_crs`` and ``vertical_epoch`` (Nogat DAT-1.2, DAT-5.2). A key
+returned with ``vertical_crs`` and ``vertical_epoch`` (Nogat DAT-1.2, DAT-5.2); beside
+them it must name the same system and epoch. A key
 the schema does not name is a problem: a misspelt one would change the model.
 
 :func:`load_domain` reads a file with PyYAML's safe loader, refusing a key given twice,
@@ -222,6 +223,15 @@ def _rules(document: Mapping[str, Any]) -> Iterator[Problem]:
         return
     if document.get("vertical_crs") == "MSL" and "vertical_epoch" not in document:
         yield Problem("vertical_epoch", "MSL needs its years, such as 1986-2005")
+    datum = document.get("datum")
+    if datum is not None and "vertical_crs" in document:
+        same_system = vertical_crs(datum["name"]) == document["vertical_crs"]
+        if not same_system or datum["epoch"] != document.get("vertical_epoch"):
+            yield Problem(
+                "datum",
+                "the old datum names another system or epoch than vertical_crs and "
+                "vertical_epoch; keep the new names alone",
+            )
     outside = "lies outside the extent"
     boundaries = document["open_boundaries"]
     yield from _twice([item["id"] for item in boundaries], "open_boundaries")
