@@ -41,11 +41,12 @@ classifiers = [
 ]
 # Szkarpawa is pinned by its release tag until the members publish to PyPI (Nogat
 # REL-5.1, ECO-106). PyYAML reads the domain configurations, jsonschema checks them
-# against the package's own schema koga-domain/1 (both MIT).
+# against the package's own schema koga-domain/1 (both MIT). While Szkarpawa's release is
+# pending: its commit in Nogat's candidate-33 (REL-5.3).
 dependencies = [
     "pyyaml>=6.0",
     "jsonschema>=4.18",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@e29079ead71d2814249c7404464b7015dac4765d",
 ]
 
 [project.optional-dependencies]
@@ -59,14 +60,14 @@ cds = [
     "cdsapi>=0.7.7",
 ]
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@e29079ead71d2814249c7404464b7015dac4765d",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@e29079ead71d2814249c7404464b7015dac4765d",
 ]
 all = [
     "cdsapi>=0.7.7",
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@e29079ead71d2814249c7404464b7015dac4765d",
 ]
 
 [project.scripts]
