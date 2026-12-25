@@ -25,12 +25,13 @@ given twice, values JSON can hold. Result `koga-domain-validate/1`: `id`, `title
 
 ### 2.2 `fields download`
 
-Input: `source`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
+Input: `product`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
 `domain_file` (at most one; required for ERA5, the one source cut to an area); `root`
 or `output_dir` (at most one); `force`; `check`. The period becomes units: a calendar
 month of the Climate Data Store (CERRA two: analyses and forecasts; GTSM-ERA5 widened
 to whole months, `period_widened`), a day's native file of Copernicus Marine's bucket
-(the whole Baltic, anonymous HTTPS), the static MDT file, or the whole files of the
+(the whole Baltic, anonymous HTTPS; that of `cmems-wav` begins at 01:00,
+`first_hour_absent`), the static MDT file, or the whole files of the
 E-HYPE records on Zenodo that cover the period (`record_whole`; under FLOWS2C-EH's
 embargo the days to 2019 from v3.1.8, `record_embargoed`, later days `no_data` with
 reason `embargoed`). A source served whole ignores an area (`area_not_subset`). Each
@@ -70,7 +71,8 @@ served by the REST server.
 ### 2.4 The framework's commands
 
 `config show` (settings; `CDSAPI_URL`, `CDSAPI_KEY` and the server's keys, each with its
-`state`, `files`, `source` and `hidden`, never a value; `store` null until Szkarpawa#4)
+`state`, `files`, `source` and `hidden`, never a value; `store`: the root, where
+it comes from, whether it exists and its size)
 and `commands list|schema|guide|batch`.
 
 The REST server listens on `127.0.0.1` and the setting `port`, 8074 by default; its

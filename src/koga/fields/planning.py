@@ -549,7 +549,7 @@ def plan_units(
         missing = "start" if start is None else "end"
         raise InvalidParameterError(
             f"{source.id} needs the period: give start and end",
-            details={"option": missing, "reason": "required"},
+            details={"option": missing, "reason": "missing_option"},
             hint="Give --start YYYY-MM-DD and --end YYYY-MM-DD.",
         )
     if start > end:
@@ -560,7 +560,7 @@ def plan_units(
     if source.by_area and area is None:
         raise InvalidParameterError(
             f"{source.id} is fetched by area: give bbox or domain_file",
-            details={"option": "bbox", "reason": "required"},
+            details={"option": "bbox", "reason": "missing_option"},
             hint="Give --bbox min_lon,min_lat,max_lon,max_lat or --domain-file FILE.",
         )
     _check_period(source, start, end)

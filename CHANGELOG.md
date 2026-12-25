@@ -27,6 +27,9 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
   no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
+- `fields download --product cmems-wav` tells that a day's file has the hours 01:00 to
+  00:00 of the next day, so the first 00:00 of the period is not in the download
+  (`first_hour_absent`).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
@@ -40,6 +43,20 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Changed
 
+- The command line keeps one convention (Nogat AGI §3). No release carried the old forms,
+  so none is kept:
+
+  | Before | Now |
+  |---|---|
+  | `fields download --source` | `--product`; a result keeps its field `source` |
+  | `root_source` `environment` | `env` |
+  | `details.reason` `required`, `missing` (a domain file) | `missing_option`, `path_missing` |
+
+- `config show` reports the store: `root`, `source`, `name`, `exists`, `size_bytes`
+  (Nogat DEV-18.6).
+- `start` and `end` declare the format `date`. Progress names each file as its download
+  begins. A person reads the notices and errors in Polish or English (`--lang`); they go
+  to stderr.
 - Koga imports only Szkarpawa's public names (Nogat AGI-7.1); it needs
   Szkarpawa 0.7.0. A page of `commands schema` ends before 20,000 characters.
 - **Breaking:** the credentials of the Climate Data Store come from key files (Nogat

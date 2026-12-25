@@ -40,7 +40,10 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
     the test's own configuration directory and the default data directory is the
     test's, so the default store root is ``<tmp>/data/koga``.
     """
-    for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the key files
+    # The key files. On Windows, Tuga reads LOCALAPPDATA and platformdirs asks the
+    # system unless its own variable is set: both have to name the same directory.
+    homes = ("XDG_CONFIG_HOME", "LOCALAPPDATA", "WIN_PD_OVERRIDE_LOCAL_APPDATA")
+    for name in homes:
         monkeypatch.setenv(name, str(tmp_path / "config"))
     for name in list(os.environ):
         if name.startswith(("KOGA_", "NOGAT_", "CDSAPI_")):

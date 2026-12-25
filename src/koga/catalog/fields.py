@@ -51,21 +51,21 @@ COMMANDS: Final = (
             "Pobierz pole modelowe (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)"
         ),
         description=(
-            "Fetches `source` for the days `start` to `end` (ERA5 over `bbox` or the "
+            "Fetches `product` for the days `start` to `end` (ERA5 over `bbox` or the "
             "extent of `domain_file`), a file per month, day or record, into the store "
             "(`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: "
             "files, requests, estimated sizes, credentials."
         ),
         description_pl=(
-            "Pobiera `source` za dni od `start` do `end` (ERA5 dla `bbox` albo zasięgu "
-            "`domain_file`), plik na miesiąc, dzień lub rekord, do magazynu (`root`, "
-            "pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: pliki, "
-            "żądania, szacowane rozmiary, poświadczenia."
+            "Pobiera `product` za dni od `start` do `end` (ERA5 dla `bbox` albo "
+            "zasięgu `domain_file`), plik na miesiąc, dzień lub rekord, do magazynu "
+            "(`root`, pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: "
+            "pliki, żądania, szacowane rozmiary, poświadczenia."
         ),
         function="koga.operations.fields.fields_download",
         options=(
             Option(
-                "source",
+                "product",
                 "choice",
                 "The field to fetch.",
                 "Pole do pobrania.",
@@ -79,20 +79,22 @@ COMMANDS: Final = (
                 "string",
                 "The first day, YYYY-MM-DD (UTC); none for cmems-mdt.",
                 "Pierwszy dzień, RRRR-MM-DD (UTC); brak dla cmems-mdt.",
+                format="date",
             ),
             Option(
                 "end",
                 "string",
                 "The last day, YYYY-MM-DD (UTC), included.",
                 "Ostatni dzień, RRRR-MM-DD (UTC), włącznie.",
+                format="date",
             ),
             Option(
                 "bbox",
                 "number_list",
                 "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); "
-                "the other sources are served whole. Not with domain_file.",
+                "the other products are served whole. Not with domain_file.",
                 "Obszar ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); "
-                "pozostałe źródła są w całości. Nie z domain_file.",
+                "pozostałe produkty są w całości. Nie z domain_file.",
                 unit="deg",
             ),
             Option(
@@ -111,7 +113,7 @@ COMMANDS: Final = (
                 "<data_dir>/koga. Not with output_dir.",
                 "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, "
                 "potem <data_dir>/koga. Nie z output_dir.",
-                path_role="output",
+                path_role="root",
             ),
             Option(
                 "output_dir",
@@ -141,28 +143,29 @@ COMMANDS: Final = (
                 default=False,
             ),
         ),
+        at_most_one=(("bbox", "domain_file"),),
         examples=(
             {
-                "source": "era5",
+                "product": "era5",
                 "domain_file": "configs/baltic.yaml",
                 "start": "2023-10-01",
                 "end": "2023-10-31",
                 "check": True,
             },
             {
-                "source": "gtsm",
+                "product": "gtsm",
                 "start": "2023-10-01",
                 "end": "2023-10-31",
                 "check": True,
             },
             {
-                "source": "cmems-phy",
+                "product": "cmems-phy",
                 "start": "2017-01-01",
                 "end": "2017-01-03",
                 "check": True,
             },
             {
-                "source": "ehype",
+                "product": "ehype",
                 "start": "1990-01-01",
                 "end": "1990-12-31",
                 "check": True,

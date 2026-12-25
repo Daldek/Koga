@@ -12,7 +12,7 @@ from tests.conftest import BALTIC
 ERA5 = [
     "fields",
     "download",
-    "--source",
+    "--product",
     "era5",
     "--bbox",
     "14,53.5,15,54.5",
@@ -32,7 +32,7 @@ ERA5 = [
         [
             "fields",
             "download",
-            "--source",
+            "--product",
             "gtsm",
             "--start",
             "2017-01-03",

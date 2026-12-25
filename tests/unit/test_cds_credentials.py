@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,7 @@ from koga.tool import TOOL
 from tests.conftest import CDS_KEY, CDS_URL, key_file
 
 ERA5: dict[str, Any] = {
-    "source": "era5",
+    "product": "era5",
     "bbox": [14.0, 53.5, 15.0, 54.5],
     "start": "2023-10-01",
     "end": "2023-10-31",
@@ -23,7 +24,7 @@ ERA5: dict[str, Any] = {
 ERA5_LINE = [
     "fields",
     "download",
-    *("--source", "era5", "--bbox", "14,53.5,15,54.5"),
+    *("--product", "era5", "--bbox", "14,53.5,15,54.5"),
     *("--start", "2023-10-01", "--end", "2023-10-31"),
 ]
 OTHER_URL, OTHER_KEY = "https://other.example/api", "other-token-456"
@@ -176,7 +177,7 @@ def test_a_file_open_to_every_account_is_an_error_and_one_open_to_a_group_is_not
 
 
 @pytest.mark.skipif(
-    os.name != "posix" or os.geteuid() == 0, reason="needs POSIX modes that bind"
+    sys.platform == "win32" or os.geteuid() == 0, reason="needs POSIX modes that bind"
 )
 def test_a_directory_that_refuses_is_no_missing_credential(
     fake_cds, cds_keys, tmp_path

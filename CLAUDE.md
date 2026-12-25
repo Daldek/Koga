@@ -47,7 +47,7 @@ scripts/gate.sh                      # ruff format, ruff check, mypy, pytest + c
 uv run pytest tests/unit -q          # a part of the tests
 uv run koga --help                   # the CLI
 uv run koga server                   # the REST server /api/v1 on 127.0.0.1:8074 (extra [server])
-uv run koga fields download --source era5 --domain-file configs/baltic.yaml \
+uv run koga fields download --product era5 --domain-file configs/baltic.yaml \
   --start 2023-10-01 --end 2023-10-31 --check     # a plan, offline
 # regenerate the guides after changing the catalog, src/koga/guide.py or the templates:
 uv run koga commands guide --format agents --output AGENTS.md --force
@@ -106,9 +106,5 @@ Neither Hydraulik nor Kartograf is a dependency of Koga yet.
 
 ## Deviations
 
-- DEV-18.6 (temporary): `koga config show` reports `store: null`, because Szkarpawa
-  `v0.4.0` has no store hook; removed when Koga pins the Szkarpawa release that closes
-  [Szkarpawa#4](https://github.com/Daldek/Szkarpawa/issues/4) (ADR-001, decision 8).
-  Until then every `fields download` reports its root and the root's source.
 - DEV-7.3: the tests have one relaxed mypy override (untyped test functions); `src/` is
   `strict`.

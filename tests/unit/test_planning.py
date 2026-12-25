@@ -147,9 +147,16 @@ def test_plan_units_refuses_e_hype_after_2019_under_embargo(monkeypatch):
     ("source", "start", "end", "area", "option", "reason"),
     [
         ("cmems-mdt", dt.date(2017, 1, 1), None, BAY, "start", "not_applicable"),
-        ("era5", dt.date(2017, 1, 1), None, BAY, "end", "required"),
+        ("era5", dt.date(2017, 1, 1), None, BAY, "end", "missing_option"),
         ("era5", dt.date(2017, 1, 2), dt.date(2017, 1, 1), BAY, "end", "order"),
-        ("era5", dt.date(2017, 1, 1), dt.date(2017, 1, 1), None, "bbox", "required"),
+        (
+            "era5",
+            dt.date(2017, 1, 1),
+            dt.date(2017, 1, 1),
+            None,
+            "bbox",
+            "missing_option",
+        ),
     ],
 )
 def test_plan_units_refuses_an_incomplete_call(

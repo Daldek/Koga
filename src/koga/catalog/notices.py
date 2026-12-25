@@ -21,12 +21,33 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "{source} is served by whole calendar months: the download covers {start} to "
         "{end}",
         ("source", "start", "end"),
+        template_pl=(
+            "{source} jest udostępniany całymi miesiącami kalendarzowymi: pobranie "
+            "obejmuje okres od {start} do {end}"
+        ),
     ),
     NoticeSpec(
         "area_not_subset",
         "info",
         "{source} is served whole ({coverage}): the area is not applied",
         ("source", "coverage"),
+        template_pl=(
+            "{source} jest udostępniany w całości ({coverage}): obszar nie jest "
+            "stosowany"
+        ),
+    ),
+    NoticeSpec(
+        "first_hour_absent",
+        "info",
+        "A day's file of {source} has the hours 01:00 to 00:00 of the next day: the "
+        "download ends with {after} 00:00 and lacks {start} 00:00, which is in the "
+        "file of {before}",
+        ("source", "start", "before", "after"),
+        template_pl=(
+            "Plik doby produktu {source} ma godziny od 01:00 do 00:00 następnego dnia: "
+            "pobranie kończy się na {after} 00:00 i nie ma {start} 00:00, która jest w "
+            "pliku z {before}"
+        ),
     ),
     NoticeSpec(
         "record_whole",
@@ -34,6 +55,10 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "{source} is served as the whole files of the record {record}, which covers "
         "{start} to {end}: the period selects the record, not its days",
         ("source", "record", "start", "end"),
+        template_pl=(
+            "{source} jest udostępniany jako całe pliki rekordu {record}, który "
+            "obejmuje okres od {start} do {end}: okres wybiera rekord, a nie jego dni"
+        ),
     ),
     NoticeSpec(
         "record_embargoed",
@@ -41,6 +66,10 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "The record {record} is under embargo on Zenodo until its files open on "
         "{available_from}: its days come from {replacement} instead",
         ("record", "available_from", "replacement"),
+        template_pl=(
+            "Rekord {record} jest objęty embargiem w Zenodo do otwarcia plików "
+            "{available_from}: jego dni pochodzą z {replacement}"
+        ),
     ),
     NoticeSpec(
         "already_stored",
@@ -48,6 +77,10 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "{count} of {total} file(s) of {source} are already in the store and are not "
         "fetched again; force fetches them again",
         ("source", "count", "total"),
+        template_pl=(
+            "{count} z {total} plików {source} jest już w magazynie i nie zostanie "
+            "pobranych ponownie; pobiera je znów --force"
+        ),
     ),
     NoticeSpec(
         "credentials_missing",
@@ -55,6 +88,10 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "The download needs the credentials {credentials}, which have no key file: "
         "the run would be refused",
         ("credentials",),
+        template_pl=(
+            "Pobranie wymaga poświadczeń {credentials}, które nie mają pliku klucza: "
+            "uruchomienie zostałoby odrzucone"
+        ),
     ),
     NoticeSpec(
         "extra_missing",
@@ -62,6 +99,9 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         "The download needs the extra {extra} of Koga ({package} is not installed): "
         "{install}",
         ("extra", "package", "install"),
+        template_pl=(
+            "Pobranie wymaga dodatku {extra} Kogi (nie ma pakietu {package}): {install}"
+        ),
     ),
 )
 

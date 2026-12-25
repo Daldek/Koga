@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": "commands batch",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -412,7 +412,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Returns the `koga-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -422,8 +422,7 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error",
-        "not_found"
+        "validation_error"
       ],
       "examples": [
         {
@@ -515,8 +514,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 3,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -539,8 +538,7 @@
               {
                 "name": "KOGA_API_KEY"
               }
-            ],
-            "store": null
+            ]
           }
         }
       ],
@@ -550,10 +548,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i magazyn: jego katalog, czy istnieje i ile zajmuje. Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
+            "`store` to null, gdy narzędzie nie ma magazynu. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -572,7 +570,7 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
+        "`store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
@@ -722,7 +720,7 @@
     {
       "check": "fields download",
       "computation_version": 1,
-      "description": "Fetches `source` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.",
+      "description": "Fetches `product` for the days `start` to `end` (ERA5 over `bbox` or the extent of `domain_file`), a file per month, day or record, into the store (`root`, sidecars koga-meta/1) or `output_dir`. `check` plans offline: files, requests, estimated sizes, credentials.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -744,7 +742,7 @@
       ],
       "examples": [
         {
-          "call": "koga fields download --source era5 --start 2023-10-01 --end 2023-10-31 --domain-file configs/baltic.yaml --check",
+          "call": "koga fields download --product era5 --start 2023-10-01 --end 2023-10-31 --domain-file configs/baltic.yaml --check",
           "result": {
             "estimated_size_bytes": 45898848,
             "mode": "store",
@@ -752,7 +750,7 @@
           }
         },
         {
-          "call": "koga fields download --source gtsm --start 2023-10-01 --end 2023-10-31 --check",
+          "call": "koga fields download --product gtsm --start 2023-10-01 --end 2023-10-31 --check",
           "result": {
             "estimated_size_bytes": 1597540608,
             "mode": "store",
@@ -760,7 +758,7 @@
           }
         },
         {
-          "call": "koga fields download --source cmems-phy --start 2017-01-01 --end 2017-01-03 --check",
+          "call": "koga fields download --product cmems-phy --start 2017-01-01 --end 2017-01-03 --check",
           "result": {
             "estimated_size_bytes": 138000000,
             "mode": "store",
@@ -768,7 +766,7 @@
           }
         },
         {
-          "call": "koga fields download --source ehype --start 1990-01-01 --end 1990-12-31 --check",
+          "call": "koga fields download --product ehype --start 1990-01-01 --end 1990-12-31 --check",
           "result": {
             "estimated_size_bytes": 904788943,
             "mode": "store",
@@ -782,7 +780,7 @@
       "function": "koga.operations.fields.fields_download",
       "i18n": {
         "pl": {
-          "description": "Pobiera `source` za dni od `start` do `end` (ERA5 dla `bbox` albo zasięgu `domain_file`), plik na miesiąc, dzień lub rekord, do magazynu (`root`, pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: pliki, żądania, szacowane rozmiary, poświadczenia.",
+          "description": "Pobiera `product` za dni od `start` do `end` (ERA5 dla `bbox` albo zasięgu `domain_file`), plik na miesiąc, dzień lub rekord, do magazynu (`root`, pliki koga-meta/1) albo `output_dir`. `check` planuje bez sieci: pliki, żądania, szacowane rozmiary, poświadczenia.",
           "rules": [
             "Najpierw zaplanuj z check: nie wymaga sieci, poświadczeń ani dodatku.",
             "Poświadczenia pochodzą wyłącznie z plików kluczy, nigdy z opcji ani wartości w środowisku."
@@ -844,7 +842,7 @@
               }
             }
           },
-          "name": "source",
+          "name": "product",
           "required": true,
           "type": "string"
         },
@@ -855,6 +853,7 @@
             "2017-01-01",
             "1990-01-01"
           ],
+          "format": "date",
           "i18n": {
             "pl": {
               "description": "Pierwszy dzień, RRRR-MM-DD (UTC); brak dla cmems-mdt."
@@ -871,6 +870,7 @@
             "2017-01-03",
             "1990-12-31"
           ],
+          "format": "date",
           "i18n": {
             "pl": {
               "description": "Ostatni dzień, RRRR-MM-DD (UTC), włącznie."
@@ -881,14 +881,15 @@
           "type": "string"
         },
         {
-          "description": "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); the other sources are served whole. Not with domain_file.",
+          "description": "The area of ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); the other products are served whole. Not with domain_file.",
           "i18n": {
             "pl": {
-              "description": "Obszar ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); pozostałe źródła są w całości. Nie z domain_file."
+              "description": "Obszar ERA5, min_lon,min_lat,max_lon,max_lat [deg] (EPSG:4326); pozostałe produkty są w całości. Nie z domain_file."
             }
           },
           "items": "number",
           "name": "bbox",
+          "one_of": "bbox",
           "required": false,
           "type": "array",
           "unit": "deg"
@@ -904,6 +905,7 @@
             }
           },
           "name": "domain_file",
+          "one_of": "bbox",
           "path_role": "input",
           "required": false,
           "type": "string"
@@ -916,7 +918,8 @@
             }
           },
           "name": "root",
-          "path_role": "output",
+          "one_of": "target",
+          "path_role": "root",
           "required": false,
           "type": "string"
         },
@@ -928,6 +931,7 @@
             }
           },
           "name": "output_dir",
+          "one_of": "target",
           "path_role": "output",
           "required": false,
           "type": "string"
@@ -976,11 +980,11 @@
       "computation_version": 1,
       "description": "Writes the marker into `root` (by default the store root of the settings) when it is new, empty or holds only Koga's layout; refuses a directory with other files or with another tool's store around or inside it. A root that is already Koga's store stays unchanged.",
       "effects": {
-        "destructive": true,
+        "destructive": false,
         "idempotent": true,
         "network": false,
         "read_only": false,
-        "writes": "replace"
+        "writes": "add"
       },
       "errors": [
         "validation_error",
@@ -1029,7 +1033,7 @@
             }
           },
           "name": "root",
-          "path_role": "output",
+          "path_role": "root",
           "required": false,
           "type": "string"
         },

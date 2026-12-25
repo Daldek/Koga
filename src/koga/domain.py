@@ -369,7 +369,7 @@ def load_domain(path: str | os.PathLike[str], *, option: str = "config_file") ->
     """
     file = Path(os.fspath(path))
     if not file.is_file():
-        reason = "not_a_file" if file.exists() else "missing"
+        reason = "not_a_file" if file.exists() else "path_missing"
         raise NotFoundError(
             f"The domain configuration {file} is not a file",
             details={"option": option, "path": str(file), "reason": reason},

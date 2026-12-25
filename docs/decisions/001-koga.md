@@ -162,3 +162,8 @@ and it fetches the model fields that Koga owns.
    `config show` lists `CDSAPI_URL` and `CDSAPI_KEY`, each with `state`, `files`,
    `source` and `hidden`. New: a `*_FILE` variable that is set and blank is an error
    (`key_file_unnamed`), and so is a key file its group can write.
+4. **2026-12-25, `config show` reports the store** (Nogat DEV-18.6). It ends the
+   deviation of decision 8: Koga declares its store to Szkarpawa (`Tool.store`), which
+   resolves the root and reports it; `root_source` is `env` where it was
+   `environment`. The option `source` of `fields download` is `product` (Nogat AGI-3.15); a
+   result keeps the field `source`. No release carried the old names.
