@@ -164,6 +164,28 @@ def test_download_of_copernicus_marine_needs_no_credentials_in_the_plan(tmp_path
     assert document["notices"] == []
 
 
+def test_the_plan_tells_the_first_hour_a_wave_file_lacks(tmp_path):
+    """The provider's file of a day holds 01:00 to 00:00 of the next day."""
+    plan = TOOL.check_command(
+        "fields download",
+        {
+            "product": "cmems-wav",
+            "start": "2017-01-01",
+            "end": "2017-01-31",
+            "root": str(tmp_path),
+        },
+    )
+
+    (notice,) = plan.to_dict()["notices"]
+    assert notice["code"] == "first_hour_absent"
+    assert notice["details"] == {
+        "source": "cmems-wav",
+        "start": "2017-01-01",
+        "before": "2016-12-31",
+        "after": "2017-02-01",
+    }
+
+
 def test_download_of_e_hype_fetches_the_open_record_before_2000(fake_http, tmp_path):
     envelope = _run(
         product="ehype", start="1990-01-01", end="1990-12-31", root=str(tmp_path / "s")

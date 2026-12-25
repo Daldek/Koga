@@ -37,6 +37,19 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "first_hour_absent",
+        "info",
+        "A day's file of {source} has the hours 01:00 to 00:00 of the next day: the "
+        "download ends with {after} 00:00 and lacks {start} 00:00, which is in the "
+        "file of {before}",
+        ("source", "start", "before", "after"),
+        template_pl=(
+            "Plik doby produktu {source} ma godziny od 01:00 do 00:00 następnego dnia: "
+            "pobranie kończy się na {after} 00:00 i nie ma {start} 00:00, która jest w "
+            "pliku z {before}"
+        ),
+    ),
+    NoticeSpec(
         "record_whole",
         "info",
         "{source} is served as the whole files of the record {record}, which covers "
