@@ -9,13 +9,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from szkarpawa import SzkarpawaError
+from szkarpawa import ConflictError, SzkarpawaError
 from szkarpawa.schemas import vocabulary
 
 from koga import __version__
 from koga.fields import fetchers
 from koga.fields.sources import SOURCES, credit_lines
-from koga.provenance import PROVENANCE_FILE
+from koga.provenance import PROVENANCE_FILE, add_entry
 from koga.store import MARKER, REPLICA, sha256_file
 from koga.tool import TOOL
 from tests.conftest import NETCDF, http_error
@@ -178,18 +178,31 @@ class TestPlainFiles:
         assert files["msl.csv"] == block
         assert len(files) == 4
 
+    @pytest.mark.parametrize("force", [False, True])
     def test_a_file_of_another_kind_is_a_conflict_before_any_request(
-        self, fake_http, tmp_path
+        self, fake_http, tmp_path, force
     ):
         (tmp_path / PROVENANCE_FILE).write_text("[]", encoding="utf-8")
-        call = {**PHY, "output_dir": str(tmp_path)}
+        call = {**PHY, "output_dir": str(tmp_path), "force": force}
 
         error = _refused("fields download", **call)
         plan = TOOL.check_command("fields download", call).to_dict()["result"]
 
         assert (error.code, error.details["reason"]) == ("conflict", "output_exists")
+        assert error.details["paths"] == [str(tmp_path / PROVENANCE_FILE)]
+        assert "--force does not" in error.hint
         assert plan["targets"][-1]["action"] == "conflict"
         assert fake_http.calls == []
+        assert (tmp_path / PROVENANCE_FILE).read_text("utf-8") == "[]"
+
+    def test_a_file_that_came_during_the_download_is_not_replaced(self, tmp_path):
+        path = tmp_path / PROVENANCE_FILE
+        path.write_text('{"schema": "other/1"}', encoding="utf-8")
+
+        with pytest.raises(ConflictError):
+            add_entry(path, "a.nc", {"inputs": []})
+
+        assert path.read_text("utf-8") == '{"schema": "other/1"}'
 
 
 class TestTheCurrentVersion:
