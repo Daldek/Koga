@@ -46,7 +46,8 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 - A domain names the system of its levels in `vertical_crs` (`BSCD2000`, `EPSG:9651`) and
   `vertical_epoch` (Nogat DAT-5.2). A configuration with `datum` (`name`, `epoch`) is read
-  too, and `domain validate` returns it in the new names.
+  too, and `domain validate` returns it in the new names; one with both that says two
+  things is refused.
 - The command line keeps one convention (Nogat AGI §3). No release carried the old forms,
   so none is kept:
 

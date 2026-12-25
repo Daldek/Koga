@@ -68,7 +68,7 @@
       "additionalProperties": false,
       "deprecated": true,
       "required": ["name", "epoch"],
-      "description": "The old form of vertical_crs and vertical_epoch, read where vertical_crs is absent.",
+      "description": "The old form of vertical_crs and vertical_epoch, read where vertical_crs is absent; beside them it must say the same.",
       "properties": {
         "name": {"type": "string", "minLength": 1, "description": "The datum's name: BSCD2000, a national realisation such as BSCD2000(PL-EVRF2007-NH), or the mean sea level of a period."},
         "epoch": {"type": "number", "minimum": 1800, "maximum": 2200, "description": "Its epoch as a decimal year [a]."}

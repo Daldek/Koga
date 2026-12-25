@@ -170,7 +170,8 @@ and it fetches the model fields that Koga owns.
 5. **2026-12-25, the names of Nogat's data model** (DAT-5.2).
    In decision 4 `datum` (`name`, `epoch`) is now `vertical_crs`, a key such as
    `BSCD2000` or `EPSG:9651`, and `vertical_epoch`, which `MSL` needs. A file with
-   `datum` is read as before, and `domain validate` returns it in the new names. An
+   `datum` is read as before, and `domain validate` returns it in the new names; one that
+   has both and says two things is refused. An
    unknown key is refused, as decided.
 6. **2026-12-24, the years of E-HYPE v3.1.8 are 1960 to 2018.** Its archive on Zenodo has a file
    for each of these years and none for 2019, though the title and the description say
