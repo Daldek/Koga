@@ -42,7 +42,10 @@ def _schema() -> dict[str, Any]:
             {"datum": {"name": "PL-EVRF2007-NH", "epoch": 2000.0}},
             {"vertical_crs": "EPSG:9651", "vertical_epoch": 2000.0},
         ),
-        ({"datum": {"name": "PL-KRON86-NH", "epoch": 1960.0}, **SYSTEM}, SYSTEM),
+        (
+            {"datum": {"name": "BSCD2000(PL-EVRF2007-NH)", "epoch": 2000}, **SYSTEM},
+            SYSTEM,
+        ),
         (
             {"vertical_crs": "MSL", "vertical_epoch": "1986-2005"},
             {"vertical_crs": "MSL", "vertical_epoch": "1986-2005"},
@@ -63,6 +66,26 @@ def test_the_system_of_heights_of_a_domain(tmp_path, given, read):
     assert "datum" not in domain
     assert result.notices == ()
     assert load_domain(path).document == domain
+
+
+@pytest.mark.parametrize(
+    ("datum", "system"),
+    [
+        ({"name": "PL-KRON86-NH", "epoch": 2000.0}, SYSTEM),
+        ({"name": "BSCD2000", "epoch": 1960.0}, SYSTEM),
+        ({"name": "BSCD2000", "epoch": 2000.0}, {"vertical_crs": "BSCD2000"}),
+    ],
+    ids=["system", "epoch", "no-epoch"],
+)
+def test_an_old_datum_that_says_something_else_is_refused(datum, system):
+    """It would be dropped without a word, and its epoch with it."""
+    document = _domain(datum=datum, **system)
+
+    with pytest.raises(InvalidParameterError) as caught:
+        TOOL.run_command("domain validate", {"config": document})
+
+    (problem,) = caught.value.details["errors"]
+    assert problem["location"] == "datum"
 
 
 def test_a_domain_needs_one_of_the_names():
