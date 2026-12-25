@@ -27,6 +27,9 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
   no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
+- `fields download --product cmems-wav` tells that a day's file has the hours 01:00 to
+  00:00 of the next day, so the first 00:00 of the period is not in the download
+  (`first_hour_absent`).
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.

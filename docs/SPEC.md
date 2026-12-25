@@ -30,7 +30,8 @@ Input: `product`; `start` and `end` (days, UTC; none for `cmems-mdt`); `bbox` or
 or `output_dir` (at most one); `force`; `check`. The period becomes units: a calendar
 month of the Climate Data Store (CERRA two: analyses and forecasts; GTSM-ERA5 widened
 to whole months, `period_widened`), a day's native file of Copernicus Marine's bucket
-(the whole Baltic, anonymous HTTPS), the static MDT file, or the whole files of the
+(the whole Baltic, anonymous HTTPS; that of `cmems-wav` begins at 01:00,
+`first_hour_absent`), the static MDT file, or the whole files of the
 E-HYPE records on Zenodo that cover the period (`record_whole`; under FLOWS2C-EH's
 embargo the days to 2019 from v3.1.8, `record_embargoed`, later days `no_data` with
 reason `embargoed`). A source served whole ignores an area (`area_not_subset`). Each
