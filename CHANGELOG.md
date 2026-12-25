@@ -4,7 +4,7 @@ All notable changes to Koga. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
-## [Unreleased]
+## [0.1.0] - 2026-12-26
 
 Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
