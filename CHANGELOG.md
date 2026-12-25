@@ -27,6 +27,9 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
   no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
+- `fields download --product cmems-wav` tells that a day's file has the hours 01:00 to
+  00:00 of the next day, so the first 00:00 of the period is not in the download
+  (`first_hour_absent`).
 - `koga.fields.conventions` and [FORMULAS](docs/FORMULAS.md): what a value in the files
   of ERA5, GTSM-ERA5, Copernicus Marine and E-HYPE stands for (its day and zone, an
   instant, a mean or a sum, the code of a gap), each checked against a piece of a

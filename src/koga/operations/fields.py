@@ -96,6 +96,16 @@ def _prepare(
                 end=plan.end.isoformat(),
             )
         )
+    if spec.from_first_hour and plan.start is not None and plan.end is not None:
+        notices.append(
+            notice(
+                "first_hour_absent",
+                source=spec.id,
+                start=plan.start.isoformat(),
+                before=(plan.start - dt.timedelta(days=1)).isoformat(),
+                after=(plan.end + dt.timedelta(days=1)).isoformat(),
+            )
+        )
     for record in plan.records:
         notices.append(
             notice(

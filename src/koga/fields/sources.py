@@ -324,6 +324,9 @@ class FieldSource:
         The native files of a Copernicus Marine dataset.
     records : tuple of Record
         The Zenodo records of a source served by records, oldest first.
+    from_first_hour : bool
+        A day's native file holds the hours 01:00 to 00:00 of the next day, so 00:00
+        of a day is in the file of the day before (the Baltic wave hindcast).
     """
 
     id: str
@@ -348,6 +351,7 @@ class FieldSource:
     extension: str = ".nc"
     native: Native | None = None
     records: tuple[Record, ...] = ()
+    from_first_hour: bool = False
 
     @property
     def static(self) -> bool:
@@ -577,6 +581,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
                 "{year:04d}/{month:02d}/CMEMS_BAL_WAV_MY_{year:04d}{month:02d}{day:02d}01.nc",
                 210_000_000,
             ),
+            from_first_hour=True,
         ),
         FieldSource(
             id="cmems-mdt",

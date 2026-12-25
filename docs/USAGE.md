@@ -39,6 +39,10 @@ koga fields download --product gtsm --start 2017-01-01 --end 2017-01-31 --check
 | `cmems-mdt` | one static file | 2.4 MB |
 | `ehype` | the files of a record, whole | v3.1.8: 905 MB once; FLOWS2C-EH: unknown until 2027 |
 
+A day's file of `cmems-wav` has the hours 01:00 to 00:00 of the next day, so the download
+lacks the first 00:00 of the period: give `--start` a day earlier when a run needs it
+(notice `first_hour_absent`).
+
 `ehype` takes SMHI's v3.1.8 record (1960–2018) for the days before 2000 and
 FLOWS2C-EH (2000–2024) from 2000. FLOWS2C-EH is under embargo on Zenodo until
 2026-12-31: until then the days to 2018 come from v3.1.8 (notice `record_embargoed`)
