@@ -46,7 +46,7 @@ classifiers = [
 dependencies = [
     "pyyaml>=6.0",
     "jsonschema>=4.18",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@63b9aaa4b9dcaa9937187e8518dd449c2283db53",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 
 [project.optional-dependencies]
@@ -60,14 +60,14 @@ cds = [
     "cdsapi>=0.7.7",
 ]
 mcp = [
-    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@63b9aaa4b9dcaa9937187e8518dd449c2283db53",
+    "szkarpawa[mcp] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 server = [
-    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@63b9aaa4b9dcaa9937187e8518dd449c2283db53",
+    "szkarpawa[server] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 all = [
     "cdsapi>=0.7.7",
-    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@63b9aaa4b9dcaa9937187e8518dd449c2283db53",
+    "szkarpawa[mcp,server] @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
 ]
 
 [project.scripts]
