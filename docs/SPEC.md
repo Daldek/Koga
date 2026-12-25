@@ -57,7 +57,8 @@ typical size, a record's file size (unknown for FLOWS2C-EH until it opens).
 - Plain mode: files flat in `output_dir`, with `PROVENANCE.json` (`nogat-provenance/1`,
   Nogat DAT-7.1) in place of sidecars: of each file its producer, dataset, request,
   moment of download, SHA-256 and the provider's lines. The entries of other files in it
-  are kept. `output_exists` without `force`, `output_in_store` for a directory in any
+  are kept; a file of that name in another form is `output_exists`, with `force` too.
+  Otherwise `output_exists` without `force`, `output_in_store` for a directory in any
   store, both before any request.
 
 Errors: `validation_error`, `not_found`, `conflict`, `forbidden`

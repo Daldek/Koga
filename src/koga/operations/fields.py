@@ -39,7 +39,7 @@ from koga.fields.fetchers import (
 from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
 from koga.fields.sources import SOURCES, FieldSource, Record, credit_lines
 from koga.operations._common import allowed_root, plan_document
-from koga.provenance import PROVENANCE_FILE, add_entry, entries
+from koga.provenance import PROVENANCE_FILE, add_entry, entries, refuse_foreign
 from koga.store import (
     Published,
     StoreRoot,
@@ -376,14 +376,12 @@ def _plain_plan(directory: Path, names: list[str], *, force: bool) -> OutputPlan
     """Plan the plain files; a directory in any store refuses them all (DEV-19.11).
 
     The ``PROVENANCE.json`` beside them comes last. One that holds the entries of other
-    files is added to; only a file of another kind needs ``force``.
+    files is added to; one of another kind is a conflict, with ``force`` too.
     """
     planned = plan_directory("output_dir", directory, names, force=force)
     if store_around(directory) is None:
         beside = directory / PROVENANCE_FILE
-        joined = plan_outputs(
-            {"output_dir": beside}, force=force or entries(beside) is not None
-        )
+        joined = plan_outputs({"output_dir": beside}, force=entries(beside) is not None)
         return OutputPlan((*planned.targets, *joined.targets))
     return OutputPlan(
         tuple(
@@ -437,6 +435,9 @@ def _plain(
             },
             hint="Give a directory outside every store, or write a store with --root.",
         )
+    beside = directory / PROVENANCE_FILE
+    if [item.path for item in planned.conflicts] == [os.path.abspath(beside)]:
+        refuse_foreign(beside)
     error = conflict_error(planned)
     if error is not None:
         raise error
@@ -444,7 +445,6 @@ def _plain(
     secrets = require_credentials(spec.service)
     written: list[Path] = []
     days: dict[Unit, dt.date] = {}
-    beside = directory / PROVENANCE_FILE
     try:
         with staging_directory(directory, "koga") as stage:
             for done, unit in enumerate(plan.units, start=1):

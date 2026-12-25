@@ -92,7 +92,8 @@ The store keeps each file under `fields/<source>/<area>/versions/<label>_<sha8>/
 `fields/<source>/<area>/<file>` is a link to the current version; `koga store versions`
 names that version. A second run skips what is
 stored; `--force` fetches again and keeps the old version. `--output-dir DIR` writes
-plain files instead, with `PROVENANCE.json` that says where each comes from.
+plain files instead, with `PROVENANCE.json` that says where each comes from. A file of
+that name that is not Nogat's stops the call, with `--force` too.
 
 ## 3. The store
 

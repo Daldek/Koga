@@ -12,7 +12,8 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 - `store versions`: the current version of every stored file and whether the link at its
   standard path holds it; a broken current version is an error (Nogat DAT-8.2).
-- Plain files have `PROVENANCE.json` beside them (`nogat-provenance/1`, DAT-7.1).
+- Plain files have `PROVENANCE.json` beside them (`nogat-provenance/1`, DAT-7.1); a file
+  of that name in another form is never replaced, not even with `--force`.
 - `koga-replica.json` makes a store a read-only copy (DAT-8.1).
 - The lines of the providers in the envelope of `fields download` and in the sidecars
   (`attribution`); the label of a version in `extra.version`.
