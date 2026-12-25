@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-fields-download-1.schema.json",
+  "title": "koga-fields-download/1",
+  "description": "The result of `fields download`: the source, the period and area fetched, each unit with its status (new, unchanged or stored in the store; written in a directory) and, in the store, the files published with their SHA-256. Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "source",
+    "mode",
+    "units",
+    "estimated_size_bytes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-fields-download/1"
+    },
+    "source": {
+      "enum": [
+        "era5",
+        "cerra",
+        "gtsm",
+        "cmems-phy",
+        "cmems-wav",
+        "cmems-mdt",
+        "ehype"
+      ]
+    },
+    "title": {
+      "type": "string"
+    },
+    "dataset": {
+      "type": "string"
+    },
+    "provider_dataset": {
+      "type": "string"
+    },
+    "doi": {
+      "type": "string"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "start": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "end": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "area": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
+      "properties": {
+        "west": {
+          "type": "number"
+        },
+        "south": {
+          "type": "number"
+        },
+        "east": {
+          "type": "number"
+        },
+        "north": {
+          "type": "number"
+        }
+      },
+      "description": "The area fetched [deg] (EPSG:4326); null for a source served whole."
+    },
+    "domain": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "The domain configuration that gave the area."
+    },
+    "mode": {
+      "enum": [
+        "store",
+        "plain"
+      ]
+    },
+    "root": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "root_source": {
+      "enum": [
+        "option",
+        "env",
+        "file",
+        "default",
+        null
+      ]
+    },
+    "output_dir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "start",
+          "end",
+          "file",
+          "request",
+          "values",
+          "estimated_size_bytes",
+          "status",
+          "path"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "request": {
+            "type": "object",
+            "required": [
+              "service",
+              "dataset",
+              "parameters"
+            ],
+            "properties": {
+              "service": {
+                "enum": [
+                  "cds",
+                  "s3",
+                  "zenodo"
+                ]
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object"
+              }
+            }
+          },
+          "values": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The values the file holds; null for a provider's whole file."
+          },
+          "estimated_size_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The file's size [B]: a record's or a typical native file's, or 4 B per value; null when unknown."
+          },
+          "status": {
+            "enum": [
+              "new",
+              "unchanged",
+              "stored",
+              "written"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "estimated_size_bytes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The estimated size of the files fetched whose size is known [B]."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "size_bytes",
+          "sha256",
+          "status"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "unchanged",
+              "relabeled",
+              "written",
+              "replaced"
+            ]
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The DOIs of the records fetched whole (E-HYPE)."
+    }
+  }
+}

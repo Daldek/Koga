@@ -1,0 +1,198 @@
+{
+  "apps": [
+    {
+      "name": "api",
+      "routes": [
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/batch"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/guide"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/schema"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/config/show"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_to_page",
+          "path": "/api/v1/docs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.css"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.js"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/domain/validate"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/fields/download"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "start_job",
+          "path": "/api/v1/jobs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "read_job",
+          "path": "/api/v1/jobs/{job_id}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "cancel_job",
+          "path": "/api/v1/jobs/{job_id}/cancel"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "job_result",
+          "path": "/api/v1/jobs/{job_id}/result"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_api",
+          "path": "/api/v1/openapi.json"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_by_the_layer",
+          "path": "/api/v1/server"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/store/init"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_by_the_layer",
+          "path": "/health"
+        }
+      ]
+    }
+  ],
+  "schema": "koga-routes/1"
+}

@@ -1,0 +1,660 @@
+{
+  "programs": [
+    {
+      "commands": [
+        {
+          "name": "commands batch",
+          "options": [
+            {
+              "name": "--calls",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--input-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands guide",
+          "options": [
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--format",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--inject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands list",
+          "options": [
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "commands schema",
+          "options": [
+            {
+              "name": "--command",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--cursor",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--limit",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "config show",
+          "options": [
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "domain validate",
+          "options": [
+            {
+              "name": "--config",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--config-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "fields download",
+          "options": [
+            {
+              "name": "--bbox",
+              "required": false,
+              "type": "string",
+              "unit": "deg"
+            },
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--domain-file",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--end",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--force",
+              "negative": "--no-force",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--output-dir",
+              "required": false,
+              "short": "-o",
+              "type": "string"
+            },
+            {
+              "name": "--product",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--root",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--start",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "koga",
+          "options": [
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "negative": "--no-allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "server",
+          "options": [
+            {
+              "default": "127.0.0.1",
+              "name": "--host",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "default": "8074",
+              "name": "--port",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        },
+        {
+          "name": "store init",
+          "options": [
+            {
+              "name": "--check",
+              "negative": "--no-check",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--root",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
+        }
+      ],
+      "name": "koga"
+    }
+  ],
+  "schema": "koga-cli/1"
+}

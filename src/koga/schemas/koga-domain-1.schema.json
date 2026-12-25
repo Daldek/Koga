@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-domain-1.schema.json",
+  "title": "koga-domain/1",
+  "description": "The configuration of a domain of Koga, a YAML or JSON file: where the model of a sea lies, where its open boundaries run and what drives them, its meshes, the vertical datum of its levels and its output points. It names no path: Koga's store holds the data (ADR-001, decision 4). Every position is [longitude, latitude] in degrees (EPSG:4326); model_crs is the system the model computes in. Unknown keys are refused; adding an optional key keeps the version (AGI-4.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "title", "model_crs", "extent", "open_boundaries", "meshes", "datum"],
+  "properties": {
+    "schema": {"const": "koga-domain/1"},
+    "id": {
+      "$ref": "#/$defs/name",
+      "description": "The domain's name: its directory domains/<id>/ in the store and the domain of every product made from it."
+    },
+    "title": {"type": "string", "minLength": 1, "description": "What the domain covers, for people."},
+    "model_crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]{4,6}$",
+      "description": "The coordinate system the model computes in: EPSG:4326 (spherical) for a sea, a metric one (EPSG:32633) for a child model."
+    },
+    "extent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["west", "south", "east", "north"],
+      "description": "The box that holds the domain [deg]: the area of its fields.",
+      "properties": {
+        "west": {"type": "number", "minimum": -180, "maximum": 180},
+        "south": {"type": "number", "minimum": -90, "maximum": 90},
+        "east": {"type": "number", "minimum": -180, "maximum": 180},
+        "north": {"type": "number", "minimum": -90, "maximum": 90}
+      }
+    },
+    "open_boundaries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/boundary"},
+      "description": "The open boundaries, each a line of points with the quantity imposed on it and the field that gives it."
+    },
+    "meshes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/name"},
+      "additionalProperties": {"$ref": "#/$defs/mesh"},
+      "description": "The meshes of the domain by name (fast for long runs, fine for events), independent of the engine."
+    },
+    "tide": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "potential": {"type": "boolean", "default": false, "description": "The tide-generating potential acts inside the domain."}
+      }
+    },
+    "datum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "epoch"],
+      "description": "The vertical datum of the domain's water levels, named with its epoch; levels on different datums are never mixed without an explicit shift.",
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "description": "The datum's name: BSCD2000, a national realisation such as BSCD2000(PL-EVRF2007-NH), or the mean sea level of a period."},
+        "epoch": {"type": "number", "minimum": 1800, "maximum": 2200, "description": "Its epoch as a decimal year [a]."}
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "interval_min": {"type": "integer", "minimum": 1, "maximum": 1440, "default": 10, "description": "The time step of the output points [min]."},
+        "points": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/point"},
+          "description": "Analytic points: tide gauges and other places, each recorded at every interval."
+        },
+        "curtain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coast", "isobath_m"],
+          "description": "A fixed curtain of output points along an isobath band of a country's coast, from which child models take their boundaries.",
+          "properties": {
+            "coast": {"type": "string", "pattern": "^[A-Z]{2}$", "description": "The coast's country, ISO 3166-1 alpha-2."},
+            "isobath_m": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number", "exclusiveMinimum": 0},
+              "description": "The shallow and deep edge of the band [m], depths positive down."
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+    "position": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {"type": "number", "minimum": -180, "maximum": 180},
+        {"type": "number", "minimum": -90, "maximum": 90}
+      ],
+      "description": "[longitude, latitude] [deg]."
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "points", "quantity", "source"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "title": {"type": "string", "minLength": 1},
+        "points": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/position"}, "description": "The line, in order."},
+        "quantity": {"enum": ["water_level"], "description": "The quantity imposed (the vocabulary of hydraulik-boundary/1)."},
+        "source": {"enum": ["gtsm"], "description": "The field that gives it: gtsm, GTSM-ERA5's total water level."}
+      }
+    },
+    "mesh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cell_size_m"],
+      "properties": {
+        "cell_size_m": {"type": "number", "exclusiveMinimum": 0, "description": "The cell size away from the refinements [m]."},
+        "target_cells": {"type": "integer", "minimum": 1, "description": "The number of cells aimed at."},
+        "refinements": {"type": "array", "items": {"$ref": "#/$defs/refinement"}}
+      }
+    },
+    "refinement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "cell_size_m", "polygon"],
+      "properties": {
+        "id": {"$ref": "#/$defs/name"},
+        "cell_size_m": {"type": "number", "exclusiveMinimum": 0, "description": "The cell size inside the polygon [m]."},
+        "polygon": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/position"}, "description": "The polygon's ring; closing it is optional."}
+      }
+    },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "position"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "The point's name, such as an Obserwator station code."},
+        "title": {"type": "string", "minLength": 1},
+        "position": {"$ref": "#/$defs/position"}
+      }
+    }
+  }
+}

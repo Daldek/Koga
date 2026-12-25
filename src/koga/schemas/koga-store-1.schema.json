@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-store-1.schema.json",
+  "title": "koga-store/1",
+  "description": "The marker koga-store.json of a store root of Koga (Nogat DEV-19.12). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "tool",
+    "created_at",
+    "producer_version"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-store/1"
+    },
+    "tool": {
+      "const": "koga"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "producer_version": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
