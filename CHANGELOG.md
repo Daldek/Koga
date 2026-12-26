@@ -31,6 +31,10 @@ All notable changes to Koga. The format follows
 
 ### Fixed
 
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
 - `fields download`: the discharge of E-HYPE v3.1.8 is offered for 1960 to 2018, the years
   its files hold; 0.1.0 offered 1961 to 2019.
 
