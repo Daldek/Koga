@@ -2,10 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-domain-1.schema.json",
   "title": "koga-domain/1",
-  "description": "The configuration of a domain of Koga, a YAML or JSON file: where the model of a sea lies, where its open boundaries run and what drives them, its meshes, the vertical datum of its levels and its output points. It names no path: Koga's store holds the data (ADR-001, decision 4). Every position is [longitude, latitude] in degrees (EPSG:4326); model_crs is the system the model computes in. Unknown keys are refused; adding an optional key keeps the version (AGI-4.1).",
+  "description": "The configuration of a domain of Koga, a YAML or JSON file: where the model of a sea lies, where its open boundaries run and what drives them, its meshes, the system of its water levels and its output points. It names no path: Koga's store holds the data (ADR-001, decision 4). Every position is [longitude, latitude] in degrees (EPSG:4326); model_crs is the system the model computes in. Unknown keys are refused; adding an optional key keeps the version (AGI-4.1).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "title", "model_crs", "extent", "open_boundaries", "meshes", "datum"],
+  "required": ["schema", "id", "title", "model_crs", "extent", "open_boundaries", "meshes"],
+  "anyOf": [{"required": ["vertical_crs"]}, {"required": ["datum"]}],
   "properties": {
     "schema": {"const": "koga-domain/1"},
     "id": {
@@ -50,11 +51,24 @@
         "potential": {"type": "boolean", "default": false, "description": "The tide-generating potential acts inside the domain."}
       }
     },
+    "vertical_crs": {
+      "type": "string",
+      "pattern": "^(EPSG:[0-9]{4,6}|BSCD2000|LAT|MSL)$",
+      "description": "The system of the domain's water levels (DAT-5.2): an EPSG code (EPSG:9651, PL-EVRF2007-NH), BSCD2000, LAT or MSL, the mean sea level of the years in vertical_epoch; levels on different systems are never mixed without an explicit shift."
+    },
+    "vertical_epoch": {
+      "type": ["number", "string"],
+      "minimum": 1800,
+      "maximum": 2200,
+      "pattern": "^[0-9]{4}-[0-9]{4}$",
+      "description": "What defines the system: its epoch as a decimal year [a], or the years of a mean sea level (\"1986-2005\"); MSL needs it."
+    },
     "datum": {
       "type": "object",
       "additionalProperties": false,
+      "deprecated": true,
       "required": ["name", "epoch"],
-      "description": "The vertical datum of the domain's water levels, named with its epoch; levels on different datums are never mixed without an explicit shift.",
+      "description": "The old form of vertical_crs and vertical_epoch, read where vertical_crs is absent; beside them it must say the same.",
       "properties": {
         "name": {"type": "string", "minLength": 1, "description": "The datum's name: BSCD2000, a national realisation such as BSCD2000(PL-EVRF2007-NH), or the mean sea level of a period."},
         "epoch": {"type": "number", "minimum": 1800, "maximum": 2200, "description": "Its epoch as a decimal year [a]."}

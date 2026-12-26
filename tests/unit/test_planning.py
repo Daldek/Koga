@@ -116,8 +116,8 @@ def test_plan_units_fetches_the_static_topography_once_without_dates():
 @pytest.mark.parametrize(
     ("days", "today", "records"),
     [
-        (("1961-01-01", "1999-12-31"), "2026-12-10", ["v3.1.8"]),
-        (("2005-01-01", "2019-12-31"), "2026-12-10", ["v3.1.8"]),
+        (("1960-01-01", "1999-12-31"), "2026-12-10", ["v3.1.8"]),
+        (("2005-01-01", "2018-12-31"), "2026-12-10", ["v3.1.8"]),
         (("2005-01-01", "2019-12-31"), "2027-01-01", ["flows2c-eh"]),
         (("1995-01-01", "2024-12-31"), "2027-03-01", ["v3.1.8", "flows2c-eh"]),
     ],
@@ -134,13 +134,22 @@ def test_plan_units_chooses_the_records_of_e_hype(days, today, records, monkeypa
     assert (plan.replaced is not None) == (records == ["v3.1.8"] and days[0] >= "2000")
 
 
-def test_plan_units_refuses_e_hype_after_2019_under_embargo(monkeypatch):
+def test_plan_units_refuses_e_hype_of_2019_under_embargo(monkeypatch):
     monkeypatch.setattr("koga.fields.planning.today", lambda: dt.date(2026, 12, 31))
 
     with pytest.raises(SzkarpawaError) as caught:
-        plan_units(SOURCES["ehype"], area=None, **_days("2019-06-01", "2020-01-01"))
+        plan_units(SOURCES["ehype"], area=None, **_days("2018-12-31", "2019-01-01"))
 
     assert caught.value.details["reason"] == "embargoed"
+    assert caught.value.details["available_from"] == "2027-01-01"
+    assert "covers 2019-01-01 to 2019-01-01" in str(caught.value)
+
+
+def test_plan_units_refuses_e_hype_before_its_first_file():
+    with pytest.raises(SzkarpawaError) as caught:
+        plan_units(SOURCES["ehype"], area=None, **_days("1959-12-31", "1960-01-01"))
+
+    assert caught.value.details["reason"] == "outside_coverage"
 
 
 @pytest.mark.parametrize(

@@ -24,7 +24,7 @@ source         provider's data                                            servic
 ``cmems-mdt``  Copernicus Marine ``cmems_mod_bal_phy_my_static_202303``:  ``s3``
                the mean dynamic topography, one static file
 ``ehype``      SMHI's E-HYPE on Zenodo, CC BY 4.0: v3.1.8 for             ``zenodo``
-               1961-2019, FLOWS2C-EH (v4.3.2) for 2000-2024
+               1960-2018, FLOWS2C-EH (v4.3.2) for 2000-2024
 =============  =========================================================  ===========
 
 ``cds`` needs the user's token (``CDSAPI_URL``, ``CDSAPI_KEY``) and the extra ``cds``;
@@ -407,8 +407,9 @@ _V318: Final = Record(
     record="10185658",
     doi="10.5281/zenodo.10185658",
     dataset="eu.smhi.ehype_runoff_nemo_nordic",
-    first_day=dt.date(1961, 1, 1),
-    last_day=dt.date(2019, 12, 31),
+    # The years of its files; the description on Zenodo says 1961 to 2019.
+    first_day=dt.date(1960, 1, 1),
+    last_day=dt.date(2018, 12, 31),
     available_from=None,
     citation=(
         "Ruvalcaba Baroni, I. (2024). Daily runoff and nutrient loads for the North "
@@ -609,7 +610,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             id="ehype",
             title=(
                 "E-HYPE: daily river discharge at the coastal outlets (SMHI), "
-                "v3.1.8 for 1961-2019, FLOWS2C-EH for 2000-2024"
+                "v3.1.8 for 1960-2018, FLOWS2C-EH for 2000-2024"
             ),
             service="zenodo",
             provider="SMHI",
@@ -621,7 +622,7 @@ SOURCES: Final[Mapping[str, FieldSource]] = {
             licence=_FLOWS2C.licence,
             variables=("runoff",),
             parts=(Part(None, 1),),
-            first_day=dt.date(1961, 1, 1),
+            first_day=dt.date(1960, 1, 1),
             last_day=dt.date(2024, 12, 31),
             whole=0,
             coverage="every coastal outlet of the record",

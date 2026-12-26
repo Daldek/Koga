@@ -1,0 +1,45 @@
+{
+  "spec": "gtsm_water_level",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://cds.climate.copernicus.eu/datasets/sis-water-level-change-timeseries-cmip6",
+    "retrieved": "2026-12-11",
+    "sha256": "0d51510d0289070b4636186f1832e3ec2b1b540f434676600f1c28b412d8ee6d",
+    "piece": "waterlevel of the station at 8.635 E, 54.602 N: a height of about -1 m, which the code of a gap hides"
+  },
+  "arguments": {
+    "family": "gtsm",
+    "values": [
+      -1175,
+      -999,
+      -829
+    ],
+    "times": [
+      3906748200.0,
+      3906748800.0,
+      3906749400.0
+    ],
+    "units": "seconds since 1900-01-01T00:00:00+00:00",
+    "scale": 0.001
+  },
+  "expected": [
+    {
+      "day": "2023-10-19",
+      "start": "2023-10-19T23:50:00Z",
+      "end": "2023-10-19T23:50:00Z",
+      "value": -1.175
+    },
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T00:00:00Z",
+      "end": "2023-10-20T00:00:00Z",
+      "value": null
+    },
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T00:10:00Z",
+      "end": "2023-10-20T00:10:00Z",
+      "value": -0.829
+    }
+  ]
+}

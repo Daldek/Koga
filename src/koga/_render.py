@@ -73,8 +73,8 @@ TEXTS: Final[Mapping[str, tuple[str, str]]] = {
     ),
     "boundaries": ("granice otwarte", "open boundaries"),
     "meshes": ("siatki", "meshes"),
-    "datum": ("układ wysokościowy", "vertical datum"),
-    "datum_value": ("{name}, epoka {epoch}", "{name}, epoch {epoch}"),
+    "vertical_crs": ("układ wysokościowy", "system of heights"),
+    "vertical_epoch": ("epoka", "epoch"),
     "points": ("punkty wyjściowe", "output points"),
     "file": ("plik", "file"),
     "inline": ("podana wprost", "given inline"),
@@ -239,6 +239,8 @@ def _domain(result: Mapping[str, Any], lang: str) -> list[str]:
         else text("inline", lang)
     )
     output = domain.get("output") or {}
+    epoch = domain.get("vertical_epoch")
+    since = "" if epoch is None else f", {text('vertical_epoch', lang)} {epoch}"
     return [
         text("domain_valid", lang),
         f"  {result['id']}: {result['title']}",
@@ -247,7 +249,7 @@ def _domain(result: Mapping[str, Any], lang: str) -> list[str]:
         f"  {text('boundaries', lang)}: "
         + ", ".join(item["id"] for item in domain["open_boundaries"]),
         f"  {text('meshes', lang)}: " + ", ".join(domain["meshes"]),
-        f"  {text('datum', lang)}: {text('datum_value', lang, **domain['datum'])}",
+        f"  {text('vertical_crs', lang)}: {domain['vertical_crs']}{since}",
         f"  {text('points', lang)}: {len(output.get('points', []))}",
     ]
 
