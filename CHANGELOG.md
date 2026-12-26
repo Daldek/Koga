@@ -6,6 +6,27 @@ All notable changes to Koga. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `koga.fields.conventions` and [FORMULAS](docs/FORMULAS.md): what a value in the files
+  of ERA5, GTSM-ERA5, Copernicus Marine and E-HYPE stands for (its day and zone, an
+  instant, a mean or a sum, the code of a gap), each checked against a piece of a
+  provider's file (Nogat CMP-1.8). The files are stored as they come, as before.
+
+### Changed
+
+- A domain names the system of its levels in `vertical_crs` (`BSCD2000`, `EPSG:9651`) and
+  `vertical_epoch` (Nogat DAT-5.2). A configuration with `datum` (`name`, `epoch`) is read
+  too, and `domain validate` returns it in the new names; one with both that says two
+  things is refused.
+
+### Fixed
+
+- `fields download`: the discharge of E-HYPE v3.1.8 is offered for 1960 to 2018, the years
+  its files hold; 0.1.0 offered 1961 to 2019.
+
+## [0.1.0] - 2026-12-26
+
 Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Added
@@ -23,17 +44,13 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 - `fields download`: ERA5, CERRA and GTSM-ERA5 from the Climate Data Store (extra
   `cds`), the daily native files of the Baltic physics and wave reanalyses and the MDT
   from Copernicus Marine's public bucket, and SMHI's E-HYPE river discharge from Zenodo
-  (v3.1.8 for 1960–2018, FLOWS2C-EH for 2000–2024 once its embargo ends on
+  (v3.1.8 for 1961–2019, FLOWS2C-EH for 2000–2024 once its embargo ends on
   2026-12-31), into Koga's store with `koga-meta/1` sidecars and versions or as plain
   files; `--check` plans offline with each file's request and estimated size;
   no copyleft library ([ADR-001](docs/decisions/001-koga.md), erratum 1).
 - `fields download --product cmems-wav` tells that a day's file has the hours 01:00 to
   00:00 of the next day, so the first 00:00 of the period is not in the download
   (`first_hour_absent`).
-- `koga.fields.conventions` and [FORMULAS](docs/FORMULAS.md): what a value in the files
-  of ERA5, GTSM-ERA5, Copernicus Marine and E-HYPE stands for (its day and zone, an
-  instant, a mean or a sum, the code of a gap), each checked against a piece of a
-  provider's file (Nogat CMP-1.8). The files are stored as they come, as before.
 - `store init` and Koga's store: the root `[koga] root`, the marker
   `koga-store.json`, nested stores and foreign files refused.
 - `AGENTS.md`, `llms.txt`, the JSON Schemas of every document, the E-HYPE intake note.
@@ -47,10 +64,6 @@ Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).
 
 ### Changed
 
-- A domain names the system of its levels in `vertical_crs` (`BSCD2000`, `EPSG:9651`) and
-  `vertical_epoch` (Nogat DAT-5.2). A configuration with `datum` (`name`, `epoch`) is read
-  too, and `domain validate` returns it in the new names; one with both that says two
-  things is refused.
 - The command line keeps one convention (Nogat AGI §3). No release carried the old forms,
   so none is kept:
 
