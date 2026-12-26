@@ -17,6 +17,18 @@ All notable changes to Koga. The format follows
   (`attribution`); the label of a version in `extra.version`.
 - A request that a provider answers with 429 is sent again, by Nogat's `nogat_http.py`,
   and every request names Koga's address (DAT-9.3).
+
+### Fixed
+
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
+
+## [0.2.0] - 2026-12-26
+
+### Added
+
 - `koga.fields.conventions` and [FORMULAS](docs/FORMULAS.md): what a value in the files
   of ERA5, GTSM-ERA5, Copernicus Marine and E-HYPE stands for (its day and zone, an
   instant, a mean or a sum, the code of a gap), each checked against a piece of a
@@ -31,10 +43,6 @@ All notable changes to Koga. The format follows
 
 ### Fixed
 
-- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
-  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
-- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
-  Polish (Nogat AGI-2.3), which a form shows.
 - `fields download`: the discharge of E-HYPE v3.1.8 is offered for 1960 to 2018, the years
   its files hold; 0.1.0 offered 1961 to 2019.
 
