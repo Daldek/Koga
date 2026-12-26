@@ -601,7 +601,7 @@
           }
         },
         {
-          "call": "koga domain validate --config '{\"schema\":\"koga-domain/1\",\"id\":\"gdansk-bay\",\"title\":\"The Gulf of Gdańsk, open to the north\",\"model_crs\":\"EPSG:4326\",\"extent\":{\"west\":18.4,\"south\":54.3,\"east\":19.7,\"north\":54.9},\"open_boundaries\":[{\"id\":\"north\",\"points\":[[18.4,54.9],[19.7,54.9]],\"quantity\":\"water_level\",\"source\":\"gtsm\"}],\"meshes\":{\"coarse\":{\"cell_size_m\":2000}},\"datum\":{\"name\":\"BSCD2000(PL-EVRF2007-NH)\",\"epoch\":2000.0}}'",
+          "call": "koga domain validate --config '{\"schema\":\"koga-domain/1\",\"id\":\"gdansk-bay\",\"title\":\"The Gulf of Gdańsk, open to the north\",\"model_crs\":\"EPSG:4326\",\"extent\":{\"west\":18.4,\"south\":54.3,\"east\":19.7,\"north\":54.9},\"open_boundaries\":[{\"id\":\"north\",\"points\":[[18.4,54.9],[19.7,54.9]],\"quantity\":\"water_level\",\"source\":\"gtsm\"}],\"meshes\":{\"coarse\":{\"cell_size_m\":2000}},\"vertical_crs\":\"BSCD2000\",\"vertical_epoch\":2000.0}'",
           "result": {
             "id": "gdansk-bay",
             "path": null,
@@ -654,10 +654,6 @@
           "description": "The configuration inline, a JSON object; instead of config_file.",
           "examples": [
             {
-              "datum": {
-                "epoch": 2000.0,
-                "name": "BSCD2000(PL-EVRF2007-NH)"
-              },
               "extent": {
                 "east": 19.7,
                 "north": 54.9,
@@ -689,7 +685,9 @@
                 }
               ],
               "schema": "koga-domain/1",
-              "title": "The Gulf of Gdańsk, open to the north"
+              "title": "The Gulf of Gdańsk, open to the north",
+              "vertical_crs": "BSCD2000",
+              "vertical_epoch": 2000.0
             }
           ],
           "i18n": {
@@ -819,7 +817,7 @@
               "value": "cmems-mdt"
             },
             {
-              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
               "value": "ehype"
             }
           ],
@@ -836,7 +834,7 @@
                 "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
                 "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
                 "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
-                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1961-2019, FLOWS2C-EH 2000-2024",
+                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
                 "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
                 "gtsm": "GTSM-ERA5: poziom całkowity i spiętrzenie co 10 min, całymi miesiącami"
               }
@@ -1066,5 +1064,5 @@
   ],
   "schema": "koga-commands/1",
   "tool": "koga",
-  "version": "0.1.0"
+  "version": "0.2.0.dev0"
 }

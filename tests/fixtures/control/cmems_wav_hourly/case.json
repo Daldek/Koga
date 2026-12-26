@@ -1,0 +1,35 @@
+{
+  "spec": "cmems_wav_hourly",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://s3.waw3-1.cloudferro.com/mdl-native-11/native/BALTICSEA_MULTIYEAR_WAV_003_015/cmems_mod_bal_wav_my_PT1H-i_202411/2023/10/CMEMS_BAL_WAV_MY_2023102001.nc",
+    "retrieved": "2026-12-24",
+    "piece": "VHM0 at 54.208 N, 14.597 E: the first and the last hour of the file"
+  },
+  "arguments": {
+    "family": "cmems-wav",
+    "values": [
+      2.044332265853882,
+      2.3742635250091553
+    ],
+    "times": [
+      1697763600,
+      1697846400
+    ],
+    "units": "seconds since 1970-01-01 00:00:00"
+  },
+  "expected": [
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T01:00:00Z",
+      "end": "2023-10-20T01:00:00Z",
+      "value": 2.044332265853882
+    },
+    {
+      "day": "2023-10-21",
+      "start": "2023-10-21T00:00:00Z",
+      "end": "2023-10-21T00:00:00Z",
+      "value": 2.3742635250091553
+    }
+  ]
+}

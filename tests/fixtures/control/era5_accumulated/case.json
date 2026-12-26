@@ -1,0 +1,46 @@
+{
+  "spec": "era5_accumulated",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://storage.googleapis.com/gcp-public-data-arco-era5/raw/date-variable-single_level/2023/10/20/total_precipitation/surface.nc",
+    "retrieved": "2026-12-24",
+    "sha256": "280e666e2c57618fea4bc81ed71667b705d239b7dbfca68edc770cc62e577989",
+    "piece": "tp at 54.25 N, 14.25 E at 00:00, 01:00 and 23:00, before unpacking (a public copy of the Climate Data Store file)"
+  },
+  "arguments": {
+    "family": "era5-accumulated",
+    "values": [
+      -32197,
+      -32384,
+      -29187
+    ],
+    "times": [
+      1085208,
+      1085209,
+      1085231
+    ],
+    "units": "hours since 1900-01-01 00:00:00.0",
+    "scale": 5.918680378215341e-07,
+    "offset": 0.019393148127260385
+  },
+  "expected": [
+    {
+      "day": "2023-10-19",
+      "start": "2023-10-19T23:00:00Z",
+      "end": "2023-10-20T00:00:00Z",
+      "value": 0.00033677291352045
+    },
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T00:00:00Z",
+      "end": "2023-10-20T01:00:00Z",
+      "value": 0.00022609359044782
+    },
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T22:00:00Z",
+      "end": "2023-10-20T23:00:00Z",
+      "value": 0.00211829570736327
+    }
+  ]
+}

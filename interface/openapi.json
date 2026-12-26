@@ -233,7 +233,7 @@
     "description": "The REST interface of Koga's command catalog: every command with a route is served at /api/v1/<group>/<verb> (GET for options a URL carries, POST with a JSON object of the options otherwise) and answers the koga-result/1 envelope, as `koga <group> <verb> --json` prints it; an error is application/problem+json with the fields of koga-error/1. The server takes no file path: an option with a path_role is refused (forbidden, reason local_option) and its inline form is used instead. A long command (`long` in the catalog) also runs as a job, nogat-job/1, at POST /api/v1/jobs. A command whose rest.key is true needs the server's run key in X-API-Key. A server with a file of its clients' keys asks every request for one of them (Authorization: Bearer) and runs none of those commands. Each client has a limit of requests and of active jobs.",
     "summary": "A model of a sea on Hydraulik's engines, the Baltic first: the configuration of its domain, the fields that force and check it (ERA5, CERRA, GTSM-ERA5, Copernicus Marine, E-HYPE) and its store.",
     "title": "Koga",
-    "version": "0.1.0"
+    "version": "0.2.0.dev0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -825,10 +825,6 @@
                   {},
                   {
                     "config": {
-                      "datum": {
-                        "epoch": 2000.0,
-                        "name": "BSCD2000(PL-EVRF2007-NH)"
-                      },
                       "extent": {
                         "east": 19.7,
                         "north": 54.9,
@@ -860,7 +856,9 @@
                         }
                       ],
                       "schema": "koga-domain/1",
-                      "title": "The Gulf of Gdańsk, open to the north"
+                      "title": "The Gulf of Gdańsk, open to the north",
+                      "vertical_crs": "BSCD2000",
+                      "vertical_epoch": 2000.0
                     }
                   }
                 ],

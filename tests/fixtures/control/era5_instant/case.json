@@ -1,0 +1,36 @@
+{
+  "spec": "era5_instant",
+  "function": "koga.fields.conventions.read_values",
+  "source": {
+    "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels",
+    "retrieved": "2026-12-11",
+    "sha256": "9e78ec2499f59e74f5391d7bf410e29d2c4c8dd67930110d692de4fc55848d2d",
+    "piece": "u10 at 54.25 N, 14.25 E around midnight, from the file of October 2023"
+  },
+  "arguments": {
+    "family": "era5",
+    "values": [
+      -13.473968505859375,
+      -13.876754760742188
+    ],
+    "times": [
+      1697756400,
+      1697760000
+    ],
+    "units": "seconds since 1970-01-01"
+  },
+  "expected": [
+    {
+      "day": "2023-10-19",
+      "start": "2023-10-19T23:00:00Z",
+      "end": "2023-10-19T23:00:00Z",
+      "value": -13.473968505859375
+    },
+    {
+      "day": "2023-10-20",
+      "start": "2023-10-20T00:00:00Z",
+      "end": "2023-10-20T00:00:00Z",
+      "value": -13.876754760742188
+    }
+  ]
+}

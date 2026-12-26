@@ -43,10 +43,10 @@ A day's file of `cmems-wav` has the hours 01:00 to 00:00 of the next day, so the
 lacks the first 00:00 of the period: give `--start` a day earlier when a run needs it
 (notice `first_hour_absent`).
 
-`ehype` takes SMHI's v3.1.8 record (1961–2019) for the days before 2000 and
+`ehype` takes SMHI's v3.1.8 record (1960–2018) for the days before 2000 and
 FLOWS2C-EH (2000–2024) from 2000. FLOWS2C-EH is under embargo on Zenodo until
-2026-12-31: until then the days to 2019 come from v3.1.8 (notice `record_embargoed`)
-and a period reaching 2020–2024 is refused (`no_data`, reason `embargoed`).
+2026-12-31: until then the days to 2018 come from v3.1.8 (notice `record_embargoed`)
+and a period reaching 2019–2024 is refused (`no_data`, reason `embargoed`).
 
 The Climate Data Store needs the extra `cds` and two credentials, its API address and
 your personal access token (accept each dataset's licence in your CDS profile);
