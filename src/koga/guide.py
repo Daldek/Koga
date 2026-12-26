@@ -50,7 +50,7 @@ GUIDE: Final = Guide(
         "Never put a key in options, files of a call or the environment, and never "
         "open a key file.",
         "**Conventions:** times are UTC; positions are longitude and latitude in "
-        "degrees (EPSG:4326); a level names its datum and epoch.",
+        "degrees (EPSG:4326); a level names its system (`vertical_crs`) and epoch.",
         "**Errors by code:** decide by `code`, `details.option` and `details.reason` "
         "(or the exit code), fix the call as `hint` says and call again; never "
         "present an error as a result.",
@@ -86,8 +86,8 @@ GUIDE: Final = Guide(
         Flow(
             "Check the configuration of a domain",
             "A domain is a koga-domain/1 YAML file (`configs/baltic.yaml` in Koga's "
-            "repository): its extent, open boundaries, meshes, datum and output "
-            "points.",
+            "repository): its extent, open boundaries, meshes, system of heights and "
+            "output points.",
             (
                 Step(
                     "the configuration as read with its `sha256`, or every problem "

@@ -33,7 +33,7 @@ to whole months, `period_widened`), a day's native file of Copernicus Marine's b
 (the whole Baltic, anonymous HTTPS; that of `cmems-wav` begins at 01:00,
 `first_hour_absent`), the static MDT file, or the whole files of the
 E-HYPE records on Zenodo that cover the period (`record_whole`; under FLOWS2C-EH's
-embargo the days to 2019 from v3.1.8, `record_embargoed`, later days `no_data` with
+embargo the days to 2018 from v3.1.8, `record_embargoed`, later days `no_data` with
 reason `embargoed`). A source served whole ignores an area (`area_not_subset`). Each
 unit has its provider's request, file name `koga_<source>[_<area>]_<label>.<nc|zip>`
 and an estimated size: 4 B per value of the Climate Data Store, a native file's

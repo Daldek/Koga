@@ -4,6 +4,27 @@ All notable changes to Koga. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- `koga.fields.conventions` and [FORMULAS](docs/FORMULAS.md): what a value in the files
+  of ERA5, GTSM-ERA5, Copernicus Marine and E-HYPE stands for (its day and zone, an
+  instant, a mean or a sum, the code of a gap), each checked against a piece of a
+  provider's file (Nogat CMP-1.8). The files are stored as they come, as before.
+
+### Changed
+
+- A domain names the system of its levels in `vertical_crs` (`BSCD2000`, `EPSG:9651`) and
+  `vertical_epoch` (Nogat DAT-5.2). A configuration with `datum` (`name`, `epoch`) is read
+  too, and `domain validate` returns it in the new names; one with both that says two
+  things is refused.
+
+### Fixed
+
+- `fields download`: the discharge of E-HYPE v3.1.8 is offered for 1960 to 2018, the years
+  its files hold; 0.1.0 offered 1961 to 2019.
+
 ## [0.1.0] - 2026-12-26
 
 Phase 0, the skeleton ([ADR-001](docs/decisions/001-koga.md)).

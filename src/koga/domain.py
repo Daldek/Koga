@@ -3,8 +3,13 @@
 A domain is a YAML (or JSON) file that says where Koga's model of a sea lies (ADR-001,
 decision 4): its extent, its open boundaries with the quantity imposed on each and
 the field that gives it, its meshes by name, independent of the engine, the tide's
-potential, the vertical datum of its levels with its epoch and its output points. It
+potential, the system of its water levels with its epoch and its output points. It
 names no path: the data live in Koga's store.
+
+A configuration with the old ``datum`` (``name``, ``epoch``) is read for good and
+returned with ``vertical_crs`` and ``vertical_epoch`` (Nogat DAT-1.2, DAT-5.2); beside
+them it must name the same system and epoch. A key
+the schema does not name is a problem: a misspelt one would change the model.
 
 :func:`load_domain` reads a file with PyYAML's safe loader, refusing a key given twice,
 and :func:`parse_domain` checks a document, first against the package's JSON Schema
@@ -31,7 +36,12 @@ from typing import Any, Final
 
 import yaml
 from jsonschema import Draft202012Validator
-from szkarpawa import InputDataError, InvalidParameterError, NotFoundError
+from szkarpawa import (
+    InputDataError,
+    InvalidParameterError,
+    NotFoundError,
+    vertical_crs,
+)
 
 __all__ = [
     "DOMAIN_SCHEMA",
@@ -78,7 +88,7 @@ class Domain:
     Attributes
     ----------
     document : dict
-        The configuration as read, JSON-native.
+        The configuration as read, JSON-native, in the present names.
     path : pathlib.Path or None
         The file it was read from; ``None`` for a document given inline.
     sha256 : str or None
@@ -144,6 +154,16 @@ def _validator() -> Draft202012Validator:
     return Draft202012Validator(json.loads(text))
 
 
+def _in_present_names(document: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a valid document with ``vertical_crs`` in place of the old ``datum``."""
+    present = {key: value for key, value in document.items() if key != "datum"}
+    if "vertical_crs" not in present:
+        datum = document["datum"]
+        present["vertical_crs"] = vertical_crs(datum["name"])
+        present["vertical_epoch"] = datum["epoch"]
+    return present
+
+
 def _location(parts: Iterator[object] | list[object]) -> str:
     text = ""
     for part in parts:
@@ -201,6 +221,17 @@ def _rules(document: Mapping[str, Any]) -> Iterator[Problem]:
     if not (extent["west"] < extent["east"] and extent["south"] < extent["north"]):
         yield Problem("extent", "the extent is empty: west < east and south < north")
         return
+    if document.get("vertical_crs") == "MSL" and "vertical_epoch" not in document:
+        yield Problem("vertical_epoch", "MSL needs its years, such as 1986-2005")
+    datum = document.get("datum")
+    if datum is not None and "vertical_crs" in document:
+        same_system = vertical_crs(datum["name"]) == document["vertical_crs"]
+        if not same_system or datum["epoch"] != document.get("vertical_epoch"):
+            yield Problem(
+                "datum",
+                "the old datum names another system or epoch than vertical_crs and "
+                "vertical_epoch; keep the new names alone",
+            )
     outside = "lies outside the extent"
     boundaries = document["open_boundaries"]
     yield from _twice([item["id"] for item in boundaries], "open_boundaries")
@@ -272,7 +303,12 @@ def domain_problems(document: object) -> list[Problem]:
         key=lambda error: (_location(list(error.absolute_path)), error.message),
     )
     problems = [
-        Problem(_location(list(error.absolute_path)), _short(error.message))
+        Problem(
+            _location(list(error.absolute_path)),
+            "'vertical_crs' is a required property"
+            if error.validator == "anyOf"
+            else _short(error.message),
+        )
         for error in found
     ]
     if not problems and isinstance(document, Mapping):
@@ -287,7 +323,7 @@ def parse_domain(
     sha256: str | None = None,
     option: str = "config",
 ) -> Domain:
-    """Check a configuration and return it.
+    """Check a configuration and return it, in the present names of its fields.
 
     Parameters
     ----------
@@ -340,7 +376,7 @@ def parse_domain(
         )
     if not isinstance(document, dict):
         raise TypeError("a valid configuration is a mapping")
-    return Domain(document, path, sha256)
+    return Domain(_in_present_names(document), path, sha256)
 
 
 def load_domain(path: str | os.PathLike[str], *, option: str = "config_file") -> Domain:

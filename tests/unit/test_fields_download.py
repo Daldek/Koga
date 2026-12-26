@@ -217,7 +217,7 @@ def test_download_of_e_hype_falls_back_while_flows2c_is_embargoed(
     assert envelope["result"]["records"] == ["10.5281/zenodo.10185658"]
 
 
-def test_download_of_e_hype_after_2019_waits_for_the_embargo(fake_http, on, tmp_path):
+def test_download_of_e_hype_after_2018_waits_for_the_embargo(fake_http, on, tmp_path):
     on("2026-12-31")
 
     error = _error(product="ehype", start="2022-01-01", end="2022-12-31", check=True)
