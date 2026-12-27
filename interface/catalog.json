@@ -2,7 +2,7 @@
   "commands": [
     {
       "check": "commands batch",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -73,9 +73,11 @@
           "description": "The calls: a UTF-8 JSON Lines file, one {\"command\": \"<name or operation_id>\", \"options\": {...}} per line, no blank lines. Relative paths in the options are taken from its directory.",
           "i18n": {
             "pl": {
-              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
+              "description": "Wywołania: plik JSON Lines w UTF-8, jedno {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}} w wierszu, bez pustych wierszy. Ścieżki względne w opcjach liczą się od jego katalogu.",
+              "label": "Plik z wywołaniami"
             }
           },
+          "label": "File of the calls",
           "name": "input_file",
           "one_of": "alternatives",
           "path_role": "input",
@@ -100,10 +102,12 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego."
+              "description": "Wywołania podane wprost zamiast `input_file`: lista tego, co zawierają jego wiersze, {\"command\": \"<nazwa albo operation_id>\", \"options\": {...}}. Ścieżki względne w opcjach liczą się od katalogu roboczego.",
+              "label": "Wywołania"
             }
           },
           "items": "object",
+          "label": "Calls",
           "name": "calls",
           "one_of": "alternatives",
           "required": false,
@@ -116,9 +120,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`."
+              "description": "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`. Bez niego nic nie jest zapisywane, a wynik zawiera `results`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -129,9 +135,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -144,9 +152,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -206,7 +216,7 @@
       "function": "szkarpawa.catalog.meta.commands_guide",
       "i18n": {
         "pl": {
-          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednego polecenia daje `commands schema`.",
           "rules": [
             "Pobierz przewodnik raz na sesję; `agents` jest duży.",
             "Dla krótkiego przeglądu użyj `format=llms`.",
@@ -246,9 +256,11 @@
                 "agents": "Pełny AGENTS.md: zasady, interfejsy, indeks, przepływy.",
                 "agents-md-block": "Zwarty blok między znacznikami BEGIN/END do AGENTS.md projektu korzystającego.",
                 "llms": "Zwięzły llms.txt: lista odnośników w formacie llms.txt."
-              }
+              },
+              "label": "Rodzaj przewodnika"
             }
           },
+          "label": "Kind of guide",
           "name": "format",
           "required": false,
           "type": "string"
@@ -257,9 +269,11 @@
           "description": "File to write the guide to; missing directories are created. An existing file is replaced only with `force`.",
           "i18n": {
             "pl": {
-              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`."
+              "description": "Plik, do którego zapisać przewodnik; brakujące katalogi są tworzone. Istniejący plik jest zastępowany tylko z `force`.",
+              "label": "Plik wynikowy"
             }
           },
+          "label": "Output file",
           "name": "output",
           "path_role": "output",
           "required": false,
@@ -269,9 +283,11 @@
           "description": "AGENTS.md of a consumer repository: its block between `<!-- BEGIN koga -->` and `<!-- END koga -->` is replaced, or appended when missing. Only with `format=agents-md-block`; repeating the call changes nothing.",
           "i18n": {
             "pl": {
-              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN koga -->` a `<!-- END koga -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia."
+              "description": "AGENTS.md projektu korzystającego: jego blok między `<!-- BEGIN koga -->` a `<!-- END koga -->` jest zastępowany albo dopisywany. Tylko z `format=agents-md-block`; powtórzenie wywołania niczego nie zmienia.",
+              "label": "Wstaw do AGENTS.md"
             }
           },
+          "label": "Put into AGENTS.md",
           "name": "inject",
           "path_role": "output",
           "required": false,
@@ -282,9 +298,11 @@
           "description": "Replace the `output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp plik `output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -294,9 +312,11 @@
           "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing.",
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując."
+              "description": "Plan bez skutków: zwróć plik docelowy i jego akcję (`write`, `replace` lub `conflict`), niczego nie zapisując.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -353,13 +373,13 @@
       "function": "szkarpawa.catalog.meta.commands_list",
       "i18n": {
         "pl": {
-          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "description": "Wymienia polecenia narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy polecenie tylko czyta, i jego wersję obliczeń. Użyj go najpierw, by znaleźć polecenie; opcje jednego polecenia daje `commands schema`, cały przewodnik `commands guide`.",
           "rules": [
-            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Wywołaj je najpierw, by wybrać polecenie.",
             "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
             "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
           ],
-          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+          "summary": "Wymień polecenia katalogu: nazwa, operation_id i opis."
         }
       },
       "name": "commands list",
@@ -373,9 +393,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Liczba poleceń na jednej stronie.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 500,
           "min": 1,
           "name": "limit",
@@ -386,9 +408,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -412,7 +436,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Returns the `koga-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -445,12 +469,12 @@
       "function": "szkarpawa.catalog.meta.commands_schema",
       "i18n": {
         "pl": {
-          "description": "Zwraca dokument `koga-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "description": "Zwraca dokument `koga-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednego polecenia i podaje sprawdzane przez nie zakresy typowe (`typical_ranges`); bez `command` katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru polecenia służy `commands list`.",
           "rules": [
-            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Podaj `command`, by dostać jedno polecenie zamiast strony katalogu.",
             "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
           ],
-          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+          "summary": "Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu."
         }
       },
       "name": "commands schema",
@@ -464,9 +488,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`koga_commands_list`); pominięta: strona całego katalogu."
+              "description": "Nazwa polecenia (`commands list`) albo jego operation_id (`koga_commands_list`); pominięta: strona całego katalogu.",
+              "label": "Polecenie"
             }
           },
+          "label": "Command",
           "name": "command",
           "required": false,
           "type": "string"
@@ -476,9 +502,11 @@
           "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
+              "description": "Najwięcej poleceń na jednej stronie; strona kończy się też przed 20 tys. znaków.",
+              "label": "Liczba pozycji na stronie"
             }
           },
+          "label": "Page size",
           "max": 50,
           "min": 1,
           "name": "limit",
@@ -489,9 +517,11 @@
           "description": "The `page.next_cursor` of the previous page, unchanged; omitted for the first page.",
           "i18n": {
             "pl": {
-              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony."
+              "description": "`page.next_cursor` poprzedniej strony, bez zmian; pominięty dla pierwszej strony.",
+              "label": "Następna strona"
             }
           },
+          "label": "Next page",
           "name": "cursor",
           "required": false,
           "type": "string"
@@ -922,10 +952,10 @@
           "type": "string"
         },
         {
-          "description": "Write plain files into this directory, without sidecars, instead of the store.",
+          "description": "Write plain files into this directory instead of the store; PROVENANCE.json beside them says where each comes from.",
           "i18n": {
             "pl": {
-              "description": "Zapisz zwykłe pliki do tego katalogu, bez plików metadanych, zamiast do magazynu."
+              "description": "Zapisz zwykłe pliki do tego katalogu zamiast do magazynu; PROVENANCE.json obok mówi, skąd pochodzi każdy z nich."
             }
           },
           "name": "output_dir",
@@ -939,9 +969,11 @@
           "description": "Store: fetch the stored files again (a new version or unchanged); plain: replace existing files.",
           "i18n": {
             "pl": {
-              "description": "Magazyn: pobierz zapisane pliki ponownie (nowa wersja albo bez zmian); zwykłe pliki: zastąp istniejące."
+              "description": "Magazyn: pobierz zapisane pliki ponownie (nowa wersja albo bez zmian); zwykłe pliki: zastąp istniejące.",
+              "label": "Zastąp istniejące pliki"
             }
           },
+          "label": "Replace existing files",
           "name": "force",
           "required": false,
           "type": "boolean"
@@ -954,9 +986,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków i sieci: każdy plik z działaniem, żądaniem i szacowanym rozmiarem oraz czego brakuje do pobrania."
+              "description": "Plan bez skutków i sieci: każdy plik z działaniem, żądaniem i szacowanym rozmiarem oraz czego brakuje do pobrania.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -1043,9 +1077,11 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plan bez skutków: znacznik i jego działanie."
+              "description": "Plan bez skutków: znacznik i jego działanie.",
+              "label": "Tylko plan"
             }
           },
+          "label": "Plan only",
           "name": "check",
           "required": false,
           "type": "boolean"
@@ -1060,9 +1096,136 @@
         "Plan with check first."
       ],
       "summary": "Make a directory Koga's store: check it and write koga-store.json"
+    },
+    {
+      "check": null,
+      "computation_version": 1,
+      "description": "Lists each stored file with its current version, the one downloaded last: the directory below the root, the dataset, the SHA-256 and the moment of download. The path without a version is only a link; `link` says whether it holds the current version. Works on a read-only copy of a store too. A broken current version is `data_error`.",
+      "effects": {
+        "destructive": false,
+        "idempotent": true,
+        "network": false,
+        "read_only": true,
+        "writes": "none"
+      },
+      "errors": [
+        "validation_error",
+        "not_found",
+        "data_error",
+        "store_unavailable",
+        "forbidden"
+      ],
+      "examples": [
+        {
+          "call": "koga store versions --product era5 --root /srv/data/koga",
+          "result": {
+            "versions": [
+              {
+                "dataset": "global.c3s.era5_single_levels",
+                "link": "ok",
+                "provider": "C3S"
+              }
+            ]
+          }
+        }
+      ],
+      "families": [
+        "store"
+      ],
+      "function": "koga.operations.store.store_versions",
+      "i18n": {
+        "pl": {
+          "description": "Podaje każdy plik magazynu z jego bieżącą wersją, czyli pobraną ostatnio: katalog poniżej katalogu magazynu, zbiór danych, SHA-256 i chwilę pobrania. Ścieżka bez wersji jest tylko dowiązaniem; `link` mówi, czy wskazuje bieżącą wersję. Działa także na kopii magazynu tylko do odczytu. Uszkodzona bieżąca wersja to `data_error`.",
+          "rules": [
+            "Czytaj plik z `version`, nie dowiązanie ze `slot`."
+          ],
+          "summary": "Podaj bieżącą wersję każdego pliku w magazynie Kogi"
+        }
+      },
+      "name": "store versions",
+      "operation_id": "koga_store_versions",
+      "options": [
+        {
+          "description": "Only the files of this field.",
+          "enum": [
+            {
+              "meaning": "ERA5: hourly 10 m wind (u, v) and mean sea level pressure, 0.25 deg",
+              "value": "era5"
+            },
+            {
+              "meaning": "CERRA: hourly 10 m wind speed and direction and pressure, 5.5 km grid",
+              "value": "cerra"
+            },
+            {
+              "meaning": "GTSM-ERA5: total water level and surge residual every 10 min, by months",
+              "value": "gtsm"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: daily native files (sla), whole Baltic",
+              "value": "cmems-phy"
+            },
+            {
+              "meaning": "Baltic wave hindcast: daily native files of hourly waves",
+              "value": "cmems-wav"
+            },
+            {
+              "meaning": "Baltic physics reanalysis: mean dynamic topography (static)",
+              "value": "cmems-mdt"
+            },
+            {
+              "meaning": "E-HYPE river discharge (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
+              "value": "ehype"
+            }
+          ],
+          "examples": [
+            "era5"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Tylko pliki tego pola.",
+              "enum": {
+                "cerra": "CERRA: godzinowa prędkość i kierunek wiatru na 10 m i ciśnienie, 5,5 km",
+                "cmems-mdt": "Reanaliza fizyki Bałtyku: średnia topografia dynamiczna (stała)",
+                "cmems-phy": "Reanaliza fizyki Bałtyku: dobowe pliki źródłowe (sla), cały Bałtyk",
+                "cmems-wav": "Reanaliza falowania Bałtyku: dobowe pliki źródłowe fal co godzinę",
+                "ehype": "Przepływy rzek E-HYPE (SMHI): v3.1.8 1960-2018, FLOWS2C-EH 2000-2024",
+                "era5": "ERA5: godzinowy wiatr na 10 m (u, v) i ciśnienie na poziomie morza, 0,25°",
+                "gtsm": "GTSM-ERA5: poziom całkowity i spiętrzenie co 10 min, całymi miesiącami"
+              }
+            }
+          },
+          "name": "product",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga.",
+          "examples": [
+            "/srv/data/koga"
+          ],
+          "i18n": {
+            "pl": {
+              "description": "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, potem <data_dir>/koga."
+            }
+          },
+          "name": "root",
+          "path_role": "input",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "rest": null,
+      "result": {
+        "cardinality": "single",
+        "schema": "koga-store-versions/1"
+      },
+      "rules": [
+        "Read the file under `version`, not the link under `slot`."
+      ],
+      "summary": "Name the current version of every file in Koga's store"
     }
   ],
   "schema": "koga-commands/1",
   "tool": "koga",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import importlib.metadata
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -15,8 +16,10 @@ from szkarpawa import (
     OperationOutput,
     OutputError,
     OutputPlan,
+    cite,
     conflict_error,
     plan_directory,
+    plan_outputs,
     report_progress,
     staging_directory,
 )
@@ -34,15 +37,20 @@ from koga.fields.fetchers import (
     verify_container,
 )
 from koga.fields.planning import Area, Plan, Unit, parse_day, plan_units
-from koga.fields.sources import SOURCES, FieldSource
+from koga.fields.sources import SOURCES, FieldSource, Record, credit_lines
 from koga.operations._common import allowed_root, plan_document
+from koga.provenance import PROVENANCE_FILE, add_entry, entries, refuse_foreign
 from koga.store import (
     Published,
     StoreRoot,
+    Version,
     ensure_store,
     find_version,
     inspect_root,
+    link_state,
+    link_version,
     meta_document,
+    moment_text,
     publish,
     sha256_file,
     staging,
@@ -184,6 +192,7 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
     if call.domain is not None:
         domain = {"id": call.domain.id, "sha256": call.domain.sha256}
     record = unit.record
+    owner = spec if record is None else record
     return meta_document(
         version=__version__,
         dataset=spec.dataset if record is None else record.dataset,
@@ -192,7 +201,8 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
         size_bytes=size,
         sha256=sha256,
         downloaded_at=now,
-        license=(spec.licence if record is None else record.licence).to_dict(now.year),
+        license=owner.licence.to_dict(now.year),
+        attribution=credit_lines(owner.credits, [now.date()]),
         request=unit.request,
         extra={
             "source": spec.id,
@@ -201,7 +211,7 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
             "provider_title": spec.provider_title,
             "doi": spec.doi if record is None else record.doi,
             "url": unit.url,
-            "label": unit.label,
+            "version": {"label": unit.label, "label_source": "request"},
             "part": unit.part.name,
             "start": None if unit.start is None else unit.start.isoformat(),
             "end": None if unit.end is None else unit.end.isoformat(),
@@ -213,6 +223,39 @@ def _sidecar(call: _Call, unit: Unit, sha256: str, size: int) -> dict[str, Any]:
     )
 
 
+def _cite(call: _Call, days: Mapping[Unit, dt.date]) -> None:
+    """Give the result the lines of its files' provider (Nogat DEV §20).
+
+    The lines are made anew of the days of the download, one of each kind for all files
+    of a source or a record.
+    """
+    found: dict[Record | None, list[dt.date]] = {}
+    for unit, day in days.items():
+        found.setdefault(unit.record, []).append(day)
+    for record, downloaded in found.items():
+        owner = call.source if record is None else record
+        cite(credit_lines(owner.credits, downloaded))
+
+
+def _block(call: _Call, unit: Unit, path: Path, now: dt.datetime) -> dict[str, Any]:
+    """Return what ``PROVENANCE.json`` says of a plain file (Nogat DAT-7.1)."""
+    record = unit.record
+    owner = call.source if record is None else record
+    return {
+        "producer": {"tool": "koga", "version": __version__},
+        "inputs": [
+            {
+                "provider": call.source.provider,
+                "dataset": owner.dataset,
+                "downloaded_at": moment_text(now),
+                "sha256": sha256_file(path)[0],
+                "request": unit.request,
+            }
+        ],
+        "attribution": credit_lines(owner.credits, [now.date()]),
+    }
+
+
 def _store(
     call: _Call, root: str | None, *, force: bool, check: bool
 ) -> OperationOutput:
@@ -220,13 +263,13 @@ def _store(
     found: StoreRoot = store_root(root)
     allowed_root(found, given=root is not None)
     state = inspect_root(found.path)
-    stored: dict[Unit, Path] = {}
-    if state.state == "store":
+    stored: dict[Unit, Version] = {}
+    if not force and state.state == "store":
         for unit in plan.units:
             version = find_version(found.path / unit.directory, unit.name, unit.request)
             if version is not None:
                 stored[unit] = version
-    pending = [unit for unit in plan.units if force or unit not in stored]
+    pending = [unit for unit in plan.units if unit not in stored]
     notices = list(call.notices)
     if len(pending) < len(plan.units):
         notices.append(
@@ -284,6 +327,9 @@ def _store(
         return OperationOutput(document, [*notices, *missing], check=True)
     if state.state == "conflict":
         raise state.error(found.path)
+    for version in stored.values():
+        if link_state(version) != "ok":
+            link_version(version.path)
     published: dict[Unit, Published] = {}
     if pending:
         require_dependency(spec.service)
@@ -317,7 +363,7 @@ def _store(
                 "path": str(published[unit].path),
             }
         else:
-            entry |= {"status": "stored", "path": str(stored[unit])}
+            entry |= {"status": "stored", "path": str(stored[unit].path)}
         units.append(entry)
     document = {
         **described,
@@ -325,14 +371,28 @@ def _store(
         "estimated_size_bytes": sum(unit.estimated_size_bytes or 0 for unit in pending),
         "files": [item.to_dict() for item in published.values()],
     }
+    today = dt.datetime.now(dt.UTC).date()
+    days = {
+        unit: stored[unit].downloaded_at.astimezone(dt.UTC).date()
+        if unit in stored
+        else today
+        for unit in plan.units
+    }
+    _cite(call, days)
     return OperationOutput(document, notices)
 
 
 def _plain_plan(directory: Path, names: list[str], *, force: bool) -> OutputPlan:
-    """Plan the plain files; a directory in any store refuses them all (DEV-19.11)."""
+    """Plan the plain files; a directory in any store refuses them all (DEV-19.11).
+
+    The ``PROVENANCE.json`` beside them comes last. One that holds the entries of other
+    files is added to; one of another kind is a conflict, with ``force`` too.
+    """
     planned = plan_directory("output_dir", directory, names, force=force)
     if store_around(directory) is None:
-        return planned
+        beside = directory / PROVENANCE_FILE
+        joined = plan_outputs({"output_dir": beside}, force=entries(beside) is not None)
+        return OutputPlan((*planned.targets, *joined.targets))
     return OutputPlan(
         tuple(
             type(item)(item.option, item.path, "conflict", "output_in_store")
@@ -385,12 +445,16 @@ def _plain(
             },
             hint="Give a directory outside every store, or write a store with --root.",
         )
+    beside = directory / PROVENANCE_FILE
+    if [item.path for item in planned.conflicts] == [os.path.abspath(beside)]:
+        refuse_foreign(beside)
     error = conflict_error(planned)
     if error is not None:
         raise error
     require_dependency(spec.service)
     secrets = require_credentials(spec.service)
     written: list[Path] = []
+    days: dict[Unit, dt.date] = {}
     try:
         with staging_directory(directory, "koga") as stage:
             for done, unit in enumerate(plan.units, start=1):
@@ -398,9 +462,13 @@ def _plain(
                 staged = stage / unit.name
                 fetch(unit, staged, secrets)
                 verify_container(staged, Path(unit.name).suffix)
+                now = dt.datetime.now(dt.UTC)
+                block = _block(call, unit, staged, now)
                 target = directory / unit.name
                 os.replace(staged, target)
+                add_entry(beside, unit.name, block)
                 written.append(target)
+                days[unit] = now.date()
     except OSError as exc:
         raise _io_error(exc, directory) from exc
     document = {
@@ -411,8 +479,12 @@ def _plain(
         ],
         "estimated_size_bytes": plan.estimated_size_bytes,
     }
+    _cite(call, days)
     return OperationOutput(
-        document, call.notices, files=written, replaced=list(planned.replaced)
+        document,
+        call.notices,
+        files=[*written, beside],
+        replaced=list(planned.replaced),
     )
 
 
@@ -476,8 +548,9 @@ def fields_download(
         (``missing_credentials``, ``invalid_credentials``, a root outside the allowed
         directories); ``missing_dependency``; ``source_unavailable``;
         ``store_unavailable``; ``conflict`` (``nested_store``, ``not_empty``,
-        ``output_in_store``, ``output_exists``); ``data_error`` for a domain file, a
-        marker, a sidecar, a key file or a fetched file that is not what it should be;
+        ``replica``, ``output_in_store``, ``output_exists``); ``data_error`` for a
+        domain file, a marker, a sidecar, a stored version, a key file or a fetched
+        file that is not what it should be;
         ``io_error`` for a key file that is unreadable or open to every account.
     """
     call = _prepare(product, start, end, bbox, domain_file)

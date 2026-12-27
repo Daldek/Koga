@@ -15,7 +15,8 @@ they are passed to ``cdsapi`` explicitly, so it reads neither its variables nor
 ``~/.cdsapirc`` (or the datastores client's ``~/.ecmwfdatastoresrc``), and they are
 never logged or put in an error. A missing extra is ``missing_dependency``, missing
 credentials ``forbidden`` (``missing_credentials``), both before any request. The HTTPS
-downloads have a timeout and three tries with a growing pause (DEV-13.2); a file shorter
+downloads introduce Koga and have a timeout; :mod:`koga.nogat_http` says which answer is
+asked for again, after what pause and how often (Nogat DAT-9.3); a file shorter
 than its ``Content-Length`` is refused, and a fetched file is checked to be what its
 name says (NetCDF or ZIP) before it is published.
 """
@@ -24,6 +25,7 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import itertools
 import sys
 import time
 import urllib.error
@@ -44,6 +46,7 @@ from szkarpawa import (
 from koga import __version__
 from koga._install import install_command as extra_command
 from koga.fields.planning import Unit
+from koga.nogat_http import pause_before_retry, user_agent
 
 __all__ = [
     "CREDENTIALS",
@@ -70,7 +73,8 @@ _MAGIC: Final[Mapping[str, tuple[bytes, ...]]] = {
 }
 _ERROR_CHARS: Final = 300
 _TIMEOUT_S: Final = 60
-_TRIES: Final = 3
+_ADDRESS: Final = "https://github.com/Daldek/Koga"
+"""Where a provider finds whom to write to (DAT-9.3)."""
 _CHUNK: Final = 1 << 20
 _SERVICES: Final[Mapping[str, str]] = {
     "cds": "Climate Data Store",
@@ -93,7 +97,8 @@ class _Response(Protocol):
 
 def _open(url: str) -> _Response:
     """Open ``url`` for reading (the tests replace it)."""
-    request = urllib.request.Request(url, headers={"User-Agent": f"koga/{__version__}"})
+    agent = user_agent("koga", __version__, _ADDRESS)
+    request = urllib.request.Request(url, headers={"User-Agent": agent})
     response: _Response = urllib.request.urlopen(request, timeout=_TIMEOUT_S)
     return response
 
@@ -371,10 +376,10 @@ def _copy(response: _Response, target: Path) -> int:
 
 
 def _fetch_https(unit: Unit, target: Path) -> None:
-    """Download a whole file over HTTPS: three tries, refusals without retry."""
+    """Download a whole file over HTTPS, again after a passing failure."""
     if unit.url is None:
         raise ValueError(f"{unit.name} has no address")
-    for attempt in range(1, _TRIES + 1):
+    for attempt in itertools.count(1):
         try:
             with _open(unit.url) as response:
                 written = _copy(response, target)
@@ -400,12 +405,14 @@ def _fetch_https(unit: Unit, target: Path) -> None:
                 raise _failure(
                     unit, exc, {}, code="forbidden", reason="access_refused"
                 ) from exc
-            if attempt == _TRIES or exc.code < 500:
+            pause = pause_before_retry(attempt, exc.code, exc.headers["Retry-After"])
+            if pause is None:
                 raise _failure(unit, exc, {}) from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            if attempt == _TRIES:
+        except OSError as exc:  # no answer: also URLError and TimeoutError
+            pause = pause_before_retry(attempt, None)
+            if pause is None:
                 raise _failure(unit, exc, {}) from exc
-        _pause(2.0**attempt)
+        _pause(pause)
 
 
 def fetch(unit: Unit, target: Path, secrets: Mapping[str, str]) -> None:

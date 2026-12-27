@@ -1,7 +1,7 @@
 # 001. Koga 0.1.0 (phase 0): names, store, domain configuration, credentials, engines
 
-- Status: accepted; amended by its errata of 2026-12-10, 2026-12-23, 2026-12-24 and
-  2026-12-25
+- Status: accepted; amended by its errata of 2026-12-10, 2026-12-23 and
+  2026-12-24
 - Date: 2026-12-10
 - Deciders: the maintainer
 
@@ -162,12 +162,12 @@ and it fetches the model fields that Koga owns.
    `config show` lists `CDSAPI_URL` and `CDSAPI_KEY`, each with `state`, `files`,
    `source` and `hidden`. New: a `*_FILE` variable that is set and blank is an error
    (`key_file_unnamed`), and so is a key file its group can write.
-4. **2026-12-25, `config show` reports the store** (Nogat DEV-18.6). It ends the
+4. **2026-12-24, `config show` reports the store** (Nogat DEV-18.6). It ends the
    deviation of decision 8: Koga declares its store to Szkarpawa (`Tool.store`), which
    resolves the root and reports it; `root_source` is `env` where it was
    `environment`. The option `source` of `fields download` is `product` (Nogat AGI-3.15); a
    result keeps the field `source`. No release carried the old names.
-5. **2026-12-25, the names of Nogat's data model** (DAT-5.2).
+5. **2026-12-24, the names of Nogat's data model** (DAT-5.2).
    In decision 4 `datum` (`name`, `epoch`) is now `vertical_crs`, a key such as
    `BSCD2000` or `EPSG:9651`, and `vertical_epoch`, which `MSL` needs. A file with
    `datum` is read as before, and `domain validate` returns it in the new names; one that
@@ -178,3 +178,15 @@ and it fetches the model fields that Koga owns.
    1961 to 2019. Erratum 1 took the description. Under the embargo of FLOWS2C-EH the days
    to 2018 come from v3.1.8, and a period reaching 2019–2024 is `no_data` (reason
    `embargoed`, `available_from` 2027-01-01).
+7. **2026-12-24, the store and the requests by Nogat's data model** (DAT-8.1, DAT-8.2,
+   DAT-9.3). It refines decision 3.
+   - The current version of a file is the one downloaded last, by its sidecar, and `store
+     versions` names it. The path `fields/<source>/<area>/<file>` is a link that Koga
+     checks and mends. When older bytes are fetched again, their version takes the new
+     sidecar and is the current one again.
+   - A broken current version is `data_error`; `--force` mends it.
+   - `koga-replica.json` marks a copy of a store, which no command writes.
+   - A sidecar has the provider's lines in `attribution` and the label in
+     `extra.version`; `downloaded_at` ends in `Z`. A result has the lines in its envelope.
+   - `nogat_http.py`, copied from Nogat, decides which request is sent again, so a 429
+     is.

@@ -3,9 +3,9 @@
 ## Installation
 
 Koga needs Python 3.12 or newer; install a release by its tag:
-`uv tool install "git+https://github.com/Daldek/Koga.git@v0.2.0"`. ERA5, CERRA and
+`uv tool install "git+https://github.com/Daldek/Koga.git@v0.3.0"`. ERA5, CERRA and
 GTSM come from the Climate Data Store and need the extra `cds`
-(`uv tool install "koga[cds] @ git+https://github.com/Daldek/Koga.git@v0.2.0"`) and
+(`uv tool install "koga[cds] @ git+https://github.com/Daldek/Koga.git@v0.3.0"`) and
 the credentials of [Fields](#2-fields).
 
 ## 1. A domain
@@ -93,9 +93,11 @@ systemd-run --user --unit=koga-fields --collect -p MemoryMax=3G \
 
 The store keeps each file under `fields/<source>/<area>/versions/<label>_<sha8>/`
 (`whole` for a source served whole, the record's name for E-HYPE) with its sidecar;
-`fields/<source>/<area>/<file>` is the current version. A second run skips what is
+`fields/<source>/<area>/<file>` is a link to the current version; `koga store versions`
+names that version. A second run skips what is
 stored; `--force` fetches again and keeps the old version. `--output-dir DIR` writes
-plain files instead.
+plain files instead, with `PROVENANCE.json` that says where each comes from. A file of
+that name that is not Nogat's stops the call, with `--force` too.
 
 ## 3. The store
 
@@ -103,6 +105,14 @@ plain files instead.
 anyway. The root comes from `--root`, `KOGA_ROOT`, `[koga] root` of `nogat.toml` or
 `<data_dir>/koga`; `config show` reports it (`store`), and so does every download
 result (`root`, `root_source`).
+
+`koga store versions [--product era5] [--json]` names the current version of every
+stored file, the one downloaded last. Read the file under `version`: the path without a
+version is a link, and `link` says whether it is up to date. A broken current version is
+an error; `koga fields download ... --force` fetches it again.
+
+To copy a store to another host, put an empty `koga-replica.json` in the root of the copy.
+Koga reads it and never writes it.
 
 ## Capabilities
 
@@ -113,6 +123,7 @@ result (`root`, `root_source`).
 | Fetch the Baltic reanalyses (daily native files, the MDT) | `koga fields download --product cmems-phy\|cmems-wav\|cmems-mdt` | `koga_fields_download` | Copernicus Marine licence |
 | Fetch E-HYPE river discharge | `koga fields download --product ehype` | `koga_fields_download` | SMHI, CC BY 4.0 (Zenodo) |
 | Prepare the store | `koga store init` | `koga_store_init` | – |
+| Name the current versions | `koga store versions` | `koga_store_versions` | – |
 | Settings and credentials | `koga config show` | `koga_config_show` | – |
 
 ## For AI agents
@@ -127,7 +138,7 @@ result (`root`, `root_source`).
 ## MCP server
 
 ```sh
-claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@v0.2.0" koga mcp --allow-dir /srv/data/koga
+claude mcp add koga -- uvx --from "koga[mcp,cds] @ git+https://github.com/Daldek/Koga.git@v0.3.0" koga mcp --allow-dir /srv/data/koga
 ```
 
 `--allow-dir DIR` limits file access; without `--allow-writes` every download is a

@@ -83,6 +83,17 @@ _FIELDS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "link_not_current",
+        "warning",
+        "The path {slot} does not hold the current version of its file ({link}): read "
+        "the version named here",
+        ("slot", "link"),
+        template_pl=(
+            "Ścieżka {slot} nie wskazuje bieżącej wersji pliku ({link}): czytaj wersję "
+            "podaną tutaj"
+        ),
+    ),
+    NoticeSpec(
         "credentials_missing",
         "warning",
         "The download needs the credentials {credentials}, which have no key file: "

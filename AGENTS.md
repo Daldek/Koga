@@ -14,7 +14,7 @@ Use it to check a domain and to plan and fetch the fields of a period. Times are
 
 ## Install
 
-Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@v0.2.0"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
+Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@v0.3.0"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
 
 ## Interfaces
 
@@ -79,6 +79,7 @@ One line per command: name, `operation_id`, summary.
 - `fields download` (`koga_fields_download`): Fetch a model field (ERA5, CERRA, GTSM, Copernicus Marine, E-HYPE)
 ### store: Koga's store
 - `store init` (`koga_store_init`): Make a directory Koga's store: check it and write koga-store.json
+- `store versions` (`koga_store_versions`): Name the current version of every file in Koga's store
 ### config: Effective settings
 - `config show` (`koga_config_show`): Show the effective settings of the tool and the source of each.
 ### commands: The command catalog and this guide

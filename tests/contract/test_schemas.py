@@ -16,7 +16,7 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 
-from koga.store import MARKER
+from koga.store import MARKER, write_marker
 from koga.tool import TOOL
 from tests.conftest import BALTIC
 
@@ -69,6 +69,9 @@ def test_the_examples_results_follow_their_schemas(
         for key, value in command.examples[number].items()
     }
 
+    if command.name == "store versions":
+        write_marker(tmp_path / "koga", version="0.1.0")
+
     result = TOOL.run_command(command, options).to_dict()["result"]
 
     assert _violations(result) == []
@@ -90,6 +93,9 @@ def test_a_download_its_sidecar_and_the_marker_follow_their_schemas(fake_cds, tm
     for unit in result["units"]:
         sidecar = json.loads(Path(f"{unit['path']}.meta.json").read_text("utf-8"))
         assert _violations(sidecar) == []
+    versions = TOOL.run_command("store versions", {"root": str(root)}).to_dict()
+    assert len(versions["result"]["versions"]) == len(result["units"])
+    assert _violations(versions["result"]) == []
     marker = json.loads((root / MARKER).read_text(encoding="utf-8"))
     assert _violations(marker) == []
 

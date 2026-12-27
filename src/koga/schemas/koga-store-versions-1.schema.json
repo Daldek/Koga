@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Daldek/Koga/main/src/koga/schemas/koga-store-versions-1.schema.json",
+  "title": "koga-store-versions/1",
+  "description": "The result of `store versions`: the current version of every stored file, the one downloaded last (Nogat DAT-8.2), and whether the link at its standard path holds it. Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+  "type": "object",
+  "required": [
+    "schema",
+    "root",
+    "root_source",
+    "replica",
+    "versions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "koga-store-versions/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "root_source": {
+      "enum": [
+        "option",
+        "env",
+        "file",
+        "default"
+      ]
+    },
+    "replica": {
+      "type": "boolean",
+      "description": "The root is a read-only copy of a store (koga-replica.json, DAT-8.1)."
+    },
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "slot",
+          "version",
+          "file",
+          "provider",
+          "dataset",
+          "downloaded_at",
+          "size_bytes",
+          "sha256",
+          "link"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string",
+            "description": "The standard path of the file, below the root: a link."
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^fields/[^/]+/[^/]+/versions/[^/]+$",
+            "description": "The directory of the current version, below the root."
+          },
+          "file": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "downloaded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "link": {
+            "enum": [
+              "ok",
+              "stale",
+              "missing"
+            ],
+            "description": "Whether the standard path holds this version."
+          }
+        }
+      }
+    }
+  }
+}

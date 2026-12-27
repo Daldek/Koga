@@ -75,6 +75,7 @@ def test_the_commands_of_the_groups_are_found():
         "domain validate",
         "fields download",
         "store init",
+        "store versions",
     }
 
 
@@ -112,8 +113,18 @@ def test_every_example_is_a_valid_call(command: Command, number: int, tmp_path):
 @pytest.mark.usefixtures("in_repository")
 @pytest.mark.parametrize(("command", "number"), EXAMPLES)
 def test_the_example_runs_to_the_excerpt_the_catalog_publishes(
-    command: Command, number: int, tmp_path
+    command: Command, number: int, fake_cds, tmp_path
 ):
+    if command.name == "store versions":
+        download = {
+            "product": "era5",
+            "bbox": [14.0, 53.5, 15.0, 54.5],
+            "start": "2023-10-01",
+            "end": "2023-10-01",
+            "root": str(tmp_path / "koga"),
+        }
+        TOOL.run_command("fields download", download)
+
     envelope = TOOL.run_command(command, _example(command, number, tmp_path)).to_dict()
 
     assert envelope["status"] == "ok"
