@@ -4,13 +4,17 @@
 ``koga-store.json``: a new or empty directory, or one that holds only Koga's layout
 and lost its marker (Nogat DEV-19.13). A write creates the store by itself; ``store
 init`` is for a root chosen ahead and for the repair that ``store_unavailable`` names.
+``store versions`` names the current version of every stored file (Nogat DAT-8.2).
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Final
 
 from szkarpawa import Command, Option
+
+from koga.catalog.fields import PRODUCT
 
 __all__ = ["COMMANDS"]
 
@@ -57,6 +61,67 @@ COMMANDS: Final = (
         rules=("Plan with check first.",),
         rules_pl=("Najpierw zaplanuj z check.",),
         errors=("validation_error", "conflict", "data_error", "io_error", "forbidden"),
+        served=False,
+    ),
+    Command(
+        name="store versions",
+        operation_id="koga_store_versions",
+        summary="Name the current version of every file in Koga's store",
+        summary_pl="Podaj bieżącą wersję każdego pliku w magazynie Kogi",
+        description=(
+            "Lists each stored file with its current version, the one downloaded last: "
+            "the directory below the root, the dataset, the SHA-256 and the moment of "
+            "download. The path without a version is only a link; `link` says whether "
+            "it holds the current version. Works on a read-only copy of a store too. "
+            "A broken current version is `data_error`."
+        ),
+        description_pl=(
+            "Podaje każdy plik magazynu z jego bieżącą wersją, czyli pobraną ostatnio: "
+            "katalog poniżej katalogu magazynu, zbiór danych, SHA-256 i chwilę "
+            "pobrania. Ścieżka bez wersji jest tylko dowiązaniem; `link` mówi, czy "
+            "wskazuje bieżącą wersję. Działa także na kopii magazynu tylko do odczytu. "
+            "Uszkodzona bieżąca wersja to `data_error`."
+        ),
+        function="koga.operations.store.store_versions",
+        options=(
+            replace(
+                PRODUCT,
+                required=False,
+                description="Only the files of this field.",
+                description_pl="Tylko pliki tego pola.",
+            ),
+            Option(
+                "root",
+                "path",
+                "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then "
+                "<data_dir>/koga.",
+                "Katalog magazynu; domyślnie KOGA_ROOT, [koga] root z nogat.toml, "
+                "potem <data_dir>/koga.",
+                path_role="input",
+            ),
+        ),
+        examples=({"root": "/srv/data/koga", "product": "era5"},),
+        example_results=(
+            {
+                "versions": [
+                    {
+                        "provider": "C3S",
+                        "dataset": "global.c3s.era5_single_levels",
+                        "link": "ok",
+                    }
+                ]
+            },
+        ),
+        result_schema="koga-store-versions/1",
+        rules=("Read the file under `version`, not the link under `slot`.",),
+        rules_pl=("Czytaj plik z `version`, nie dowiązanie ze `slot`.",),
+        errors=(
+            "validation_error",
+            "not_found",
+            "data_error",
+            "store_unavailable",
+            "forbidden",
+        ),
         served=False,
     ),
 )

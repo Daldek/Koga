@@ -11,9 +11,11 @@ from szkarpawa import ConflictError, InputDataError, SzkarpawaError
 
 from koga.store import (
     MARKER,
+    current_version,
     ensure_store,
     find_version,
     inspect_root,
+    link_state,
     meta_document,
     publish,
     sha256_file,
@@ -21,6 +23,8 @@ from koga.store import (
     store_root,
     write_marker,
 )
+
+NAME = "koga_era5_area_2023-10.nc"
 
 
 def _toml(tmp_path: Path, text: str) -> dict[str, str]:
@@ -173,6 +177,7 @@ def _sidecar(data: bytes, request: dict[str, object], when: dt.datetime) -> dict
         sha256="0" * 64,
         downloaded_at=when,
         license={"id": "CC-BY-4.0", "attribution": "x", "url": "u"},
+        attribution=["x"],
         request=request,
         extra={},
     )
@@ -181,7 +186,7 @@ def _sidecar(data: bytes, request: dict[str, object], when: dt.datetime) -> dict
 def _publish(root: Path, data: bytes, request: dict[str, object], day: int):
     unit = root / "fields" / "era5" / "area"
     with staging(root) as directory:
-        staged = directory / "koga_era5_area_2023-10.nc"
+        staged = directory / NAME
         staged.write_bytes(data)
         digest, size = sha256_file(staged)
         when = dt.datetime(2026, 12, day, tzinfo=dt.UTC)
@@ -219,14 +224,52 @@ def test_publish_finds_the_same_bytes_unchanged(tmp_path):
     assert (again.status, again.path) == ("unchanged", first.path)
 
 
-def test_find_version_returns_the_newest_of_the_same_request(tmp_path):
+def test_find_version_returns_the_current_version_of_the_same_request(tmp_path):
     write_marker(tmp_path, version="0.1.0")
     unit = tmp_path / "fields" / "era5" / "area"
     _publish(tmp_path, b"old", {"day": 1}, 1)
-    newest = _publish(tmp_path, b"new", {"day": 1}, 2)
-    _publish(tmp_path, b"other", {"day": 2}, 3)
+    newest = _publish(tmp_path, b"new", {"day": 2}, 2)
 
-    found = find_version(unit, "koga_era5_area_2023-10.nc", {"day": 1})
+    found = find_version(unit, NAME, {"day": 2})
 
-    assert found == newest.path
-    assert find_version(unit, "koga_era5_area_2023-10.nc", {"day": 9}) is None
+    assert found is not None
+    assert found.path == newest.path
+    assert find_version(unit, NAME, {"day": 1}) is None
+
+
+def test_the_current_version_is_the_one_downloaded_last(tmp_path):
+    write_marker(tmp_path, version="0.1.0")
+    _publish(tmp_path, b"newer", {"day": 1}, 3)
+    older = _publish(tmp_path, b"older", {"day": 1}, 2)
+
+    current = current_version(older.path.parents[2], NAME)
+
+    assert current is not None
+    assert current.path.read_bytes() == b"newer"
+
+
+def test_older_bytes_fetched_again_are_the_current_version_again(tmp_path):
+    write_marker(tmp_path, version="0.1.0")
+    first = _publish(tmp_path, b"first", {"day": 1}, 1)
+    _publish(tmp_path, b"second", {"day": 1}, 2)
+
+    again = _publish(tmp_path, b"first", {"day": 1}, 3)
+
+    current = current_version(first.path.parents[2], NAME)
+    assert (again.status, again.path) == ("unchanged", first.path)
+    assert current is not None
+    assert (current.path, link_state(current)) == (first.path, "ok")
+
+
+def test_a_broken_version_is_mended_by_the_same_bytes(tmp_path):
+    write_marker(tmp_path, version="0.1.0")
+    first = _publish(tmp_path, b"first", {"day": 1}, 1)
+    first.path.unlink()
+    first.path.write_bytes(b"cut")
+
+    again = _publish(tmp_path, b"first", {"day": 1}, 2)
+
+    current = current_version(first.path.parents[2], NAME)
+    assert again.status == "new"
+    assert current is not None
+    assert current.path.read_bytes() == b"first"

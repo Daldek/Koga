@@ -4,6 +4,27 @@ All notable changes to Koga. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [Unreleased]
+
+### Added
+
+- `store versions`: the current version of every stored file and whether the link at its
+  standard path holds it; a broken current version is an error (Nogat DAT-8.2).
+- Plain files have `PROVENANCE.json` beside them (`nogat-provenance/1`, DAT-7.1); a file
+  of that name in another form is never replaced, not even with `--force`.
+- `koga-replica.json` makes a store a read-only copy (DAT-8.1).
+- The lines of the providers in the envelope of `fields download` and in the sidecars
+  (`attribution`); the label of a version in `extra.version`.
+- A request that a provider answers with 429 is sent again, by Nogat's `nogat_http.py`,
+  and every request names Koga's address (DAT-9.3).
+
+### Fixed
+
+- A `nogat.toml` that is not valid TOML, not UTF-8 or cannot be read is told: the notice
+  `settings_file_ignored` with the `problem`. The defaults hold, as before; nothing said so.
+- In `commands schema` `--output`, `--force`, `--check`, `--limit`, `--cursor` and the options of `commands` have a `label`, their name for a person, in English and in
+  Polish (Nogat AGI-2.3), which a form shows.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

@@ -4,9 +4,10 @@ Without ``--json`` the command line shows a result in the user's language, Polis
 default (``--lang en`` for English). Szkarpawa lays out most results itself; Koga
 renders its own documents (:data:`RENDERERS`, :attr:`szkarpawa.Tool.renderers`):
 the plan of ``--check`` with each file's request and estimated size and the store
-root's refusals (``nested_store``, ``not_empty``) that Szkarpawa's plan does not word,
-the result of ``fields download``, a checked domain and ``store init``. The texts live
-in :data:`TEXTS`, by English key, never inline (DEV-2.3).
+root's refusals (``nested_store``, ``not_empty``, ``replica``) that Szkarpawa's plan
+does not word, the result of ``fields download``, a checked domain, ``store init`` and
+``store versions``. The texts live in :data:`TEXTS`, by English key, never inline
+(DEV-2.3).
 """
 
 from __future__ import annotations
@@ -61,6 +62,14 @@ TEXTS: Final[Mapping[str, tuple[str, str]]] = {
         "lies in another store or holds one: {store}",
     ),
     "not_empty": ("zawiera inne pliki", "holds other files"),
+    "replica": ("jest kopią tylko do odczytu", "is a read-only copy"),
+    "no_versions": ("magazyn nie ma plików", "the store holds no files"),
+    "downloaded": ("pobrano {when}", "downloaded {when}"),
+    "stale": (
+        "ścieżka bez wersji wskazuje inną wersję",
+        "the path without a version holds another one",
+    ),
+    "missing": ("brak ścieżki bez wersji", "no path without a version"),
     "write": ("zapis", "write"),
     "replace": ("zastąpienie", "replace"),
     "conflict": ("konflikt", "conflict"),
@@ -262,10 +271,24 @@ def _store_init(result: Mapping[str, Any], lang: str) -> list[str]:
     ]
 
 
+def _store_versions(result: Mapping[str, Any], lang: str) -> list[str]:
+    copy = f"; {text('replica', lang)}" if result["replica"] else ""
+    lines = [f"{result['root']} ({result['root_source']}){copy}"]
+    for item in result["versions"]:
+        when = text("downloaded", lang, when=item["downloaded_at"])
+        size = human_size(item["size_bytes"], lang)
+        link = "" if item["link"] == "ok" else f"; {text(item['link'], lang)}"
+        lines.append(f"  {item['version']}/{item['file']}: {size}, {when}{link}")
+    if not result["versions"]:
+        lines.append(f"  {text('no_versions', lang)}")
+    return lines
+
+
 RENDERERS: Final[Mapping[str, Renderer]] = {
     "koga-plan/1": _plan,
     "koga-fields-download/1": _download,
     "koga-domain-validate/1": _domain,
     "koga-store-init/1": _store_init,
+    "koga-store-versions/1": _store_versions,
 }
 """Koga's renderings by the schema of the result."""

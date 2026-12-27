@@ -651,6 +651,59 @@
               "type": "boolean"
             }
           ]
+        },
+        {
+          "name": "store versions",
+          "options": [
+            {
+              "name": "--json",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--lang",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--product",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--quiet",
+              "negative": null,
+              "required": false,
+              "short": "-q",
+              "type": "boolean"
+            },
+            {
+              "name": "--root",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--schema",
+              "negative": null,
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--verbose",
+              "negative": null,
+              "required": false,
+              "short": "-v",
+              "type": "boolean"
+            },
+            {
+              "name": "--version",
+              "negative": null,
+              "required": false,
+              "short": "-V",
+              "type": "boolean"
+            }
+          ]
         }
       ],
       "name": "koga"

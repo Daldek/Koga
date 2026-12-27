@@ -2237,7 +2237,7 @@
             "type": "boolean"
           },
           "output_dir": {
-            "description": "Write plain files into this directory, without sidecars, instead of the store. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
+            "description": "Write plain files into this directory instead of the store; PROVENANCE.json beside them says where each comes from. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
             "minLength": 1,
             "type": "string",
             "x-koga-type": "path",
@@ -2621,6 +2621,358 @@
         "type": "object"
       },
       "name": "koga_store_init",
+      "outputSchema": {
+        "$defs": {
+          "code": {
+            "enum": [
+              "internal_error",
+              "validation_error",
+              "not_found",
+              "conflict",
+              "source_unavailable",
+              "missing_dependency",
+              "data_error",
+              "store_unavailable",
+              "io_error",
+              "forbidden",
+              "calculation_error",
+              "no_data",
+              "unsupported",
+              "cancelled",
+              "terminated",
+              "unauthorized",
+              "method_not_allowed",
+              "rate_limited"
+            ]
+          },
+          "command_name": {
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "type": "string"
+          },
+          "computation_version": {
+            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "document": {
+            "properties": {
+              "schema": {
+                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema"
+            ],
+            "type": "object"
+          },
+          "item": {
+            "description": "Outcome of one unit of a batch",
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "integer"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "$ref": "#/$defs/reason"
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "status"
+            ],
+            "then": {
+              "required": [
+                "code"
+              ]
+            },
+            "type": "object"
+          },
+          "notice": {
+            "properties": {
+              "code": {
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "type": "string"
+              },
+              "level": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "level",
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "page": {
+            "if": {
+              "properties": {
+                "truncated": {
+                  "const": true
+                }
+              }
+            },
+            "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "true when more results exist than this page holds",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "truncated"
+            ],
+            "then": {
+              "properties": {
+                "next_cursor": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "next_cursor"
+              ]
+            },
+            "type": "object"
+          },
+          "reason": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "partial"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "ok"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "items": {
+                  "minItems": 1,
+                  "not": {
+                    "contains": {
+                      "properties": {
+                        "status": {
+                          "const": "ok"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ]
+            }
+          }
+        ],
+        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
+        "properties": {
+          "check": {
+            "description": "true when the run was a plan without effects",
+            "type": "boolean"
+          },
+          "command": {
+            "$ref": "#/$defs/command_name"
+          },
+          "computation_version": {
+            "$ref": "#/$defs/computation_version",
+            "description": "The computation version of the command that produced the result (CMP-2.9)"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/$defs/item"
+            },
+            "type": "array"
+          },
+          "notices": {
+            "items": {
+              "$ref": "#/$defs/notice"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/$defs/page"
+          },
+          "result": {
+            "description": "Domain document, a list of them, or null when nothing was produced",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/document"
+              },
+              {
+                "items": {
+                  "$ref": "#/$defs/document"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "schema": {
+            "pattern": "^[a-z][a-z0-9]*-result/1$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "partial",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "tool": {
+            "pattern": "^[a-z][a-z0-9]*$",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema",
+          "tool",
+          "version",
+          "command",
+          "check",
+          "status",
+          "result"
+        ],
+        "title": "koga-result/1",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true,
+        "title": "Name the current version of every file in Koga's store"
+      },
+      "description": "Name the current version of every file in Koga's store\n\nLists each stored file with its current version, the one downloaded last: the directory below the root, the dataset, the SHA-256 and the moment of download. The path without a version is only a link; `link` says whether it holds the current version. Works on a read-only copy of a store too. A broken current version is `data_error`.\n\nRead the file under `version`, not the link under `slot`.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "examples": [
+          {
+            "product": "era5",
+            "root": "/srv/data/koga"
+          }
+        ],
+        "properties": {
+          "product": {
+            "description": "Only the files of this field.",
+            "enum": [
+              "era5",
+              "cerra",
+              "gtsm",
+              "cmems-phy",
+              "cmems-wav",
+              "cmems-mdt",
+              "ehype"
+            ],
+            "type": "string"
+          },
+          "root": {
+            "description": "The store root; by default KOGA_ROOT, [koga] root of nogat.toml, then <data_dir>/koga.",
+            "minLength": 1,
+            "type": "string",
+            "x-koga-type": "path"
+          }
+        },
+        "type": "object"
+      },
+      "name": "koga_store_versions",
       "outputSchema": {
         "$defs": {
           "code": {
