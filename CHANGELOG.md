@@ -4,6 +4,19 @@ All notable changes to Koga. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/) (Nogat REL-1.1).
 
+## [0.3.1] - 2026-12-29
+
+Update public servers to this release.
+
+### Fixed
+
+- Szkarpawa `v0.9.0` → `v0.9.1`: an unexpected failure of the REST server answers one
+  fixed sentence with an `error_id`, no longer the exception's text, in which a path of
+  the server could stand; the server's log has the cause under that id. The memory of
+  the server is bounded: of request bodies, of answers and of the results of ended jobs
+  ([Szkarpawa's
+  changelog](https://github.com/Daldek/Szkarpawa/blob/v0.9.1/CHANGELOG.md)).
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

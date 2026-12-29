@@ -14,7 +14,7 @@ Use it to check a domain and to plan and fetch the fields of a period. Times are
 
 ## Install
 
-Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@v0.3.0"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
+Python >= 3.12: `pip install "koga @ git+https://github.com/Daldek/Koga.git@v0.3.1"`. Extras: `cds` (cdsapi, the Climate Data Store), `mcp` (the MCP server), `server` (the REST server), `all`. Copernicus Marine's native files and E-HYPE on Zenodo need no extra and no account.
 
 ## Interfaces
 
